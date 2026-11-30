@@ -155,8 +155,9 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              if (formKey.currentState!.validate())
+              if (formKey.currentState!.validate()) {
                 Navigator.pop(dialogContext, true);
+              }
             },
             child: const Text('Simpan'),
           ),

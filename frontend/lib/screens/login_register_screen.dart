@@ -158,8 +158,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     setState(() => _isGoogleLoading = true);
     try {
       final signInResult = await GoogleAuthService.signIn();
-      if (signInResult == null)
+      if (signInResult == null) {
         return; // batal pilih akun / gagal di perangkat, diam saja
+      }
       if (!mounted) return;
 
       final authProvider = Provider.of<AuthProvider>(context, listen: false);

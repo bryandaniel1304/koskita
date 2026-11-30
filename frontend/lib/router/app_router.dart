@@ -66,8 +66,9 @@ GoRouter buildRouter(AuthProvider authProvider) {
       // rute di bawah supaya pemilik kos juga bisa buka tanpa terlempar balik.
       if (path == '/notifications' ||
           path == '/messages' ||
-          path.startsWith('/messages/'))
+          path.startsWith('/messages/')) {
         return null;
+      }
 
       // Pemilik kos tidak punya profil preferensi/rekomendasi penyewa --
       // jauhkan dari rute khusus penyewa, dan sebaliknya.

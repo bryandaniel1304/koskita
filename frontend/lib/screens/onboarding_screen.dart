@@ -496,10 +496,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                     borderRadius: BorderRadius.circular(14),
                                     onChanged: (String? newValue) {
-                                      if (newValue != null)
+                                      if (newValue != null) {
                                         setState(
                                           () => _preferredLocation = newValue,
                                         );
+                                      }
                                     },
                                     items:
                                         <String>[

@@ -56,8 +56,9 @@ class WeeklyActivityChart extends StatelessWidget {
                     reservedSize: 26,
                     getTitlesWidget: (value, meta) {
                       final index = value.toInt();
-                      if (index < 0 || index >= weeks.length)
+                      if (index < 0 || index >= weeks.length) {
                         return const SizedBox.shrink();
+                      }
                       return Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(

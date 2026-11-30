@@ -132,10 +132,12 @@ class KosProvider with ChangeNotifier {
     try {
       List<String> params = [];
       if (search != null && search.isNotEmpty) params.add('search=$search');
-      if (genderType != null && genderType.isNotEmpty)
+      if (genderType != null && genderType.isNotEmpty) {
         params.add('gender_type=$genderType');
-      if (location != null && location.isNotEmpty)
+      }
+      if (location != null && location.isNotEmpty) {
         params.add('location=$location');
+      }
       if (budgetMin != null) params.add('budget_min=$budgetMin');
       if (budgetMax != null) params.add('budget_max=$budgetMax');
       if (sort != null && sort.isNotEmpty) params.add('sort=$sort');
