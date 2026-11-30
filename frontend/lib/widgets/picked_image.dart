@@ -12,7 +12,13 @@ class PickedImage extends StatelessWidget {
   final double? height;
   final BoxFit fit;
 
-  const PickedImage(this.file, {super.key, this.width, this.height, this.fit = BoxFit.cover});
+  const PickedImage(
+    this.file, {
+    super.key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+  });
 
   @override
   Widget build(BuildContext context) {

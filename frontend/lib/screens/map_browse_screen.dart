@@ -57,7 +57,9 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
     if (kos.latitude != null && kos.longitude != null) {
       return LatLng(kos.latitude!, kos.longitude!);
     }
-    final center = _areaCenters[kos.location.toLowerCase().trim()] ?? _areaCenters['karawaci']!;
+    final center =
+        _areaCenters[kos.location.toLowerCase().trim()] ??
+        _areaCenters['karawaci']!;
     final jitterLat = ((kos.id * 37) % 200 - 100) / 10000;
     final jitterLng = ((kos.id * 53) % 200 - 100) / 10000;
     return LatLng(center.latitude + jitterLat, center.longitude + jitterLng);
@@ -109,14 +111,18 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
     final buckets = <String, List<Kos>>{};
     for (final kos in koses) {
       final point = _pointFor(kos);
-      final key = '${(point.latitude / gridSize).round()}_${(point.longitude / gridSize).round()}';
+      final key =
+          '${(point.latitude / gridSize).round()}_${(point.longitude / gridSize).round()}';
       buckets.putIfAbsent(key, () => []).add(kos);
     }
 
     return buckets.values.map((group) {
       final points = group.map(_pointFor).toList();
-      final avgLat = points.map((p) => p.latitude).reduce((a, b) => a + b) / points.length;
-      final avgLng = points.map((p) => p.longitude).reduce((a, b) => a + b) / points.length;
+      final avgLat =
+          points.map((p) => p.latitude).reduce((a, b) => a + b) / points.length;
+      final avgLng =
+          points.map((p) => p.longitude).reduce((a, b) => a + b) /
+          points.length;
       return _MapCluster(center: LatLng(avgLat, avgLng), koses: group);
     }).toList();
   }
@@ -188,14 +194,18 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
                     // watermark "API KEY REQUIRED" tanpa kunci. Pada dark mode
                     // warna tile dibalik lewat darkModeTileBuilder.
                     TileLayer(
-                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'com.koskita.frontend',
                       tileBuilder: isDark ? darkModeTileBuilder : null,
                     ),
                     RichAttributionWidget(
                       alignment: AttributionAlignment.bottomLeft,
                       attributions: [
-                        TextSourceAttribution('OpenStreetMap contributors', onTap: () {}),
+                        TextSourceAttribution(
+                          'OpenStreetMap contributors',
+                          onTap: () {},
+                        ),
                       ],
                     ),
                     MarkerLayer(
@@ -211,16 +221,29 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
                             child: GestureDetector(
                               onTap: () => setState(() => _selectedKos = kos),
                               child: selected
-                                  ? Icon(Icons.location_on_rounded, color: color, size: 46)
+                                  ? Icon(
+                                      Icons.location_on_rounded,
+                                      color: color,
+                                      size: 46,
+                                    )
                                   : Container(
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: color,
-                                        border: Border.all(color: Theme.of(context).cardColor, width: 2.5),
-                                        boxShadow: AppTheme.softShadow(opacity: 0.25),
+                                        border: Border.all(
+                                          color: Theme.of(context).cardColor,
+                                          width: 2.5,
+                                        ),
+                                        boxShadow: AppTheme.softShadow(
+                                          opacity: 0.25,
+                                        ),
                                       ),
                                       alignment: Alignment.center,
-                                      child: const Icon(Icons.home_rounded, color: Colors.white, size: 15),
+                                      child: const Icon(
+                                        Icons.home_rounded,
+                                        color: Colors.white,
+                                        size: 15,
+                                      ),
                                     ),
                             ),
                           );
@@ -242,13 +265,20 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: AppTheme.primaryGradient,
-                                border: Border.all(color: Theme.of(context).cardColor, width: 2.5),
+                                border: Border.all(
+                                  color: Theme.of(context).cardColor,
+                                  width: 2.5,
+                                ),
                                 boxShadow: AppTheme.softShadow(opacity: 0.25),
                               ),
                               alignment: Alignment.center,
                               child: Text(
                                 '${cluster.koses.length}',
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ),
@@ -266,11 +296,27 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
-                        _FilterChip(label: 'Semua', selected: _filter == _MapFilter.semua, onTap: () => setState(() => _filter = _MapFilter.semua)),
+                        _FilterChip(
+                          label: 'Semua',
+                          selected: _filter == _MapFilter.semua,
+                          onTap: () =>
+                              setState(() => _filter = _MapFilter.semua),
+                        ),
                         const SizedBox(width: 8),
-                        _FilterChip(label: 'Kamar Kosong', selected: _filter == _MapFilter.kamarKosong, onTap: () => setState(() => _filter = _MapFilter.kamarKosong)),
+                        _FilterChip(
+                          label: 'Kamar Kosong',
+                          selected: _filter == _MapFilter.kamarKosong,
+                          onTap: () =>
+                              setState(() => _filter = _MapFilter.kamarKosong),
+                        ),
                         const SizedBox(width: 8),
-                        _FilterChip(label: 'Terverifikasi', selected: _filter == _MapFilter.terverifikasi, onTap: () => setState(() => _filter = _MapFilter.terverifikasi)),
+                        _FilterChip(
+                          label: 'Terverifikasi',
+                          selected: _filter == _MapFilter.terverifikasi,
+                          onTap: () => setState(
+                            () => _filter = _MapFilter.terverifikasi,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -278,13 +324,13 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
                 Positioned(
                   top: 12,
                   right: 12,
-                  child: _RoundIconButton(icon: Icons.my_location_rounded, tooltip: 'Kembali ke tengah peta', onTap: _recenter),
+                  child: _RoundIconButton(
+                    icon: Icons.my_location_rounded,
+                    tooltip: 'Kembali ke tengah peta',
+                    onTap: _recenter,
+                  ),
                 ),
-                Positioned(
-                  top: 56,
-                  left: 12,
-                  child: _buildLegend(context),
-                ),
+                Positioned(top: 56, left: 12, child: _buildLegend(context)),
                 Positioned(
                   left: 16,
                   right: 16,
@@ -297,11 +343,15 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
                           kos: _selectedKos!,
                           formatPrice: _formatPrice,
                           onShare: () => _shareKos(_selectedKos!),
-                          onOpen: () => context.push('/kos/${_selectedKos!.id}'),
+                          onOpen: () =>
+                              context.push('/kos/${_selectedKos!.id}'),
                         ),
                         const SizedBox(height: 10),
                       ],
-                      _ListButton(count: filtered.length, onTap: () => _openKosList(filtered)),
+                      _ListButton(
+                        count: filtered.length,
+                        onTap: () => _openKosList(filtered),
+                      ),
                     ],
                   ),
                 ),
@@ -336,9 +386,16 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 6),
-        Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11)),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+        ),
       ],
     );
   }
@@ -349,7 +406,11 @@ class _FilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -372,7 +433,9 @@ class _FilterChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : Theme.of(context).textTheme.bodyMedium?.color,
+              color: selected
+                  ? Colors.white
+                  : Theme.of(context).textTheme.bodyMedium?.color,
             ),
           ),
         ),
@@ -386,7 +449,11 @@ class _RoundIconButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onTap;
 
-  const _RoundIconButton({required this.icon, required this.tooltip, required this.onTap});
+  const _RoundIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -400,7 +467,10 @@ class _RoundIconButton extends StatelessWidget {
         child: Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: AppTheme.softShadow(opacity: 0.12)),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: AppTheme.softShadow(opacity: 0.12),
+          ),
           alignment: Alignment.center,
           child: Icon(icon, color: AppTheme.primary, size: 18),
         ),
@@ -426,14 +496,27 @@ class _ListButton extends StatelessWidget {
         child: Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), boxShadow: AppTheme.softShadow(tint: AppTheme.primary, opacity: 0.28)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: AppTheme.softShadow(
+              tint: AppTheme.primary,
+              opacity: 0.28,
+            ),
+          ),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.list_rounded, color: Colors.white, size: 18),
               const SizedBox(width: 8),
-              Text('Lihat Daftar Kos ($count)', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13.5)),
+              Text(
+                'Lihat Daftar Kos ($count)',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13.5,
+                ),
+              ),
             ],
           ),
         ),
@@ -448,7 +531,12 @@ class _KosPreviewCard extends StatelessWidget {
   final VoidCallback onShare;
   final VoidCallback onOpen;
 
-  const _KosPreviewCard({required this.kos, required this.formatPrice, required this.onShare, required this.onOpen});
+  const _KosPreviewCard({
+    required this.kos,
+    required this.formatPrice,
+    required this.onShare,
+    required this.onOpen,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -469,7 +557,12 @@ class _KosPreviewCard extends StatelessWidget {
                 onTap: onOpen,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: AppNetworkImage(imageUrl: kos.coverImage, width: 64, height: 64, fit: BoxFit.cover),
+                  child: AppNetworkImage(
+                    imageUrl: kos.coverImage,
+                    width: 64,
+                    height: 64,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -483,25 +576,59 @@ class _KosPreviewCard extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(kos.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                            child: Text(
+                              kos.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                              ),
+                            ),
                           ),
                           if (kos.verifiedAt != null) ...[
                             const SizedBox(width: 4),
-                            const Icon(Icons.verified_rounded, size: 15, color: AppTheme.primary),
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 15,
+                              color: AppTheme.primary,
+                            ),
                           ],
                         ],
                       ),
                       const SizedBox(height: 3),
-                      Text(kos.location, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+                      Text(
+                        kos.location,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Text(formatPrice(kos.price), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: AppTheme.primary)),
+                          Text(
+                            formatPrice(kos.price),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12.5,
+                              color: AppTheme.primary,
+                            ),
+                          ),
                           if ((kos.averageReviewRating ?? 0) > 0) ...[
                             const SizedBox(width: 8),
-                            const Icon(Icons.star_rounded, size: 13, color: Color(0xFFF59E0B)),
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 13,
+                              color: Color(0xFFF59E0B),
+                            ),
                             const SizedBox(width: 2),
-                            Text(kos.averageReviewRating!.toStringAsFixed(1), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                            Text(
+                              kos.averageReviewRating!.toStringAsFixed(1),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ],
                         ],
                       ),
@@ -518,7 +645,10 @@ class _KosPreviewCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onOpen,
                   icon: const Icon(Icons.chevron_right_rounded, size: 18),
-                  label: const Text('Lihat Detail', style: TextStyle(fontSize: 12.5)),
+                  label: const Text(
+                    'Lihat Detail',
+                    style: TextStyle(fontSize: 12.5),
+                  ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.primary,
                     side: const BorderSide(color: AppTheme.primaryLight),
@@ -527,7 +657,11 @@ class _KosPreviewCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              _RoundIconButton(icon: Icons.share_rounded, tooltip: 'Bagikan kos ini', onTap: onShare),
+              _RoundIconButton(
+                icon: Icons.share_rounded,
+                tooltip: 'Bagikan kos ini',
+                onTap: onShare,
+              ),
             ],
           ),
         ],
@@ -559,21 +693,35 @@ class _KosListSheet extends StatelessWidget {
             Container(
               width: 40,
               height: 4,
-              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(4)),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
               child: Row(
                 children: [
-                  Text('${koses.length} Kos di Peta', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    '${koses.length} Kos di Peta',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ],
               ),
             ),
             Expanded(
               child: koses.isEmpty
-                  ? Center(child: Text('Tidak ada kos yang cocok dengan filter ini.', style: Theme.of(context).textTheme.bodyMedium))
+                  ? Center(
+                      child: Text(
+                        'Tidak ada kos yang cocok dengan filter ini.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    )
                   : ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       itemCount: koses.length,
                       separatorBuilder: (_, __) => const Divider(height: 18),
                       itemBuilder: (context, index) {
@@ -585,21 +733,48 @@ class _KosListSheet extends StatelessWidget {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: AppNetworkImage(imageUrl: kos.coverImage, width: 52, height: 52, fit: BoxFit.cover),
+                                child: AppNetworkImage(
+                                  imageUrl: kos.coverImage,
+                                  width: 52,
+                                  height: 52,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(kos.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                    Text(
+                                      kos.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                      ),
+                                    ),
                                     const SizedBox(height: 2),
-                                    Text(kos.location, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+                                    Text(
+                                      kos.location,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                    ),
                                   ],
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(_formatPrice(kos.price), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.primary)),
+                              Text(
+                                _formatPrice(kos.price),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                  color: AppTheme.primary,
+                                ),
+                              ),
                             ],
                           ),
                         );

@@ -52,7 +52,9 @@ class KosLocationMap extends StatelessWidget {
               options: MapOptions(
                 initialCenter: point,
                 initialZoom: _isPrecise ? 16 : 13,
-                interactionOptions: const InteractionOptions(flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag),
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
+                ),
               ),
               children: [
                 TileLayer(
@@ -65,7 +67,11 @@ class KosLocationMap extends StatelessWidget {
                       point: point,
                       width: 40,
                       height: 40,
-                      child: const Icon(Icons.location_on_rounded, color: Color(0xFFF43F5E), size: 40),
+                      child: const Icon(
+                        Icons.location_on_rounded,
+                        color: Color(0xFFF43F5E),
+                        size: 40,
+                      ),
                     ),
                   ],
                 ),
@@ -76,11 +82,17 @@ class KosLocationMap extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: [
-            Icon(_isPrecise ? Icons.check_circle_outline : Icons.info_outline, size: 13, color: Colors.grey),
+            Icon(
+              _isPrecise ? Icons.check_circle_outline : Icons.info_outline,
+              size: 13,
+              color: Colors.grey,
+            ),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
-                _isPrecise ? 'Lokasi presisi dari pemilik kos' : 'Perkiraan area $locationName (lokasi presisi belum diisi pemilik)',
+                _isPrecise
+                    ? 'Lokasi presisi dari pemilik kos'
+                    : 'Perkiraan area $locationName (lokasi presisi belum diisi pemilik)',
                 style: TextStyle(fontSize: 11.5, color: Colors.grey[600]),
               ),
             ),

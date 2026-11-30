@@ -23,6 +23,7 @@ class AuthProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _token;
   String? _errorMessage;
+
   /// Email yang lagi nunggu kode 2FA -- diisi begitu login() balas
   /// requiresTwoFactor, dipakai verifyTwoFactorCode()/resendTwoFactorCode()
   /// supaya layar kode tidak perlu terima ulang emailnya lewat parameter.
@@ -104,7 +105,13 @@ class AuthProvider with ChangeNotifier {
   /// admin, hasilnya dilihat lewat refreshUser() setelah dikirim.
   Future<bool> submitOwnerVerification(XFile document) async {
     try {
-      await ApiService.multipart('POST', '/owner/verification', {}, photos: [document], fileFieldName: 'document');
+      await ApiService.multipart(
+        'POST',
+        '/owner/verification',
+        {},
+        photos: [document],
+        fileFieldName: 'document',
+      );
       await refreshUser();
       return true;
     } on ApiException catch (_) {
@@ -116,7 +123,13 @@ class AuthProvider with ChangeNotifier {
 
   Future<bool> uploadQris(XFile qris) async {
     try {
-      await ApiService.multipart('POST', '/owner/qris', {}, photos: [qris], fileFieldName: 'qris');
+      await ApiService.multipart(
+        'POST',
+        '/owner/qris',
+        {},
+        photos: [qris],
+        fileFieldName: 'qris',
+      );
       await refreshUser();
       return true;
     } on ApiException catch (_) {
@@ -142,7 +155,13 @@ class AuthProvider with ChangeNotifier {
   /// verifikasi yang khusus pemilik).
   Future<bool> uploadAvatar(XFile avatar) async {
     try {
-      await ApiService.multipart('POST', '/profile/avatar', {}, photos: [avatar], fileFieldName: 'avatar');
+      await ApiService.multipart(
+        'POST',
+        '/profile/avatar',
+        {},
+        photos: [avatar],
+        fileFieldName: 'avatar',
+      );
       await refreshUser();
       return true;
     } on ApiException catch (_) {
@@ -212,7 +231,9 @@ class AuthProvider with ChangeNotifier {
     _errorMessage = null;
     _setLoading(true);
     try {
-      final response = await ApiService.post('/auth/google', {'id_token': idToken});
+      final response = await ApiService.post('/auth/google', {
+        'id_token': idToken,
+      });
       final data = jsonDecode(response.body);
 
       if (data['requires_2fa'] == true) {
@@ -248,7 +269,10 @@ class AuthProvider with ChangeNotifier {
     _errorMessage = null;
     _setLoading(true);
     try {
-      final response = await ApiService.post('/verify-2fa', {'email': email, 'code': code});
+      final response = await ApiService.post('/verify-2fa', {
+        'email': email,
+        'code': code,
+      });
       final data = jsonDecode(response.body);
       _token = data['access_token'];
       _user = User.fromJson(data['user']);
@@ -345,7 +369,13 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> register(String name, String email, String phone, String password, String role) async {
+  Future<bool> register(
+    String name,
+    String email,
+    String phone,
+    String password,
+    String role,
+  ) async {
     _errorMessage = null;
     _setLoading(true);
     try {

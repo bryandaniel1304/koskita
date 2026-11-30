@@ -40,9 +40,11 @@ class AppNetworkImage extends StatelessWidget {
         webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
         loadingBuilder: placeholder == null
             ? null
-            : (context, child, progress) => progress == null ? child : placeholder!(context, imageUrl),
+            : (context, child, progress) =>
+                  progress == null ? child : placeholder!(context, imageUrl),
         errorBuilder: (context, error, stackTrace) =>
-            errorWidget?.call(context, imageUrl, error) ?? const Icon(Icons.error),
+            errorWidget?.call(context, imageUrl, error) ??
+            const Icon(Icons.error),
       );
     }
     return CachedNetworkImage(

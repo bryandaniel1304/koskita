@@ -8,6 +8,7 @@ class UserProfile {
   final List<String> preferredFacilities;
   final List<String> preferredRules;
   final String preferredLocation;
+
   /// Null = preferensi masih nilai default dari registrasi, belum dipilih
   /// pengguna sendiri -- router mewajibkan Onboarding selama masih null.
   final String? completedAt;

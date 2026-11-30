@@ -17,7 +17,10 @@ class WeeklyActivityChart extends StatelessWidget {
     if (weeks.isEmpty) {
       return const SizedBox.shrink();
     }
-    final maxValue = weeks.fold<int>(1, (max, w) => [max, w.bookings, w.reviews].reduce((a, b) => a > b ? a : b));
+    final maxValue = weeks.fold<int>(
+      1,
+      (max, w) => [max, w.bookings, w.reviews].reduce((a, b) => a > b ? a : b),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,19 +41,32 @@ class WeeklyActivityChart extends StatelessWidget {
               gridData: const FlGridData(show: false),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
-                leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 26,
                     getTitlesWidget: (value, meta) {
                       final index = value.toInt();
-                      if (index < 0 || index >= weeks.length) return const SizedBox.shrink();
+                      if (index < 0 || index >= weeks.length)
+                        return const SizedBox.shrink();
                       return Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(weeks[index].label, style: const TextStyle(fontSize: 9.5, color: AppTheme.muted)),
+                        child: Text(
+                          weeks[index].label,
+                          style: const TextStyle(
+                            fontSize: 9.5,
+                            color: AppTheme.muted,
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -62,8 +78,18 @@ class WeeklyActivityChart extends StatelessWidget {
                   x: index,
                   barsSpace: 4,
                   barRods: [
-                    BarChartRodData(toY: week.bookings.toDouble(), color: AppTheme.primary, width: 8, borderRadius: BorderRadius.circular(3)),
-                    BarChartRodData(toY: week.reviews.toDouble(), color: AppTheme.warning, width: 8, borderRadius: BorderRadius.circular(3)),
+                    BarChartRodData(
+                      toY: week.bookings.toDouble(),
+                      color: AppTheme.primary,
+                      width: 8,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    BarChartRodData(
+                      toY: week.reviews.toDouble(),
+                      color: AppTheme.warning,
+                      width: 8,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
                   ],
                 );
               }),
@@ -78,9 +104,20 @@ class WeeklyActivityChart extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.muted)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.muted,
+          ),
+        ),
       ],
     );
   }

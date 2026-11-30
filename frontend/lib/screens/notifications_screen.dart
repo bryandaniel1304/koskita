@@ -25,7 +25,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<NotificationProvider>(context, listen: false).fetchNotifications();
+      Provider.of<NotificationProvider>(
+        context,
+        listen: false,
+      ).fetchNotifications();
     });
   }
 
@@ -63,88 +66,139 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       appBar: AppBar(title: const Text('Notifikasi')),
       body: RefreshIndicator(
         onRefresh: () => provider.fetchNotifications(),
-        child: Builder(builder: (context) {
-          if (provider.isLoading && provider.notifications.isEmpty) {
-            return ListView(
-              padding: const EdgeInsets.all(20),
-              children: const [
-                SkeletonBox(height: 76, borderRadius: BorderRadius.all(Radius.circular(16))),
-                SizedBox(height: 12),
-                SkeletonBox(height: 76, borderRadius: BorderRadius.all(Radius.circular(16))),
-                SizedBox(height: 12),
-                SkeletonBox(height: 76, borderRadius: BorderRadius.all(Radius.circular(16))),
-              ],
-            );
-          }
-          if (provider.errorMessage != null && provider.notifications.isEmpty) {
-            return ListView(
-              children: [
-                const SizedBox(height: 80),
-                ErrorStateView(message: provider.errorMessage!, onRetry: () => provider.fetchNotifications()),
-              ],
-            );
-          }
-          if (provider.notifications.isEmpty) {
-            return ListView(
-              children: const [
-                SizedBox(height: 80),
-                ErrorStateView.empty(
-                  message: 'Belum ada notifikasi.\nAktivitas terbaru (booking, ulasan) akan muncul di sini.',
-                  icon: Icons.notifications_none_rounded,
-                ),
-              ],
-            );
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.all(20),
-            itemCount: provider.notifications.length,
-            itemBuilder: (context, index) {
-              final n = provider.notifications[index];
-              final color = _colorFor(n);
-              final isOwner = Provider.of<AuthProvider>(context, listen: false).user?.role == 'owner';
-              return GestureDetector(
-                onTap: n.kosId != null
-                    ? () => context.push(isOwner ? '/owner/koses/${n.kosId}' : '/kos/${n.kosId}')
-                    : null,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: AppTheme.softShadow(opacity: 0.05),
+        child: Builder(
+          builder: (context) {
+            if (provider.isLoading && provider.notifications.isEmpty) {
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: const [
+                  SkeletonBox(
+                    height: 76,
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-                        child: Icon(_iconFor(n), color: color, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
+                  SizedBox(height: 12),
+                  SkeletonBox(
+                    height: 76,
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                  ),
+                  SizedBox(height: 12),
+                  SkeletonBox(
+                    height: 76,
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                  ),
+                ],
+              );
+            }
+            if (provider.errorMessage != null &&
+                provider.notifications.isEmpty) {
+              return ListView(
+                children: [
+                  const SizedBox(height: 80),
+                  ErrorStateView(
+                    message: provider.errorMessage!,
+                    onRetry: () => provider.fetchNotifications(),
+                  ),
+                ],
+              );
+            }
+            if (provider.notifications.isEmpty) {
+              return ListView(
+                children: const [
+                  SizedBox(height: 80),
+                  ErrorStateView.empty(
+                    message:
+                        'Belum ada notifikasi.\nAktivitas terbaru (booking, ulasan) akan muncul di sini.',
+                    icon: Icons.notifications_none_rounded,
+                  ),
+                ],
+              );
+            }
+            return ListView.builder(
+              padding: const EdgeInsets.all(20),
+              itemCount: provider.notifications.length,
+              itemBuilder: (context, index) {
+                final n = provider.notifications[index];
+                final color = _colorFor(n);
+                final isOwner =
+                    Provider.of<AuthProvider>(
+                      context,
+                      listen: false,
+                    ).user?.role ==
+                    'owner';
+                return GestureDetector(
+                      onTap: n.kosId != null
+                          ? () => context.push(
+                              isOwner
+                                  ? '/owner/koses/${n.kosId}'
+                                  : '/kos/${n.kosId}',
+                            )
+                          : null,
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: AppTheme.softShadow(opacity: 0.05),
+                        ),
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(n.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-                            const SizedBox(height: 3),
-                            Text(n.message, style: Theme.of(context).textTheme.bodySmall),
-                            const SizedBox(height: 6),
-                            Text(
-                              DateFormat('d MMM yyyy, HH:mm', 'id_ID').format(n.createdAt),
-                              style: TextStyle(fontSize: 10.5, color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.7)),
+                            Container(
+                              padding: const EdgeInsets.all(9),
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(_iconFor(n), color: color, size: 20),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    n.title,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    n.message,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    DateFormat(
+                                      'd MMM yyyy, HH:mm',
+                                      'id_ID',
+                                    ).format(n.createdAt),
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      color: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.color
+                                          ?.withValues(alpha: 0.7),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ).animate(delay: (index.clamp(0, 8) * 40).ms).fadeIn(duration: 240.ms);
-            },
-          );
-        }),
+                    )
+                    .animate(delay: (index.clamp(0, 8) * 40).ms)
+                    .fadeIn(duration: 240.ms);
+              },
+            );
+          },
+        ),
       ),
     );
   }

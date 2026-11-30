@@ -10,7 +10,11 @@ class EmptyStateIllustration extends StatelessWidget {
   final IconData icon;
   final double size;
 
-  const EmptyStateIllustration({super.key, required this.icon, this.size = 128});
+  const EmptyStateIllustration({
+    super.key,
+    required this.icon,
+    this.size = 128,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,10 @@ class EmptyStateIllustration extends StatelessWidget {
         children: [
           CustomPaint(
             size: Size(size, size),
-            painter: _EmptyCardPainter(lineColor: lineColor, cardColor: cardColor),
+            painter: _EmptyCardPainter(
+              lineColor: lineColor,
+              cardColor: cardColor,
+            ),
           ),
           Positioned(
             bottom: size * 0.06,
@@ -36,7 +43,10 @@ class EmptyStateIllustration extends StatelessWidget {
             child: Container(
               width: size * 0.34,
               height: size * 0.34,
-              decoration: const BoxDecoration(gradient: AppTheme.primaryGradient, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                shape: BoxShape.circle,
+              ),
               alignment: Alignment.center,
               child: Icon(icon, size: size * 0.17, color: Colors.white),
             ),
@@ -55,8 +65,16 @@ class _EmptyCardPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cardRect = Rect.fromLTWH(size.width * 0.12, size.height * 0.14, size.width * 0.68, size.height * 0.68);
-    final cardRRect = RRect.fromRectAndRadius(cardRect, Radius.circular(size.width * 0.09));
+    final cardRect = Rect.fromLTWH(
+      size.width * 0.12,
+      size.height * 0.14,
+      size.width * 0.68,
+      size.height * 0.68,
+    );
+    final cardRRect = RRect.fromRectAndRadius(
+      cardRect,
+      Radius.circular(size.width * 0.09),
+    );
 
     final fillPaint = Paint()..color = cardColor;
     canvas.drawRRect(cardRRect, fillPaint);
@@ -94,12 +112,19 @@ class _EmptyCardPainter extends CustomPainter {
     final direction = (end - start) / totalLength;
     double covered = 0;
     while (covered < totalLength) {
-      final segmentEnd = (covered + dashWidth) < totalLength ? covered + dashWidth : totalLength;
-      canvas.drawLine(start + direction * covered, start + direction * segmentEnd, paint);
+      final segmentEnd = (covered + dashWidth) < totalLength
+          ? covered + dashWidth
+          : totalLength;
+      canvas.drawLine(
+        start + direction * covered,
+        start + direction * segmentEnd,
+        paint,
+      );
       covered += dashWidth + dashSpace;
     }
   }
 
   @override
-  bool shouldRepaint(covariant _EmptyCardPainter oldDelegate) => oldDelegate.lineColor != lineColor || oldDelegate.cardColor != cardColor;
+  bool shouldRepaint(covariant _EmptyCardPainter oldDelegate) =>
+      oldDelegate.lineColor != lineColor || oldDelegate.cardColor != cardColor;
 }

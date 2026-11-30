@@ -12,8 +12,14 @@ Future<void> confirmAndLogout(BuildContext context) async {
       title: const Text('Keluar dari Akun'),
       content: const Text('Kamu perlu masuk lagi untuk memakai KosKita.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Keluar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Batal'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Keluar'),
+        ),
       ],
     ),
   );

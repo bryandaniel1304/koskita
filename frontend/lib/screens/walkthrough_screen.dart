@@ -10,7 +10,11 @@ class _WalkthroughSlide {
   final IconData icon;
   final String title;
   final String description;
-  const _WalkthroughSlide({required this.icon, required this.title, required this.description});
+  const _WalkthroughSlide({
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
 }
 
 /// Tur singkat 4 slide yang cuma tampil SEKALI di percobaan pertama buka
@@ -31,22 +35,26 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
     _WalkthroughSlide(
       icon: Icons.auto_awesome_rounded,
       title: 'Rekomendasi Otomatis',
-      description: 'Cukup isi preferensimu -- KosKita langsung mencarikan kos yang paling cocok, tanpa perlu scroll ratusan listing.',
+      description:
+          'Cukup isi preferensimu -- KosKita langsung mencarikan kos yang paling cocok, tanpa perlu scroll ratusan listing.',
     ),
     _WalkthroughSlide(
       icon: Icons.chat_bubble_rounded,
       title: 'Online Nanny Siap Bantu',
-      description: 'Ada pertanyaan soal kos, harga, atau cara booking? Tanya langsung ke asisten chat Online Nanny kapan saja.',
+      description:
+          'Ada pertanyaan soal kos, harga, atau cara booking? Tanya langsung ke asisten chat Online Nanny kapan saja.',
     ),
     _WalkthroughSlide(
       icon: Icons.calendar_month_rounded,
       title: 'Booking Tanpa Ribet',
-      description: 'Suka satu kos? Ajukan booking langsung dari app, pantau statusnya, dan hubungi pemiliknya dengan mudah.',
+      description:
+          'Suka satu kos? Ajukan booking langsung dari app, pantau statusnya, dan hubungi pemiliknya dengan mudah.',
     ),
     _WalkthroughSlide(
       icon: Icons.home_work_rounded,
       title: 'Punya Kos? Kelola di Sini',
-      description: 'Daftar sebagai Penyedia Kos untuk memasang listing, mengelola booking masuk, dan menemukan penyewa yang paling cocok.',
+      description:
+          'Daftar sebagai Penyedia Kos untuk memasang listing, mengelola booking masuk, dan menemukan penyewa yang paling cocok.',
     ),
   ];
 
@@ -76,8 +84,13 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
                   padding: const EdgeInsets.all(16),
                   child: TextButton(
                     onPressed: _finish,
-                    style: TextButton.styleFrom(foregroundColor: AppTheme.muted),
-                    child: const Text('Lewati', style: TextStyle(fontWeight: FontWeight.w600)),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTheme.muted,
+                    ),
+                    child: const Text(
+                      'Lewati',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ),
@@ -94,30 +107,49 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            width: 148,
-                            height: 148,
-                            decoration: BoxDecoration(
-                              gradient: AppTheme.primaryGradient,
-                              shape: BoxShape.circle,
-                              boxShadow: AppTheme.glowShadow(AppTheme.primary, opacity: 0.3),
-                            ),
-                            child: Icon(slide.icon, size: 66, color: Colors.white),
-                          )
+                                width: 148,
+                                height: 148,
+                                decoration: BoxDecoration(
+                                  gradient: AppTheme.primaryGradient,
+                                  shape: BoxShape.circle,
+                                  boxShadow: AppTheme.glowShadow(
+                                    AppTheme.primary,
+                                    opacity: 0.3,
+                                  ),
+                                ),
+                                child: Icon(
+                                  slide.icon,
+                                  size: 66,
+                                  color: Colors.white,
+                                ),
+                              )
                               .animate(key: ValueKey('icon-$index'))
                               .fadeIn(duration: 380.ms)
-                              .scale(begin: const Offset(0.82, 0.82), curve: Curves.easeOutBack, duration: 420.ms),
+                              .scale(
+                                begin: const Offset(0.82, 0.82),
+                                curve: Curves.easeOutBack,
+                                duration: 420.ms,
+                              ),
                           const SizedBox(height: 40),
                           Text(
-                            slide.title,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ).animate(key: ValueKey('title-$index')).fadeIn(delay: 100.ms, duration: 320.ms).slideY(begin: 0.15, end: 0),
+                                slide.title,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineSmall,
+                              )
+                              .animate(key: ValueKey('title-$index'))
+                              .fadeIn(delay: 100.ms, duration: 320.ms)
+                              .slideY(begin: 0.15, end: 0),
                           const SizedBox(height: 12),
                           Text(
-                            slide.description,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ).animate(key: ValueKey('desc-$index')).fadeIn(delay: 160.ms, duration: 320.ms).slideY(begin: 0.15, end: 0),
+                                slide.description,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              )
+                              .animate(key: ValueKey('desc-$index'))
+                              .fadeIn(delay: 160.ms, duration: 320.ms)
+                              .slideY(begin: 0.15, end: 0),
                         ],
                       ),
                     );
@@ -135,7 +167,9 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
                     width: active ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: active ? AppTheme.primary : const Color(0xFFE2E8F0),
+                      color: active
+                          ? AppTheme.primary
+                          : const Color(0xFFE2E8F0),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   );
@@ -144,12 +178,17 @@ class _WalkthroughScreenState extends State<WalkthroughScreen> {
               Padding(
                 padding: const EdgeInsets.all(24),
                 child: PremiumButton(
-                  label: _currentPage == _slides.length - 1 ? 'Mulai' : 'Lanjut',
+                  label: _currentPage == _slides.length - 1
+                      ? 'Mulai'
+                      : 'Lanjut',
                   onPressed: () {
                     if (_currentPage == _slides.length - 1) {
                       _finish();
                     } else {
-                      _pageController.nextPage(duration: const Duration(milliseconds: 320), curve: Curves.easeOut);
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOut,
+                      );
                     }
                   },
                 ),

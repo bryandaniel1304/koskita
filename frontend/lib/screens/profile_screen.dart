@@ -37,7 +37,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _changeAvatar(AuthProvider authProvider) async {
-    final picked = await pickImageWithSourceChoice(context, title: 'Ganti Foto Profil');
+    final picked = await pickImageWithSourceChoice(
+      context,
+      title: 'Ganti Foto Profil',
+    );
     if (picked == null || !mounted) return;
 
     setState(() => _isUploadingAvatar = true);
@@ -46,7 +49,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _isUploadingAvatar = false);
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal mengunggah foto profil. Coba lagi.'), backgroundColor: AppTheme.danger),
+        const SnackBar(
+          content: Text('Gagal mengunggah foto profil. Coba lagi.'),
+          backgroundColor: AppTheme.danger,
+        ),
       );
     }
   }
@@ -56,10 +62,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus Foto Profil'),
-        content: const Text('Foto profilmu akan diganti kembali ke lingkaran inisial nama.'),
+        content: const Text(
+          'Foto profilmu akan diganti kembali ke lingkaran inisial nama.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -83,7 +97,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          success ? 'Email verifikasi telah dikirim ulang. Cek inbox (atau folder Spam) kamu.' : 'Gagal mengirim ulang email verifikasi. Coba lagi.',
+          success
+              ? 'Email verifikasi telah dikirim ulang. Cek inbox (atau folder Spam) kamu.'
+              : 'Gagal mengirim ulang email verifikasi. Coba lagi.',
         ),
         backgroundColor: success ? AppTheme.success : AppTheme.danger,
         duration: const Duration(seconds: 4),
@@ -98,16 +114,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+        border: Border.all(
+          color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+        ),
       ),
       child: child,
     );
   }
 
   Widget _sectionLabel(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 12, top: 4),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-      );
+    padding: const EdgeInsets.only(bottom: 12, top: 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +133,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final kosProvider = Provider.of<KosProvider>(context, listen: false);
     final user = authProvider.user;
     final profile = user?.profile;
-    final firstLetter = (user?.name ?? 'P').trim().isNotEmpty ? user!.name.trim()[0].toUpperCase() : 'P';
+    final firstLetter = (user?.name ?? 'P').trim().isNotEmpty
+        ? user!.name.trim()[0].toUpperCase()
+        : 'P';
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -143,12 +163,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        UserAvatar(avatarUrl: user?.avatarUrl, name: firstLetter, size: 76),
+                        UserAvatar(
+                          avatarUrl: user?.avatarUrl,
+                          name: firstLetter,
+                          size: 76,
+                        ),
                         if (_isUploadingAvatar)
                           const Positioned.fill(
                             child: CircleAvatar(
                               backgroundColor: Colors.black45,
-                              child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
                         Positioned(
@@ -158,15 +189,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             button: true,
                             label: 'Ganti foto profil',
                             child: GestureDetector(
-                              onTap: _isUploadingAvatar ? null : () => _changeAvatar(authProvider),
+                              onTap: _isUploadingAvatar
+                                  ? null
+                                  : () => _changeAvatar(authProvider),
                               child: Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
                                   color: AppTheme.primary,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Theme.of(context).cardColor, width: 2),
+                                  border: Border.all(
+                                    color: Theme.of(context).cardColor,
+                                    width: 2,
+                                  ),
                                 ),
-                                child: const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
+                                child: const Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -174,14 +214,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text(user?.name ?? 'Nama Pengguna', style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      user?.name ?? 'Nama Pengguna',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 3),
-                    Text(user?.email ?? 'email@example.com', style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      user?.email ?? 'email@example.com',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                     if (user?.avatarUrl != null) ...[
                       const SizedBox(height: 6),
                       TextButton(
-                        onPressed: _isUploadingAvatar ? null : () => _removeAvatar(authProvider),
-                        child: const Text('Hapus Foto Profil', style: TextStyle(fontSize: 12.5)),
+                        onPressed: _isUploadingAvatar
+                            ? null
+                            : () => _removeAvatar(authProvider),
+                        child: const Text(
+                          'Hapus Foto Profil',
+                          style: TextStyle(fontSize: 12.5),
+                        ),
                       ),
                     ],
                   ],
@@ -194,20 +245,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   decoration: BoxDecoration(
                     color: AppTheme.warning.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.warning.withValues(alpha: 0.35)),
+                    border: Border.all(
+                      color: AppTheme.warning.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.mark_email_unread_rounded, color: Color(0xFFD97706)),
+                      const Icon(
+                        Icons.mark_email_unread_rounded,
+                        color: Color(0xFFD97706),
+                      ),
                       const SizedBox(width: 12),
                       const Expanded(
-                        child: Text('Email kamu belum diverifikasi.', style: TextStyle(fontSize: 12.5, color: Color(0xFF92400E), fontWeight: FontWeight.w700)),
+                        child: Text(
+                          'Email kamu belum diverifikasi.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF92400E),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                       _isResending
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFD97706)))
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFFD97706),
+                              ),
+                            )
                           : TextButton(
-                              onPressed: () => _resendVerification(authProvider),
-                              style: TextButton.styleFrom(foregroundColor: const Color(0xFFB45309)),
+                              onPressed: () =>
+                                  _resendVerification(authProvider),
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFFB45309),
+                              ),
                               child: const Text('Kirim Ulang'),
                             ),
                     ],
@@ -222,37 +295,103 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildProfileRow(context, 'Jenis Kelamin', profile.gender.toUpperCase()),
+                          _buildProfileRow(
+                            context,
+                            'Jenis Kelamin',
+                            profile.gender.toUpperCase(),
+                          ),
                           const Divider(height: 26),
-                          _buildProfileRow(context, 'Pekerjaan', profile.occupation.toUpperCase()),
+                          _buildProfileRow(
+                            context,
+                            'Pekerjaan',
+                            profile.occupation.toUpperCase(),
+                          ),
                           const Divider(height: 26),
-                          _buildProfileRow(context, 'Area Kampus', profile.preferredLocation),
+                          _buildProfileRow(
+                            context,
+                            'Area Kampus',
+                            profile.preferredLocation,
+                          ),
                           const Divider(height: 26),
-                          _buildProfileRow(context, 'Rentang Anggaran', '${_formatRupiah(profile.budgetMin)} - ${_formatRupiah(profile.budgetMax)}'),
+                          _buildProfileRow(
+                            context,
+                            'Rentang Anggaran',
+                            '${_formatRupiah(profile.budgetMin)} - ${_formatRupiah(profile.budgetMax)}',
+                          ),
                           const Divider(height: 26),
-                          Text('Fasilitas yang Diinginkan', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Fasilitas yang Diinginkan',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
                           const SizedBox(height: 8),
                           profile.preferredFacilities.isEmpty
-                              ? Text('Tidak ada fasilitas spesifik', style: Theme.of(context).textTheme.bodySmall)
-                              : Wrap(spacing: 6, runSpacing: 6, children: profile.preferredFacilities.map((f) => Chip(label: Text(f))).toList()),
+                              ? Text(
+                                  'Tidak ada fasilitas spesifik',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                )
+                              : Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: profile.preferredFacilities
+                                      .map((f) => Chip(label: Text(f)))
+                                      .toList(),
+                                ),
                           const Divider(height: 26),
-                          Text('Aturan yang Ditoleransi', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Aturan yang Ditoleransi',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
                           const SizedBox(height: 8),
                           profile.preferredRules.isEmpty
-                              ? Text('Tidak ada aturan spesifik', style: Theme.of(context).textTheme.bodySmall)
-                              : Wrap(spacing: 6, runSpacing: 6, children: profile.preferredRules.map((r) => Chip(label: Text(r))).toList()),
+                              ? Text(
+                                  'Tidak ada aturan spesifik',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                )
+                              : Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: profile.preferredRules
+                                      .map((r) => Chip(label: Text(r)))
+                                      .toList(),
+                                ),
                         ],
                       ),
               ),
 
               _sectionLabel('Pengaturan Akun'),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const ThemeModeSelector()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const ThemeModeSelector(),
+              ),
               const SizedBox(height: 14),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const BiometricToggle()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const BiometricToggle(),
+              ),
               const SizedBox(height: 14),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const TwoFactorToggle()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const TwoFactorToggle(),
+              ),
               const SizedBox(height: 14),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const NotificationPreferencesToggle()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const NotificationPreferencesToggle(),
+              ),
               const SizedBox(height: 14),
               _card(
                 child: Column(
@@ -262,7 +401,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: const Icon(Icons.edit_rounded, size: 18),
                       label: const Text('Edit Profil Preferensi'),
                       onPressed: () => context.push('/onboarding'),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppTheme.primary, side: const BorderSide(color: AppTheme.primaryLight, width: 1.4)),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.primary,
+                        side: const BorderSide(
+                          color: AppTheme.primaryLight,
+                          width: 1.4,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
@@ -274,12 +419,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           await kosProvider.fetchRecommendations();
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Riwayat rating & favorit direset. Rekomendasi akan dihitung ulang dari awal.'), backgroundColor: AppTheme.primaryLight),
+                            const SnackBar(
+                              content: Text(
+                                'Riwayat rating & favorit direset. Rekomendasi akan dihitung ulang dari awal.',
+                              ),
+                              backgroundColor: AppTheme.primaryLight,
+                            ),
                           );
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).inputDecorationTheme.fillColor,
+                        backgroundColor: Theme.of(
+                          context,
+                        ).inputDecorationTheme.fillColor,
                         foregroundColor: AppTheme.primary,
                         elevation: 0,
                       ),
@@ -290,14 +442,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Expanded(
                           child: TextButton(
                             onPressed: () => openLegalPage(context, '/privacy'),
-                            child: const Text('Kebijakan Privasi', style: TextStyle(fontSize: 12.5)),
+                            child: const Text(
+                              'Kebijakan Privasi',
+                              style: TextStyle(fontSize: 12.5),
+                            ),
                           ),
                         ),
-                        Container(width: 1, height: 16, color: Theme.of(context).dividerTheme.color),
+                        Container(
+                          width: 1,
+                          height: 16,
+                          color: Theme.of(context).dividerTheme.color,
+                        ),
                         Expanded(
                           child: TextButton(
                             onPressed: () => openLegalPage(context, '/terms'),
-                            child: const Text('Syarat & Ketentuan', style: TextStyle(fontSize: 12.5)),
+                            child: const Text(
+                              'Syarat & Ketentuan',
+                              style: TextStyle(fontSize: 12.5),
+                            ),
                           ),
                         ),
                       ],
@@ -317,7 +479,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.muted, fontSize: 13)),
+        Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: AppTheme.muted,
+            fontSize: 13,
+          ),
+        ),
         const SizedBox(width: 12),
         // Flexible -- tanpa ini, value yang panjang (mis. rentang anggaran)
         // bisa overflow di HP sempit atau saat pengguna set skala font
@@ -329,7 +498,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // Warna value SENGAJA diambil dari tema (bukan AppTheme.ink yang
             // hardcode hampir-hitam) -- kalau tidak, teksnya jadi tak kebaca
             // di mode gelap karena nyaris menyatu dengan latar kartu yang gelap.
-            style: TextStyle(fontWeight: FontWeight.w800, color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: 13.5),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+              fontSize: 13.5,
+            ),
           ),
         ),
       ],

@@ -18,7 +18,9 @@ class AppVersionLabel extends StatelessWidget {
           child: Text(
             'KosKita ${snapshot.data}',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(fontSize: 11),
           ),
         );
       },

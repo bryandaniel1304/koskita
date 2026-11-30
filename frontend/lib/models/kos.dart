@@ -31,9 +31,11 @@ class Kos {
   final List<Rule> rules;
   final List<KosImage> images;
   final List<KosRoomType> roomTypes;
+
   /// Jumlah ulasan per bintang, kunci 1-5 -- dipakai grafik batang
   /// "rating breakdown" di halaman detail.
   final Map<int, int> ratingBreakdown;
+
   /// true kalau pengguna login boleh menulis ulasan BARU untuk kos ini --
   /// wajib masa sewanya sudah selesai (bukan cuma "confirmed"), ATAU
   /// sudah pernah menulis ulasan sebelumnya (boleh diedit tanpa syarat
@@ -69,7 +71,8 @@ class Kos {
     this.roomTypes = const [],
     this.canReview = false,
     Map<int, int>? ratingBreakdown,
-  }) : ratingBreakdown = ratingBreakdown ?? const {5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
+  }) : ratingBreakdown =
+           ratingBreakdown ?? const {5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
 
   /// Parse angka yang bisa datang sebagai num ATAU string dari backend --
   /// kolom DECIMAL di Laravel (mis. latitude/longitude) di-serialize
@@ -86,23 +89,32 @@ class Kos {
 
   factory Kos.fromJson(Map<String, dynamic> json) {
     var facilitiesList = json['facilities'] as List? ?? [];
-    List<Facility> parsedFacilities = facilitiesList.map((i) => Facility.fromJson(i)).toList();
+    List<Facility> parsedFacilities = facilitiesList
+        .map((i) => Facility.fromJson(i))
+        .toList();
 
     var rulesList = json['rules'] as List? ?? [];
     List<Rule> parsedRules = rulesList.map((i) => Rule.fromJson(i)).toList();
 
     var imagesList = json['images'] as List? ?? [];
-    List<KosImage> parsedImages = imagesList.map((i) => KosImage.fromJson(i)).toList();
+    List<KosImage> parsedImages = imagesList
+        .map((i) => KosImage.fromJson(i))
+        .toList();
 
     var reviewsList = json['reviews'] as List? ?? [];
-    List<Review> parsedReviews = reviewsList.map((i) => Review.fromJson(i)).toList();
+    List<Review> parsedReviews = reviewsList
+        .map((i) => Review.fromJson(i))
+        .toList();
 
     var roomTypesList = json['room_types'] as List? ?? [];
-    List<KosRoomType> parsedRoomTypes = roomTypesList.map((i) => KosRoomType.fromJson(i)).toList();
+    List<KosRoomType> parsedRoomTypes = roomTypesList
+        .map((i) => KosRoomType.fromJson(i))
+        .toList();
 
     final rawBreakdown = json['rating_breakdown'] as Map<String, dynamic>?;
     final parsedBreakdown = <int, int>{
-      for (final star in [5, 4, 3, 2, 1]) star: (rawBreakdown?[star.toString()] as num?)?.toInt() ?? 0,
+      for (final star in [5, 4, 3, 2, 1])
+        star: (rawBreakdown?[star.toString()] as num?)?.toInt() ?? 0,
     };
 
     final imageUrl = json['image_url'] ?? '';
@@ -125,7 +137,9 @@ class Kos {
       // tapi kolomnya sendiri selalu ada di response.
       ownerId: json['owner']?['id'] ?? json['owner_id'],
       ownerVerified: json['owner']?['owner_verification_status'] == 'approved',
-      verifiedAt: json['verified_at'] != null ? DateTime.tryParse(json['verified_at']) : null,
+      verifiedAt: json['verified_at'] != null
+          ? DateTime.tryParse(json['verified_at'])
+          : null,
       ownerResponseBadge: json['owner_response_badge'],
       averageReviewRating: _parseDouble(json['average_review_rating']),
       reviewsCount: json['reviews_count'] ?? 0,

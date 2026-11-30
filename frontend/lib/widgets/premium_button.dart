@@ -52,10 +52,14 @@ class _PremiumButtonState extends State<PremiumButton> {
           width: widget.expand ? double.infinity : null,
           padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 24),
           decoration: BoxDecoration(
-            gradient: greyedOut ? null : (widget.gradient ?? AppTheme.primaryGradient),
+            gradient: greyedOut
+                ? null
+                : (widget.gradient ?? AppTheme.primaryGradient),
             color: greyedOut ? const Color(0xFFE2E8F0) : null,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: greyedOut ? null : AppTheme.glowShadow(AppTheme.primary, opacity: 0.32),
+            boxShadow: greyedOut
+                ? null
+                : AppTheme.glowShadow(AppTheme.primary, opacity: 0.32),
           ),
           child: Row(
             mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
@@ -65,18 +69,29 @@ class _PremiumButtonState extends State<PremiumButton> {
                 const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2.4, valueColor: AlwaysStoppedAnimation(Colors.white)),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    valueColor: AlwaysStoppedAnimation(Colors.white),
+                  ),
                 ),
                 const SizedBox(width: 12),
               ] else if (widget.icon != null) ...[
-                Icon(widget.icon, color: greyedOut ? const Color(0xFF94A3B8) : Colors.white, size: 19),
+                Icon(
+                  widget.icon,
+                  color: greyedOut ? const Color(0xFF94A3B8) : Colors.white,
+                  size: 19,
+                ),
                 const SizedBox(width: 10),
               ],
               Flexible(
                 child: Text(
                   widget.label,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: greyedOut ? const Color(0xFF64748B) : Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+                  style: TextStyle(
+                    color: greyedOut ? const Color(0xFF64748B) : Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ],

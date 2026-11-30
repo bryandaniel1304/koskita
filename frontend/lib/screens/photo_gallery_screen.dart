@@ -39,7 +39,11 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
   }
 
   void _jumpTo(int index) {
-    _pageController.animateToPage(index, duration: const Duration(milliseconds: 280), curve: Curves.easeOut);
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
@@ -54,17 +58,31 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white, size: 26),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 26,
+                    ),
                     tooltip: 'Tutup galeri',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   const Spacer(),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     child: Text(
                       '${_currentIndex + 1} / ${widget.images.length}',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -84,12 +102,23 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                     maxScale: 4,
                     child: Center(
                       child: Hero(
-                        tag: widget.heroTagPrefix != null ? '${widget.heroTagPrefix}_$index' : 'gallery_$index',
+                        tag: widget.heroTagPrefix != null
+                            ? '${widget.heroTagPrefix}_$index'
+                            : 'gallery_$index',
                         child: AppNetworkImage(
                           imageUrl: url,
                           fit: BoxFit.contain,
-                          placeholder: (context, url) => const Center(child: CircularProgressIndicator(color: Colors.white54, strokeWidth: 2)),
-                          errorWidget: (context, url, error) => const Icon(Icons.broken_image_outlined, color: Colors.white38, size: 48),
+                          placeholder: (context, url) => const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.white54,
+                              strokeWidth: 2,
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => const Icon(
+                            Icons.broken_image_outlined,
+                            color: Colors.white38,
+                            size: 48,
+                          ),
                         ),
                       ),
                     ),
@@ -101,7 +130,10 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
               SizedBox(
                 height: 66,
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   scrollDirection: Axis.horizontal,
                   itemCount: widget.images.length,
                   itemBuilder: (context, index) {
@@ -114,13 +146,21 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                         margin: const EdgeInsets.only(right: 8),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: active ? Colors.white : Colors.transparent, width: 2),
+                          border: Border.all(
+                            color: active ? Colors.white : Colors.transparent,
+                            width: 2,
+                          ),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: Opacity(
                             opacity: active ? 1 : 0.5,
-                            child: AppNetworkImage(imageUrl: widget.images[index], fit: BoxFit.cover, width: 50, height: 50),
+                            child: AppNetworkImage(
+                              imageUrl: widget.images[index],
+                              fit: BoxFit.cover,
+                              width: 50,
+                              height: 50,
+                            ),
                           ),
                         ),
                       ),

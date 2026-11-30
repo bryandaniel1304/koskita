@@ -24,7 +24,8 @@ class ApiService {
 
   static Future<String?> getToken() => _storage.read(key: _tokenKey);
 
-  static Future<void> saveToken(String token) => _storage.write(key: _tokenKey, value: token);
+  static Future<void> saveToken(String token) =>
+      _storage.write(key: _tokenKey, value: token);
 
   static Future<void> removeToken() => _storage.delete(key: _tokenKey);
 
@@ -40,24 +41,40 @@ class ApiService {
   static Future<http.Response> get(String endpoint) async {
     return _handle(() async {
       final headers = await getHeaders();
-      return http.get(Uri.parse('$baseUrl$endpoint'), headers: headers).timeout(_timeout);
-    });
-  }
-
-  static Future<http.Response> post(String endpoint, Map<String, dynamic> body) async {
-    return _handle(() async {
-      final headers = await getHeaders();
       return http
-          .post(Uri.parse('$baseUrl$endpoint'), headers: headers, body: jsonEncode(body))
+          .get(Uri.parse('$baseUrl$endpoint'), headers: headers)
           .timeout(_timeout);
     });
   }
 
-  static Future<http.Response> put(String endpoint, Map<String, dynamic> body) async {
+  static Future<http.Response> post(
+    String endpoint,
+    Map<String, dynamic> body,
+  ) async {
     return _handle(() async {
       final headers = await getHeaders();
       return http
-          .put(Uri.parse('$baseUrl$endpoint'), headers: headers, body: jsonEncode(body))
+          .post(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: headers,
+            body: jsonEncode(body),
+          )
+          .timeout(_timeout);
+    });
+  }
+
+  static Future<http.Response> put(
+    String endpoint,
+    Map<String, dynamic> body,
+  ) async {
+    return _handle(() async {
+      final headers = await getHeaders();
+      return http
+          .put(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: headers,
+            body: jsonEncode(body),
+          )
           .timeout(_timeout);
     });
   }
@@ -67,11 +84,18 @@ class ApiService {
   /// yang perlu tahu token perangkat MANA yang mau dilepas) butuh
   /// menyertakan data lewat body, sama seperti Laravel menerima DELETE
   /// dengan body JSON selama Content-Type-nya sesuai.
-  static Future<http.Response> delete(String endpoint, [Map<String, dynamic>? body]) async {
+  static Future<http.Response> delete(
+    String endpoint, [
+    Map<String, dynamic>? body,
+  ]) async {
     return _handle(() async {
       final headers = await getHeaders();
       return http
-          .delete(Uri.parse('$baseUrl$endpoint'), headers: headers, body: body != null ? jsonEncode(body) : null)
+          .delete(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: headers,
+            body: body != null ? jsonEncode(body) : null,
+          )
           .timeout(_timeout);
     });
   }
@@ -90,15 +114,23 @@ class ApiService {
     return _handle(() async {
       final headers = await getHeaders();
       headers.remove('Content-Type');
-      final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$endpoint'))
-        ..headers.addAll(headers);
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl$endpoint'),
+      )..headers.addAll(headers);
       if (method.toUpperCase() != 'POST') {
         fields['_method'] = method.toUpperCase();
       }
       request.fields.addAll(fields);
       for (final file in photos) {
         final bytes = await file.readAsBytes();
-        request.files.add(http.MultipartFile.fromBytes(fileFieldName, bytes, filename: file.name));
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            fileFieldName,
+            bytes,
+            filename: file.name,
+          ),
+        );
       }
       final streamed = await request.send().timeout(_timeout);
       return http.Response.fromStream(streamed);
@@ -108,7 +140,9 @@ class ApiService {
   /// Menjalankan request, menerjemahkan kegagalan jaringan/timeout/HTTP jadi
   /// [ApiException] yang jelas jenisnya, supaya UI bisa menampilkan pesan &
   /// aksi yang tepat alih-alih layar kosong tanpa penjelasan.
-  static Future<http.Response> _handle(Future<http.Response> Function() request) async {
+  static Future<http.Response> _handle(
+    Future<http.Response> Function() request,
+  ) async {
     http.Response response;
     try {
       response = await request();
@@ -146,7 +180,10 @@ class ApiService {
     }
 
     final decoded = _tryDecode(response.body);
-    throw ApiException(ApiErrorType.unknown, decoded?['message'] ?? 'Terjadi kesalahan (${response.statusCode}).');
+    throw ApiException(
+      ApiErrorType.unknown,
+      decoded?['message'] ?? 'Terjadi kesalahan (${response.statusCode}).',
+    );
   }
 
   static Map<String, dynamic>? _tryDecode(String body) {

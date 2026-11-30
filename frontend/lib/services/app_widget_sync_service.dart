@@ -16,7 +16,10 @@ class AppWidgetSyncService {
     try {
       await HomeWidget.saveWidgetData<int>('kos_id', kos.id);
       await HomeWidget.saveWidgetData<String>('kos_name', kos.name);
-      await HomeWidget.saveWidgetData<String>('kos_price', '${formatKosPrice(kos.price)}/bln');
+      await HomeWidget.saveWidgetData<String>(
+        'kos_price',
+        '${formatKosPrice(kos.price)}/bln',
+      );
       await HomeWidget.updateWidget(androidName: _androidProviderName);
     } catch (_) {
       // Widget cuma pemanis -- gagal update tidak boleh ganggu alur utama.

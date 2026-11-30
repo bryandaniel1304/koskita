@@ -64,7 +64,10 @@ GoRouter buildRouter(AuthProvider authProvider) {
       // Notifikasi & Pesan dipakai kedua peran (isinya beda otomatis
       // mengikuti role di backend) -- dikecualikan dari aturan pemisahan
       // rute di bawah supaya pemilik kos juga bisa buka tanpa terlempar balik.
-      if (path == '/notifications' || path == '/messages' || path.startsWith('/messages/')) return null;
+      if (path == '/notifications' ||
+          path == '/messages' ||
+          path.startsWith('/messages/'))
+        return null;
 
       // Pemilik kos tidak punya profil preferensi/rekomendasi penyewa --
       // jauhkan dari rute khusus penyewa, dan sebaliknya.
@@ -75,17 +78,32 @@ GoRouter buildRouter(AuthProvider authProvider) {
       // profil dari registrasi cuma berisi nilai default (lihat
       // UserProfile.completedAt). Berlaku juga kalau app ditutup/dimuat
       // ulang di tengah Onboarding, jadi tidak bisa dilewati.
-      if (loggedIn && !isOwner && authProvider.user?.profile?.isCompleted != true && path != '/onboarding') {
+      if (loggedIn &&
+          !isOwner &&
+          authProvider.user?.profile?.isCompleted != true &&
+          path != '/onboarding') {
         return '/onboarding?from=register';
       }
 
       return null;
     },
     routes: [
-      GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
-      GoRoute(path: '/walkthrough', builder: (context, state) => const WalkthroughScreen()),
-      GoRoute(path: '/login', builder: (context, state) => const LoginRegisterScreen()),
-      GoRoute(path: '/verifikasi-2fa', builder: (context, state) => const TwoFactorScreen()),
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: '/walkthrough',
+        builder: (context, state) => const WalkthroughScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginRegisterScreen(),
+      ),
+      GoRoute(
+        path: '/verifikasi-2fa',
+        builder: (context, state) => const TwoFactorScreen(),
+      ),
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => OnboardingScreen(
@@ -131,8 +149,10 @@ GoRouter buildRouter(AuthProvider authProvider) {
         path: '/compare',
         // Butuh minimal 2 kos yang valid buat dibandingkan -- kalau
         // `extra` rusak/hilang, lempar balik ke Favorit daripada crash.
-        redirect: (context, state) => _extraAsKosList(state.extra).length >= 2 ? null : '/favorites',
-        builder: (context, state) => CompareScreen(koses: _extraAsKosList(state.extra)),
+        redirect: (context, state) =>
+            _extraAsKosList(state.extra).length >= 2 ? null : '/favorites',
+        builder: (context, state) =>
+            CompareScreen(koses: _extraAsKosList(state.extra)),
       ),
       GoRoute(
         path: '/owner/koses/new',
@@ -156,34 +176,71 @@ GoRouter buildRouter(AuthProvider authProvider) {
         ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => MainShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            MainShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/favorites', builder: (context, state) => const FavoritesScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/bookings', builder: (context, state) => const MyBookingsScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/favorites',
+                builder: (context, state) => const FavoritesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/bookings',
+                builder: (context, state) => const MyBookingsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => OwnerShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            OwnerShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/owner/koses', builder: (context, state) => const OwnerKosListScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/owner/bookings', builder: (context, state) => const OwnerBookingsScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/owner/profile', builder: (context, state) => const OwnerProfileScreen()),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/owner/koses',
+                builder: (context, state) => const OwnerKosListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/owner/bookings',
+                builder: (context, state) => const OwnerBookingsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/owner/profile',
+                builder: (context, state) => const OwnerProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],

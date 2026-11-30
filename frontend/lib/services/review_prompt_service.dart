@@ -12,7 +12,9 @@ class ReviewPromptService {
   /// Panggil tiap kali daftar booking berhasil di-fetch -- no-op diam-diam
   /// kalau sudah pernah diminta sebelumnya atau tidak ada booking yang
   /// confirmed.
-  static Future<void> maybePromptAfterConfirmedBooking(bool hasConfirmedBooking) async {
+  static Future<void> maybePromptAfterConfirmedBooking(
+    bool hasConfirmedBooking,
+  ) async {
     if (!hasConfirmedBooking) return;
     try {
       final prefs = await SharedPreferences.getInstance();

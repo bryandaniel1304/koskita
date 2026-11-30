@@ -47,7 +47,9 @@ class Booking {
       adminNote: json['admin_note'],
       createdAt: DateTime.parse(json['created_at']),
       paymentStatus: json['payment_status'] ?? 'unpaid',
-      paidAt: json['paid_at'] != null ? DateTime.tryParse(json['paid_at']) : null,
+      paidAt: json['paid_at'] != null
+          ? DateTime.tryParse(json['paid_at'])
+          : null,
     );
   }
 }

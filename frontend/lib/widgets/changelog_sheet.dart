@@ -30,13 +30,23 @@ class ChangelogSheet {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: const BoxDecoration(gradient: AppTheme.primaryGradient, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      gradient: AppTheme.primaryGradient,
+                      shape: BoxShape.circle,
+                    ),
                     alignment: Alignment.center,
-                    child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 22),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('Ada yang Baru di KosKita', style: Theme.of(sheetContext).textTheme.titleLarge),
+                    child: Text(
+                      'Ada yang Baru di KosKita',
+                      style: Theme.of(sheetContext).textTheme.titleLarge,
+                    ),
                   ),
                 ],
               ),
@@ -47,9 +57,18 @@ class ChangelogSheet {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: AppTheme.success, size: 18),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppTheme.success,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(note, style: Theme.of(sheetContext).textTheme.bodyMedium)),
+                      Expanded(
+                        child: Text(
+                          note,
+                          style: Theme.of(sheetContext).textTheme.bodyMedium,
+                        ),
+                      ),
                     ],
                   ),
                 ),

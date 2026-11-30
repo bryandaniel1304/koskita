@@ -31,13 +31,15 @@ class ReverbService {
   static Timer? _reconnectTimer;
   static StreamSubscription? _channelSub;
 
-  static final _messageController = StreamController<Map<String, dynamic>>.broadcast();
+  static final _messageController =
+      StreamController<Map<String, dynamic>>.broadcast();
 
   /// Payload mentah dari event `message.sent` (lihat `MessageSent`
   /// broadcastWith() di backend) -- MessageProvider yang menerjemahkannya
   /// jadi model Message supaya ReverbService tidak perlu tahu apa-apa
   /// soal model chat.
-  static Stream<Map<String, dynamic>> get onMessage => _messageController.stream;
+  static Stream<Map<String, dynamic>> get onMessage =>
+      _messageController.stream;
 
   static Future<void> connect(int userId) async {
     if (_currentUserId == userId && _channel != null) return;
@@ -81,12 +83,16 @@ class ReverbService {
   static Uri? socketUri(Map<String, dynamic> config, String apiHost) {
     final key = config['key'];
     final serverHost = config['host'];
-    final host = serverHost is String && serverHost.isNotEmpty ? serverHost : apiHost;
+    final host = serverHost is String && serverHost.isNotEmpty
+        ? serverHost
+        : apiHost;
     if (key == null || host.isEmpty) return null;
 
     final scheme = config['scheme'] == 'wss' ? 'wss' : 'ws';
     final port = config['port'];
-    return Uri.parse('$scheme://$host:$port/app/$key?protocol=7&client=flutter&version=1.0&flash=false');
+    return Uri.parse(
+      '$scheme://$host:$port/app/$key?protocol=7&client=flutter&version=1.0&flash=false',
+    );
   }
 
   static void _handleRawMessage(dynamic raw) {
@@ -125,10 +131,12 @@ class ReverbService {
         'socket_id': socketId,
       });
       final authData = jsonDecode(authResponse.body);
-      _channel?.sink.add(jsonEncode({
-        'event': 'pusher:subscribe',
-        'data': {'channel': channelName, 'auth': authData['auth']},
-      }));
+      _channel?.sink.add(
+        jsonEncode({
+          'event': 'pusher:subscribe',
+          'data': {'channel': channelName, 'auth': authData['auth']},
+        }),
+      );
     } catch (_) {
       // Gagal otorisasi (mis. token kedaluwarsa di tengah jalan) -- biarkan
       // saja, koneksi tetap idle tanpa channel privat sampai reconnect

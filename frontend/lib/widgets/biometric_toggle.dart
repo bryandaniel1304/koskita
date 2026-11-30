@@ -70,8 +70,14 @@ class _BiometricToggleState extends State<BiometricToggle> {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       secondary: const Icon(Icons.fingerprint_rounded, color: AppTheme.primary),
-      title: const Text('Buka dengan Sidik Jari/Wajah', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-      subtitle: const Text('Lebih cepat dari ketik ulang kata sandi tiap buka aplikasi', style: TextStyle(fontSize: 11.5)),
+      title: const Text(
+        'Buka dengan Sidik Jari/Wajah',
+        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+      ),
+      subtitle: const Text(
+        'Lebih cepat dari ketik ulang kata sandi tiap buka aplikasi',
+        style: TextStyle(fontSize: 11.5),
+      ),
       value: _enabled,
       onChanged: _busy ? null : _toggle,
     );

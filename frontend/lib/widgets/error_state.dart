@@ -38,30 +38,53 @@ class ErrorStateView extends StatelessWidget {
             // kegagalan jaringan/server tetap pakai ikon polos -- lebih
             // netral untuk kondisi "sesuatu salah", bukan "belum ada apa-apa".
             (_isEmptyVariant
-                ? EmptyStateIllustration(icon: icon, size: 128)
-                : Container(
-                    width: 92,
-                    height: 92,
-                    decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: 0.12), shape: BoxShape.circle),
-                      child: Icon(icon, size: 32, color: AppTheme.primaryLight),
-                    ),
-                  )).animate().scale(duration: 380.ms, curve: Curves.easeOutBack, begin: const Offset(0.6, 0.6)).fadeIn(duration: 280.ms),
+                    ? EmptyStateIllustration(icon: icon, size: 128)
+                    : Container(
+                        width: 92,
+                        height: 92,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primary.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: AppTheme.primary.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            icon,
+                            size: 32,
+                            color: AppTheme.primaryLight,
+                          ),
+                        ),
+                      ))
+                .animate()
+                .scale(
+                  duration: 380.ms,
+                  curve: Curves.easeOutBack,
+                  begin: const Offset(0.6, 0.6),
+                )
+                .fadeIn(duration: 280.ms),
             const SizedBox(height: 22),
             Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ).animate(delay: 100.ms).fadeIn(duration: 320.ms).slideY(begin: 0.15, end: 0),
+                  message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                )
+                .animate(delay: 100.ms)
+                .fadeIn(duration: 320.ms)
+                .slideY(begin: 0.15, end: 0),
             if (onRetry != null) ...[
               const SizedBox(height: 22),
-              PremiumButton(label: 'Coba Lagi', icon: Icons.refresh_rounded, onPressed: onRetry, expand: false)
-                  .animate(delay: 180.ms)
-                  .fadeIn(duration: 320.ms),
+              PremiumButton(
+                label: 'Coba Lagi',
+                icon: Icons.refresh_rounded,
+                onPressed: onRetry,
+                expand: false,
+              ).animate(delay: 180.ms).fadeIn(duration: 320.ms),
             ],
           ],
         ),

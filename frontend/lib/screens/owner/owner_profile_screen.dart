@@ -30,7 +30,10 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   bool _isUploadingAvatar = false;
 
   Future<void> _changeAvatar(AuthProvider authProvider) async {
-    final picked = await pickImageWithSourceChoice(context, title: 'Ganti Foto Profil');
+    final picked = await pickImageWithSourceChoice(
+      context,
+      title: 'Ganti Foto Profil',
+    );
     if (picked == null || !mounted) return;
 
     setState(() => _isUploadingAvatar = true);
@@ -39,7 +42,10 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     setState(() => _isUploadingAvatar = false);
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal mengunggah foto profil. Coba lagi.'), backgroundColor: AppTheme.danger),
+        const SnackBar(
+          content: Text('Gagal mengunggah foto profil. Coba lagi.'),
+          backgroundColor: AppTheme.danger,
+        ),
       );
     }
   }
@@ -49,10 +55,18 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus Foto Profil'),
-        content: const Text('Foto profilmu akan diganti kembali ke lingkaran inisial nama.'),
+        content: const Text(
+          'Foto profilmu akan diganti kembali ke lingkaran inisial nama.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -65,26 +79,44 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   }
 
   Future<void> _pickAndSubmitVerification(AuthProvider authProvider) async {
-    final image = await pickImageWithSourceChoice(context, title: 'Foto Dokumen Identitas');
+    final image = await pickImageWithSourceChoice(
+      context,
+      title: 'Foto Dokumen Identitas',
+    );
     if (image == null || !mounted) return;
     setState(() => _isUploadingVerification = true);
     final success = await authProvider.submitOwnerVerification(image);
     if (!mounted) return;
     setState(() => _isUploadingVerification = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(success ? 'Dokumen terkirim, menunggu peninjauan admin.' : 'Gagal mengirim dokumen. Coba lagi.')),
+      SnackBar(
+        content: Text(
+          success
+              ? 'Dokumen terkirim, menunggu peninjauan admin.'
+              : 'Gagal mengirim dokumen. Coba lagi.',
+        ),
+      ),
     );
   }
 
   Future<void> _pickAndUploadQris(AuthProvider authProvider) async {
-    final image = await pickImageWithSourceChoice(context, title: 'Foto Kode QRIS');
+    final image = await pickImageWithSourceChoice(
+      context,
+      title: 'Foto Kode QRIS',
+    );
     if (image == null || !mounted) return;
     setState(() => _isUploadingQris = true);
     final success = await authProvider.uploadQris(image);
     if (!mounted) return;
     setState(() => _isUploadingQris = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(success ? 'Kode QRIS berhasil disimpan.' : 'Gagal menyimpan QRIS. Coba lagi.')),
+      SnackBar(
+        content: Text(
+          success
+              ? 'Kode QRIS berhasil disimpan.'
+              : 'Gagal menyimpan QRIS. Coba lagi.',
+        ),
+      ),
     );
   }
 
@@ -92,7 +124,9 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     final success = await authProvider.deleteQris();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(success ? 'Kode QRIS dihapus.' : 'Gagal menghapus QRIS.')),
+      SnackBar(
+        content: Text(success ? 'Kode QRIS dihapus.' : 'Gagal menghapus QRIS.'),
+      ),
     );
   }
 
@@ -126,7 +160,9 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          success ? 'Email verifikasi telah dikirim ulang. Cek inbox (atau folder Spam) kamu.' : 'Gagal mengirim ulang email verifikasi. Coba lagi.',
+          success
+              ? 'Email verifikasi telah dikirim ulang. Cek inbox (atau folder Spam) kamu.'
+              : 'Gagal mengirim ulang email verifikasi. Coba lagi.',
         ),
         backgroundColor: success ? AppTheme.success : AppTheme.danger,
         duration: const Duration(seconds: 4),
@@ -135,13 +171,33 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   }
 
   Widget _verificationBadge(String status) {
-    final labels = {'none': 'Belum Mengajukan', 'pending': 'Menunggu', 'approved': 'Terverifikasi', 'rejected': 'Ditolak'};
-    final colors = {'none': AppTheme.muted, 'pending': AppTheme.warning, 'approved': AppTheme.success, 'rejected': AppTheme.danger};
+    final labels = {
+      'none': 'Belum Mengajukan',
+      'pending': 'Menunggu',
+      'approved': 'Terverifikasi',
+      'rejected': 'Ditolak',
+    };
+    final colors = {
+      'none': AppTheme.muted,
+      'pending': AppTheme.warning,
+      'approved': AppTheme.success,
+      'rejected': AppTheme.danger,
+    };
     final color = colors[status] ?? AppTheme.muted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-      child: Text(labels[status] ?? status, style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w800)),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        labels[status] ?? status,
+        style: TextStyle(
+          color: color,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 
@@ -152,7 +208,9 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+        border: Border.all(
+          color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+        ),
       ),
       child: child,
     );
@@ -162,7 +220,9 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final user = authProvider.user;
-    final firstLetter = (user?.name ?? 'P').trim().isNotEmpty ? user!.name.trim()[0].toUpperCase() : 'P';
+    final firstLetter = (user?.name ?? 'P').trim().isNotEmpty
+        ? user!.name.trim()[0].toUpperCase()
+        : 'P';
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -191,23 +251,42 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   decoration: BoxDecoration(
                     color: AppTheme.warning.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.warning.withValues(alpha: 0.35)),
+                    border: Border.all(
+                      color: AppTheme.warning.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.mark_email_unread_rounded, color: Color(0xFFD97706)),
+                      const Icon(
+                        Icons.mark_email_unread_rounded,
+                        color: Color(0xFFD97706),
+                      ),
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
                           'Email belum diverifikasi. Beberapa aksi (tambah kos, kelola booking) akan terkunci.',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF92400E), fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF92400E),
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       _isResending
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFD97706)))
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFFD97706),
+                              ),
+                            )
                           : TextButton(
-                              onPressed: () => _resendVerification(authProvider),
-                              style: TextButton.styleFrom(foregroundColor: const Color(0xFFB45309)),
+                              onPressed: () =>
+                                  _resendVerification(authProvider),
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFFB45309),
+                              ),
                               child: const Text('Kirim Ulang'),
                             ),
                     ],
@@ -220,12 +299,23 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        UserAvatar(avatarUrl: user?.avatarUrl, name: firstLetter, size: 76),
+                        UserAvatar(
+                          avatarUrl: user?.avatarUrl,
+                          name: firstLetter,
+                          size: 76,
+                        ),
                         if (_isUploadingAvatar)
                           const Positioned.fill(
                             child: CircleAvatar(
                               backgroundColor: Colors.black45,
-                              child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
                         Positioned(
@@ -235,15 +325,24 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                             button: true,
                             label: 'Ganti foto profil',
                             child: GestureDetector(
-                              onTap: _isUploadingAvatar ? null : () => _changeAvatar(authProvider),
+                              onTap: _isUploadingAvatar
+                                  ? null
+                                  : () => _changeAvatar(authProvider),
                               child: Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
                                   color: AppTheme.primary,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Theme.of(context).cardColor, width: 2),
+                                  border: Border.all(
+                                    color: Theme.of(context).cardColor,
+                                    width: 2,
+                                  ),
                                 ),
-                                child: const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
+                                child: const Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -251,21 +350,45 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    Text(user?.name ?? 'Pemilik Kos', style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      user?.name ?? 'Pemilik Kos',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 3),
-                    Text(user?.email ?? '', style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      user?.email ?? '',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                     if (user?.avatarUrl != null) ...[
                       const SizedBox(height: 6),
                       TextButton(
-                        onPressed: _isUploadingAvatar ? null : () => _removeAvatar(authProvider),
-                        child: const Text('Hapus Foto Profil', style: TextStyle(fontSize: 12.5)),
+                        onPressed: _isUploadingAvatar
+                            ? null
+                            : () => _removeAvatar(authProvider),
+                        child: const Text(
+                          'Hapus Foto Profil',
+                          style: TextStyle(fontSize: 12.5),
+                        ),
                       ),
                     ],
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
-                      child: const Text('Penyedia Kos', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w800, fontSize: 12)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Penyedia Kos',
+                        style: TextStyle(
+                          color: AppTheme.primary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -277,10 +400,24 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.verified_user_outlined, size: 18, color: AppTheme.primary),
+                        const Icon(
+                          Icons.verified_user_outlined,
+                          size: 18,
+                          color: AppTheme.primary,
+                        ),
                         const SizedBox(width: 8),
-                        const Expanded(child: Text('Verifikasi Pemilik', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
-                        _verificationBadge(user?.ownerVerificationStatus ?? 'none'),
+                        const Expanded(
+                          child: Text(
+                            'Verifikasi Pemilik',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14.5,
+                            ),
+                          ),
+                        ),
+                        _verificationBadge(
+                          user?.ownerVerificationStatus ?? 'none',
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -293,9 +430,17 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: _isUploadingVerification ? null : () => _pickAndSubmitVerification(authProvider),
+                          onPressed: _isUploadingVerification
+                              ? null
+                              : () => _pickAndSubmitVerification(authProvider),
                           icon: _isUploadingVerification
-                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
                               : const Icon(Icons.upload_rounded, size: 18),
                           label: const Text('Kirim Dokumen'),
                         ),
@@ -311,9 +456,19 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.qr_code_rounded, size: 18, color: AppTheme.primary),
+                        Icon(
+                          Icons.qr_code_rounded,
+                          size: 18,
+                          color: AppTheme.primary,
+                        ),
                         SizedBox(width: 8),
-                        Text('Kode QRIS', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                        Text(
+                          'Kode QRIS',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14.5,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -325,12 +480,19 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                       const SizedBox(height: 12),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: AppNetworkImage(imageUrl: user!.qrisUrl!, width: 140, height: 140, fit: BoxFit.contain),
+                        child: AppNetworkImage(
+                          imageUrl: user!.qrisUrl!,
+                          width: 140,
+                          height: 140,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: () => _deleteQris(authProvider),
-                        style: TextButton.styleFrom(foregroundColor: AppTheme.danger),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.danger,
+                        ),
                         child: const Text('Hapus QRIS'),
                       ),
                     ],
@@ -338,24 +500,58 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
-                        onPressed: _isUploadingQris ? null : () => _pickAndUploadQris(authProvider),
+                        onPressed: _isUploadingQris
+                            ? null
+                            : () => _pickAndUploadQris(authProvider),
                         icon: _isUploadingQris
-                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
                             : const Icon(Icons.upload_rounded, size: 18),
-                        label: Text(user?.qrisUrl != null ? 'Ganti QRIS' : 'Unggah QRIS'),
+                        label: Text(
+                          user?.qrisUrl != null ? 'Ganti QRIS' : 'Unggah QRIS',
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const ThemeModeSelector()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const ThemeModeSelector(),
+              ),
               const SizedBox(height: 14),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const BiometricToggle()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const BiometricToggle(),
+              ),
               const SizedBox(height: 14),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const TwoFactorToggle()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const TwoFactorToggle(),
+              ),
               const SizedBox(height: 14),
-              _card(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4), child: const NotificationPreferencesToggle()),
+              _card(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                child: const NotificationPreferencesToggle(),
+              ),
               const SizedBox(height: 14),
               _card(
                 child: Row(
@@ -363,14 +559,24 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                     Expanded(
                       child: TextButton(
                         onPressed: () => openLegalPage(context, '/privacy'),
-                        child: const Text('Kebijakan Privasi', style: TextStyle(fontSize: 12.5)),
+                        child: const Text(
+                          'Kebijakan Privasi',
+                          style: TextStyle(fontSize: 12.5),
+                        ),
                       ),
                     ),
-                    Container(width: 1, height: 16, color: Theme.of(context).dividerTheme.color),
+                    Container(
+                      width: 1,
+                      height: 16,
+                      color: Theme.of(context).dividerTheme.color,
+                    ),
                     Expanded(
                       child: TextButton(
                         onPressed: () => openLegalPage(context, '/terms'),
-                        child: const Text('Syarat & Ketentuan', style: TextStyle(fontSize: 12.5)),
+                        child: const Text(
+                          'Syarat & Ketentuan',
+                          style: TextStyle(fontSize: 12.5),
+                        ),
                       ),
                     ),
                   ],

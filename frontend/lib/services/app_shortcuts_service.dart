@@ -56,14 +56,34 @@ class AppShortcutsService {
     try {
       if (role == 'owner') {
         await _instance.setShortcutItems(const [
-          ShortcutItem(type: 'owner_koses', localizedTitle: 'Kos Saya', icon: 'ic_shortcut_home'),
-          ShortcutItem(type: 'owner_bookings', localizedTitle: 'Booking Masuk', icon: 'ic_shortcut_booking'),
+          ShortcutItem(
+            type: 'owner_koses',
+            localizedTitle: 'Kos Saya',
+            icon: 'ic_shortcut_home',
+          ),
+          ShortcutItem(
+            type: 'owner_bookings',
+            localizedTitle: 'Booking Masuk',
+            icon: 'ic_shortcut_booking',
+          ),
         ]);
       } else if (role != null) {
         await _instance.setShortcutItems(const [
-          ShortcutItem(type: 'tenant_search', localizedTitle: 'Cari Kos', icon: 'ic_shortcut_search'),
-          ShortcutItem(type: 'tenant_favorites', localizedTitle: 'Favorit', icon: 'ic_shortcut_favorite'),
-          ShortcutItem(type: 'tenant_bookings', localizedTitle: 'Booking Saya', icon: 'ic_shortcut_booking'),
+          ShortcutItem(
+            type: 'tenant_search',
+            localizedTitle: 'Cari Kos',
+            icon: 'ic_shortcut_search',
+          ),
+          ShortcutItem(
+            type: 'tenant_favorites',
+            localizedTitle: 'Favorit',
+            icon: 'ic_shortcut_favorite',
+          ),
+          ShortcutItem(
+            type: 'tenant_bookings',
+            localizedTitle: 'Booking Saya',
+            icon: 'ic_shortcut_booking',
+          ),
         ]);
       } else {
         await _instance.clearShortcutItems();

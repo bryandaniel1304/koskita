@@ -79,5 +79,6 @@ class AppConfig {
 
   /// Base URL server TANPA sufiks `/api` -- dipakai untuk buka halaman web
   /// biasa (mis. Kebijakan Privasi/Syarat & Ketentuan), bukan panggilan API.
-  static String get webBaseUrl => apiBaseUrl.replaceFirst(RegExp(r'/api/?$'), '');
+  static String get webBaseUrl =>
+      apiBaseUrl.replaceFirst(RegExp(r'/api/?$'), '');
 }

@@ -28,7 +28,9 @@ class _TwoFactorToggleState extends State<TwoFactorToggle> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _toggle(bool value, AuthProvider authProvider) async {
@@ -67,7 +69,11 @@ class _TwoFactorToggleState extends State<TwoFactorToggle> {
       if (ok) _awaitingCode = false;
     });
     _codeController.clear();
-    _showMessage(ok ? 'Verifikasi 2 langkah aktif.' : (authProvider.errorMessage ?? 'Kode salah atau sudah kedaluwarsa.'));
+    _showMessage(
+      ok
+          ? 'Verifikasi 2 langkah aktif.'
+          : (authProvider.errorMessage ?? 'Kode salah atau sudah kedaluwarsa.'),
+    );
   }
 
   @override
@@ -80,9 +86,18 @@ class _TwoFactorToggleState extends State<TwoFactorToggle> {
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.shield_moon_rounded, color: AppTheme.primary),
-          title: const Text('Verifikasi 2 Langkah', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-          subtitle: const Text('Kode dikirim ke email tiap masuk, lapisan keamanan tambahan', style: TextStyle(fontSize: 11.5)),
+          secondary: const Icon(
+            Icons.shield_moon_rounded,
+            color: AppTheme.primary,
+          ),
+          title: const Text(
+            'Verifikasi 2 Langkah',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          ),
+          subtitle: const Text(
+            'Kode dikirim ke email tiap masuk, lapisan keamanan tambahan',
+            style: TextStyle(fontSize: 11.5),
+          ),
           value: enabled,
           onChanged: _busy ? null : (value) => _toggle(value, authProvider),
         ),
@@ -95,7 +110,11 @@ class _TwoFactorToggleState extends State<TwoFactorToggle> {
                   controller: _codeController,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  decoration: const InputDecoration(hintText: 'Kode dari email', counterText: '', isDense: true),
+                  decoration: const InputDecoration(
+                    hintText: 'Kode dari email',
+                    counterText: '',
+                    isDense: true,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

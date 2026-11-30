@@ -5,6 +5,7 @@ class NavItemData {
   final IconData icon;
   final IconData activeIcon;
   final String label;
+
   /// Badge angka kecil di pojok ikon (mis. jumlah booking pending) -- null
   /// atau 0 berarti tidak ada badge yang tampil.
   final int? badgeCount;
@@ -89,14 +90,18 @@ class TrendyBottomNav extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     selected: selected,
-                    label: (item.badgeCount ?? 0) > 0 ? '${item.label}, ${item.badgeCount} menunggu' : item.label,
+                    label: (item.badgeCount ?? 0) > 0
+                        ? '${item.label}, ${item.badgeCount} menunggu'
+                        : item.label,
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => onTap(index),
                       child: SizedBox(
                         height: _outerHeight,
                         child: ExcludeSemantics(
-                          child: selected ? _ActiveBubble(item: item) : _InactiveItem(item: item),
+                          child: selected
+                              ? _ActiveBubble(item: item)
+                              : _InactiveItem(item: item),
                         ),
                       ),
                     ),
@@ -121,7 +126,10 @@ class _ActiveBubble extends StatelessWidget {
       alignment: Alignment.topCenter,
       child: Padding(
         padding: const EdgeInsets.only(
-          top: TrendyBottomNav._outerHeight - TrendyBottomNav._barHeight - (TrendyBottomNav._bubbleSize / 2),
+          top:
+              TrendyBottomNav._outerHeight -
+              TrendyBottomNav._barHeight -
+              (TrendyBottomNav._bubbleSize / 2),
         ),
         child: Stack(
           clipBehavior: Clip.none,
@@ -137,7 +145,10 @@ class _ActiveBubble extends StatelessWidget {
                 shape: BoxShape.circle,
                 // Cincin tipis warna dasar bar -- kesannya bubble ini
                 // "nongol lewat" lubang di bar, bukan cuma nempel di atasnya.
-                border: Border.all(color: Theme.of(context).cardColor, width: 3),
+                border: Border.all(
+                  color: Theme.of(context).cardColor,
+                  width: 3,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: AppTheme.primary.withValues(alpha: 0.4),
@@ -152,7 +163,10 @@ class _ActiveBubble extends StatelessWidget {
               Positioned(
                 right: -2,
                 top: -2,
-                child: _BadgeDot(count: item.badgeCount!, ringColor: Theme.of(context).cardColor),
+                child: _BadgeDot(
+                  count: item.badgeCount!,
+                  ringColor: Theme.of(context).cardColor,
+                ),
               ),
           ],
         ),
@@ -182,7 +196,10 @@ class _InactiveItem extends StatelessWidget {
                   Positioned(
                     right: -6,
                     top: -4,
-                    child: _BadgeDot(count: item.badgeCount!, ringColor: Theme.of(context).cardColor),
+                    child: _BadgeDot(
+                      count: item.badgeCount!,
+                      ringColor: Theme.of(context).cardColor,
+                    ),
                   ),
               ],
             ),
@@ -191,7 +208,11 @@ class _InactiveItem extends StatelessWidget {
               item.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.w600, fontSize: 10),
+              style: const TextStyle(
+                color: Color(0xFF94A3B8),
+                fontWeight: FontWeight.w600,
+                fontSize: 10,
+              ),
             ),
           ],
         ),
@@ -218,7 +239,11 @@ class _BadgeDot extends StatelessWidget {
       child: Text(
         count > 9 ? '9+' : '$count',
         textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }

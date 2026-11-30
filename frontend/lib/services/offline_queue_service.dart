@@ -27,7 +27,11 @@ class OfflineQueueService {
     await prefs.setString(_key, jsonEncode(items));
   }
 
-  static Future<void> enqueueMessage({required int receiverId, required String body, int? kosId}) async {
+  static Future<void> enqueueMessage({
+    required int receiverId,
+    required String body,
+    int? kosId,
+  }) async {
     final items = await _load();
     items.add({
       'receiver_id': receiverId,
