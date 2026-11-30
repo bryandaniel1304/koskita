@@ -16,7 +16,7 @@ namespace App\Services\Recommendation;
  */
 class SwitchingWeightedCombiner
 {
-    public function __construct(protected float $alpha = 0.6)
+    public function __construct(protected float $alpha = 0.8)
     {
     }
 

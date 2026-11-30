@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * Pembuktian skripsi subbab 2.9.9 -- strategi switching-weighted: cold-start
  * (belum ada rating) harus murni Content-Based (alpha=1.0), warm-start
- * (sudah ada rating) pakai alpha production (0.6). Juga membuktikan batasan
+ * (sudah ada rating) pakai alpha production (0.8). Juga membuktikan batasan
  * mutlak gender, area, dan anggaran: kos yang melanggarnya tidak boleh
  * muncul di rekomendasi, bahkan saat warm-start.
  */
@@ -79,7 +79,7 @@ class RecommendationServiceTest extends TestCase
         $result = (new RecommendationService())->getRecommendations($user->id, 10);
 
         $this->assertFalse($result['is_cold_start']);
-        $this->assertEquals(0.6, $result['alpha']);
+        $this->assertEquals(0.8, $result['alpha']);
     }
 
     /**

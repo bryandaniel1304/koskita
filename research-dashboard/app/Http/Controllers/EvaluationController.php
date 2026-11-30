@@ -109,7 +109,7 @@ class EvaluationController extends Controller
         })->sortByDesc('avg_metric')->values();
 
         $best = $ranked->first();
-        $productionAlpha = 0.6;
+        $productionAlpha = 0.8;
         $productionRun = $runsK10->first(fn ($r) => abs((float) $r->alpha - $productionAlpha) < 0.001);
 
         return [
@@ -123,11 +123,11 @@ class EvaluationController extends Controller
 
     /**
      * Jalankan perbandingan hybrid vs baseline (CB murni, CF murni,
-     * popularitas) dengan alpha yang dipakai production (0.6 default).
+     * popularitas) dengan alpha yang dipakai production (0.8 default).
      */
     public function runBaselines(Request $request, EvaluationService $service)
     {
-        $alpha = (float) $request->input('alpha', 0.6);
+        $alpha = (float) $request->input('alpha', 0.8);
         $kValues = [5, 10];
         $batchLabel = 'baseline-' . now()->format('Y-m-d_H-i-s');
 
@@ -142,14 +142,14 @@ class EvaluationController extends Controller
      * pengguna disembunyikan sehingga ia dinilai sebagai pengguna baru.
      * Alpha tidak bisa dipilih di sini -- mekanisme switching selalu
      * menetapkan alpha = 1 bagi pengguna tanpa rating, persis seperti di
-     * production. Nilai 0.6 hanya dicatat sebagai alpha dasar sistem.
+     * production. Nilai 0.8 hanya dicatat sebagai alpha dasar sistem.
      */
     public function runColdStart(EvaluationService $service)
     {
         $kValues = [5, 10];
         $batchLabel = 'coldstart-' . now()->format('Y-m-d_H-i-s');
 
-        $results = $service->compareBaselines(0.6, $kValues, EvaluationService::SCENARIO_COLD);
+        $results = $service->compareBaselines(0.8, $kValues, EvaluationService::SCENARIO_COLD);
         $this->persist($results, $kValues, $batchLabel);
 
         return redirect()->route('evaluation.index')->with('success', 'Evaluasi skenario cold-start selesai dijalankan.');

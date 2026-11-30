@@ -56,7 +56,7 @@ class EvaluationService
      * @param array<int> $kValues
      * @param string $scenario self::SCENARIO_WARM | self::SCENARIO_COLD
      */
-    public function evaluate(string $strategy, float $alpha = 0.6, array $kValues = [5, 10], string $scenario = self::SCENARIO_WARM): array
+    public function evaluate(string $strategy, float $alpha = 0.8, array $kValues = [5, 10], string $scenario = self::SCENARIO_WARM): array
     {
         $koses = SourceKos::with('facilities', 'rules')->get();
         $allInteractions = SourceUserInteraction::whereNotNull('rating')->get();
@@ -264,7 +264,7 @@ class EvaluationService
      * hybrid dibanding pendekatan popularitas/CB murni/CF murni), untuk
      * skenario warm-start maupun cold-start.
      */
-    public function compareBaselines(float $chosenAlpha = 0.6, array $kValues = [5, 10], string $scenario = self::SCENARIO_WARM): array
+    public function compareBaselines(float $chosenAlpha = 0.8, array $kValues = [5, 10], string $scenario = self::SCENARIO_WARM): array
     {
         return [
             $this->evaluate('hybrid', $chosenAlpha, $kValues, $scenario),

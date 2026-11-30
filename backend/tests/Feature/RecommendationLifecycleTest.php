@@ -58,7 +58,7 @@ class RecommendationLifecycleTest extends TestCase
 
         $this->actingAs($tenant, 'sanctum')->getJson('/api/recommendations')
             ->assertOk()
-            ->assertJson(['is_cold_start' => false, 'alpha' => 0.6, 'rating_count' => 1]);
+            ->assertJson(['is_cold_start' => false, 'alpha' => 0.8, 'rating_count' => 1]);
     }
 
     public function test_rating_outside_one_to_five_is_rejected(): void
@@ -125,7 +125,7 @@ class RecommendationLifecycleTest extends TestCase
 
         $this->actingAs($master)->get("/admin/users/{$tenant->id}")
             ->assertOk()
-            ->assertSee('Hybrid CB+CF (α = 0.6)')
+            ->assertSee('Hybrid CB+CF (α = 0.8)')
             ->assertDontSee('Content-Based Murni (α = 1.0)');
     }
 

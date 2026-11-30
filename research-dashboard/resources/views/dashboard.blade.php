@@ -68,7 +68,7 @@
         <div class="card-custom p-3">
             <h6 class="fw-bold mb-3">Cold-Start vs Warm-Start</h6>
             <canvas id="coldWarmChart" height="180"></canvas>
-            <p class="small text-muted mb-0 mt-2">Warm-start = sudah pernah kasih rating (α efektif = 0.6). Cold-start = belum pernah rating (α efektif dipaksa 1.0, murni Content-Based -- lihat <code>SwitchingWeightedCombiner::effectiveAlpha()</code>).</p>
+            <p class="small text-muted mb-0 mt-2">Warm-start = sudah pernah kasih rating (α efektif = 0.8). Cold-start = belum pernah rating (α efektif dipaksa 1.0, murni Content-Based -- lihat <code>SwitchingWeightedCombiner::effectiveAlpha()</code>).</p>
         </div>
     </div>
 </div>

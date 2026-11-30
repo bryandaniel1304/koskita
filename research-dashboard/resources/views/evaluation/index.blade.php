@@ -15,14 +15,14 @@
     <div class="col-md-4">
         <div class="card-custom p-4">
             <h6 class="fw-bold mb-2">1. Hybrid vs Baseline (Warm-Start)</h6>
-            <p class="small text-muted">Bandingkan model hybrid (alpha production = 0.6) melawan CB murni, CF murni, dan popularitas non-personal -- pembuktian kontribusi ilmiah model hybrid (skripsi Bab III).</p>
+            <p class="small text-muted">Bandingkan model hybrid (alpha production = 0.8) melawan CB murni, CF murni, dan popularitas non-personal -- pembuktian kontribusi ilmiah model hybrid (skripsi Bab III).</p>
             <form method="POST" action="{{ route('evaluation.run-baselines') }}">
                 @csrf
                 <div class="mb-3">
                     <label for="alphaInput" class="form-label small fw-bold text-muted">Nilai Alpha (α) untuk Hybrid:</label>
                     <div class="d-flex align-items-center gap-3">
-                        <input type="range" class="form-range" id="alphaInput" name="alpha" min="0.1" max="0.9" step="0.1" value="0.6" oninput="this.nextElementSibling.value = this.value" style="flex: 1;">
-                        <output class="fw-bold text-primary" style="min-width: 25px;">0.6</output>
+                        <input type="range" class="form-range" id="alphaInput" name="alpha" min="0.1" max="0.9" step="0.1" value="0.8" oninput="this.nextElementSibling.value = this.value" style="flex: 1;">
+                        <output class="fw-bold text-primary" style="min-width: 25px;">0.8</output>
                     </div>
                     <div class="text-muted" style="font-size: 11px; margin-top: 4px;">
                         α → 1.0 (Dominan Content-Based) | α → 0.0 (Dominan Collaborative Filtering)
@@ -111,10 +111,10 @@
                 terbaik adalah <strong>α = {{ number_format($alphaSweepAnalysis['best_alpha'], 2) }}</strong>
                 (rata-rata metrik {{ number_format($alphaSweepAnalysis['best_avg_metric'], 4) }}).
                 @if($alphaSweepAnalysis['matches_production'])
-                    Ini <strong class="text-success">sesuai</strong> dengan alpha yang dipakai di production (α = 0.6) --
+                    Ini <strong class="text-success">sesuai</strong> dengan alpha yang dipakai di production (α = 0.8) --
                     pemilihan alpha production sudah didukung eksperimen.
                 @else
-                    Ini <strong class="text-warning">berbeda</strong> dari alpha yang dipakai di production (α = 0.6) --
+                    Ini <strong class="text-warning">berbeda</strong> dari alpha yang dipakai di production (α = 0.8) --
                     pertimbangkan apakah perlu disesuaikan, atau catat sebagai temuan diskusi (mis. trade-off cold-start vs warm-start).
                 @endif
             </p>
