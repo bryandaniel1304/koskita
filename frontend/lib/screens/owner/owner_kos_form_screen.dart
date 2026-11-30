@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../providers/owner_kos_provider.dart';
 import '../../models/kos.dart';
 import '../../models/kos_room_type.dart';
 import '../../config/app_theme.dart';
 import '../../widgets/premium_button.dart';
 import '../../widgets/location_picker_field.dart';
+import '../../widgets/app_network_image.dart';
 
 class OwnerKosFormScreen extends StatefulWidget {
   final Kos? kos;
@@ -21,12 +21,24 @@ class OwnerKosFormScreen extends StatefulWidget {
 
 class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController = TextEditingController(text: widget.kos?.name ?? '');
-  late final _priceController = TextEditingController(text: widget.kos?.price.toString() ?? '');
-  late final _totalRoomsController = TextEditingController(text: widget.kos?.totalRooms.toString() ?? '1');
-  late final _locationController = TextEditingController(text: widget.kos?.location ?? '');
-  late final _distanceController = TextEditingController(text: widget.kos?.distanceToCampus.toString() ?? '');
-  late final _descriptionController = TextEditingController(text: widget.kos?.description ?? '');
+  late final _nameController = TextEditingController(
+    text: widget.kos?.name ?? '',
+  );
+  late final _priceController = TextEditingController(
+    text: widget.kos?.price.toString() ?? '',
+  );
+  late final _totalRoomsController = TextEditingController(
+    text: widget.kos?.totalRooms.toString() ?? '1',
+  );
+  late final _locationController = TextEditingController(
+    text: widget.kos?.location ?? '',
+  );
+  late final _distanceController = TextEditingController(
+    text: widget.kos?.distanceToCampus.toString() ?? '',
+  );
+  late final _descriptionController = TextEditingController(
+    text: widget.kos?.description ?? '',
+  );
 
   double? _pickedLatitude;
   double? _pickedLongitude;
@@ -48,7 +60,9 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   @override
   void initState() {
     super.initState();
-    _genderType = widget.kos?.genderType.isNotEmpty == true ? widget.kos!.genderType : null;
+    _genderType = widget.kos?.genderType.isNotEmpty == true
+        ? widget.kos!.genderType
+        : null;
     _pickedLatitude = widget.kos?.latitude;
     _pickedLongitude = widget.kos?.longitude;
     if (widget.kos != null) {
@@ -88,8 +102,12 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   /// ini di UI cuma tampil saat _isEdit.
   Future<void> _showRoomTypeDialog({KosRoomType? existing}) async {
     final nameController = TextEditingController(text: existing?.name ?? '');
-    final priceController = TextEditingController(text: existing?.price.toString() ?? '');
-    final roomsController = TextEditingController(text: existing?.totalRooms.toString() ?? '');
+    final priceController = TextEditingController(
+      text: existing?.price.toString() ?? '',
+    );
+    final roomsController = TextEditingController(
+      text: existing?.totalRooms.toString() ?? '',
+    );
     final formKey = GlobalKey<FormState>();
 
     final confirmed = await showDialog<bool>(
@@ -103,31 +121,43 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
             children: [
               TextFormField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'Nama Tipe (mis. Kamar AC)'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+                decoration: const InputDecoration(
+                  labelText: 'Nama Tipe (mis. Kamar AC)',
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: priceController,
-                decoration: const InputDecoration(labelText: 'Harga per Bulan (Rp)'),
+                decoration: const InputDecoration(
+                  labelText: 'Harga per Bulan (Rp)',
+                ),
                 keyboardType: TextInputType.number,
-                validator: (v) => (int.tryParse(v ?? '') == null) ? 'Harus angka' : null,
+                validator: (v) =>
+                    (int.tryParse(v ?? '') == null) ? 'Harus angka' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: roomsController,
                 decoration: const InputDecoration(labelText: 'Jumlah Kamar'),
                 keyboardType: TextInputType.number,
-                validator: (v) => (int.tryParse(v ?? '') == null) ? 'Harus angka' : null,
+                validator: (v) =>
+                    (int.tryParse(v ?? '') == null) ? 'Harus angka' : null,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
           ElevatedButton(
             onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, true);
+              }
             },
             child: const Text('Simpan'),
           ),
@@ -143,8 +173,19 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
     final rooms = int.parse(roomsController.text.trim());
 
     final saved = existing == null
-        ? await provider.addRoomType(widget.kos!.id, name: name, price: price, totalRooms: rooms)
-        : await provider.updateRoomType(widget.kos!.id, existing.id, name: name, price: price, totalRooms: rooms);
+        ? await provider.addRoomType(
+            widget.kos!.id,
+            name: name,
+            price: price,
+            totalRooms: rooms,
+          )
+        : await provider.updateRoomType(
+            widget.kos!.id,
+            existing.id,
+            name: name,
+            price: price,
+            totalRooms: rooms,
+          );
 
     if (!mounted) return;
     if (saved != null) {
@@ -152,12 +193,17 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
         if (existing == null) {
           _roomTypes = [..._roomTypes, saved];
         } else {
-          _roomTypes = _roomTypes.map((t) => t.id == existing.id ? saved : t).toList();
+          _roomTypes = _roomTypes
+              .map((t) => t.id == existing.id ? saved : t)
+              .toList();
         }
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menyimpan tipe kamar. Coba lagi.'), backgroundColor: AppTheme.danger),
+        const SnackBar(
+          content: Text('Gagal menyimpan tipe kamar. Coba lagi.'),
+          backgroundColor: AppTheme.danger,
+        ),
       );
     }
   }
@@ -168,10 +214,15 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
     final ok = await provider.deleteRoomType(widget.kos!.id, roomTypeId);
     if (!mounted) return;
     if (ok) {
-      setState(() => _roomTypes = _roomTypes.where((t) => t.id != roomTypeId).toList());
+      setState(
+        () => _roomTypes = _roomTypes.where((t) => t.id != roomTypeId).toList(),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menghapus tipe kamar. Coba lagi.'), backgroundColor: AppTheme.danger),
+        const SnackBar(
+          content: Text('Gagal menghapus tipe kamar. Coba lagi.'),
+          backgroundColor: AppTheme.danger,
+        ),
       );
     }
   }
@@ -180,7 +231,10 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_genderType == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih tipe kos dulu.'), backgroundColor: AppTheme.danger),
+        const SnackBar(
+          content: Text('Pilih tipe kos dulu.'),
+          backgroundColor: AppTheme.danger,
+        ),
       );
       return;
     }
@@ -189,7 +243,9 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
     if (_isEdit && totalRooms < widget.kos!.occupiedRooms) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Jumlah kamar tidak boleh kurang dari ${widget.kos!.occupiedRooms} (yang sedang terisi).'),
+          content: Text(
+            'Jumlah kamar tidak boleh kurang dari ${widget.kos!.occupiedRooms} (yang sedang terisi).',
+          ),
           backgroundColor: AppTheme.danger,
         ),
       );
@@ -238,7 +294,11 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
 
     if (error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_isEdit ? 'Kos berhasil diperbarui.' : 'Kos berhasil ditambahkan.')),
+        SnackBar(
+          content: Text(
+            _isEdit ? 'Kos berhasil diperbarui.' : 'Kos berhasil ditambahkan.',
+          ),
+        ),
       );
       context.pop();
     } else {
@@ -249,9 +309,12 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -281,8 +344,11 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                     child: TextFormField(
                       controller: _priceController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Harga per Bulan (Rp)'),
-                      validator: (v) => v == null || v.isEmpty ? 'Wajib diisi' : null,
+                      decoration: const InputDecoration(
+                        labelText: 'Harga per Bulan (Rp)',
+                      ),
+                      validator: (v) =>
+                          v == null || v.isEmpty ? 'Wajib diisi' : null,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -292,7 +358,9 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: 'Jumlah Kamar',
-                        helperText: _isEdit ? '${widget.kos!.occupiedRooms} terisi' : null,
+                        helperText: _isEdit
+                            ? '${widget.kos!.occupiedRooms} terisi'
+                            : null,
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Wajib diisi';
@@ -311,18 +379,28 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                 children: ['putra', 'putri', 'campur'].map((g) {
                   final selected = _genderType == g;
                   return GestureDetector(
-                    onTap: () => setState(() => _genderType = selected ? null : g),
+                    onTap: () =>
+                        setState(() => _genderType = selected ? null : g),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 160),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         gradient: selected ? AppTheme.primaryGradient : null,
-                        color: selected ? null : Theme.of(context).inputDecorationTheme.fillColor,
+                        color: selected
+                            ? null
+                            : Theme.of(context).inputDecorationTheme.fillColor,
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: Text(
                         g[0].toUpperCase() + g.substring(1),
-                        style: TextStyle(color: selected ? Colors.white : AppTheme.muted, fontWeight: FontWeight.w700, fontSize: 13),
+                        style: TextStyle(
+                          color: selected ? Colors.white : AppTheme.muted,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   );
@@ -354,15 +432,22 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _distanceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Jarak ke Kampus (km)'),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Jarak ke Kampus (km)',
+                ),
                 validator: (v) => v == null || v.isEmpty ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _descriptionController,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Deskripsi', alignLabelWithHint: true),
+                decoration: const InputDecoration(
+                  labelText: 'Deskripsi',
+                  alignLabelWithHint: true,
+                ),
               ),
               const SizedBox(height: 22),
               _label('Fasilitas'),
@@ -374,7 +459,11 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                   return FilterChip(
                     label: Text(f.name),
                     selected: selected,
-                    onSelected: (v) => setState(() => v ? _selectedFacilityIds.add(f.id) : _selectedFacilityIds.remove(f.id)),
+                    onSelected: (v) => setState(
+                      () => v
+                          ? _selectedFacilityIds.add(f.id)
+                          : _selectedFacilityIds.remove(f.id),
+                    ),
                   );
                 }).toList(),
               ),
@@ -388,7 +477,11 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                   return FilterChip(
                     label: Text(r.name),
                     selected: selected,
-                    onSelected: (v) => setState(() => v ? _selectedRuleIds.add(r.id) : _selectedRuleIds.remove(r.id)),
+                    onSelected: (v) => setState(
+                      () => v
+                          ? _selectedRuleIds.add(r.id)
+                          : _selectedRuleIds.remove(r.id),
+                    ),
                   );
                 }).toList(),
               ),
@@ -406,7 +499,12 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(14),
-                              child: CachedNetworkImage(imageUrl: img.url, width: 92, height: 92, fit: BoxFit.cover),
+                              child: AppNetworkImage(
+                                imageUrl: img.url,
+                                width: 92,
+                                height: 92,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                             Positioned(
                               right: 3,
@@ -418,8 +516,15 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                                   onTap: () => _deleteExistingImage(img.id),
                                   child: Container(
                                     padding: const EdgeInsets.all(3),
-                                    decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                                    child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.black54,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.close_rounded,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -435,12 +540,17 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  ..._newPhotos.map((f) => Chip(
-                        label: Text(f.name, overflow: TextOverflow.ellipsis),
-                        onDeleted: () => setState(() => _newPhotos.remove(f)),
-                      )),
+                  ..._newPhotos.map(
+                    (f) => Chip(
+                      label: Text(f.name, overflow: TextOverflow.ellipsis),
+                      onDeleted: () => setState(() => _newPhotos.remove(f)),
+                    ),
+                  ),
                   ActionChip(
-                    avatar: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                    avatar: const Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: 18,
+                    ),
                     label: const Text('Tambah Foto'),
                     onPressed: _pickPhotos,
                   ),
@@ -454,37 +564,55 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 10),
-                ..._roomTypes.map((type) => Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).inputDecorationTheme.fillColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(type.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                                Text('Rp ${type.price} -- ${type.totalRooms} kamar', style: Theme.of(context).textTheme.bodySmall),
-                              ],
-                            ),
+                ..._roomTypes.map(
+                  (type) => Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).inputDecorationTheme.fillColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                type.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Text(
+                                'Rp ${type.price} -- ${type.totalRooms} kamar',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            tooltip: 'Ubah',
-                            onPressed: () => _showRoomTypeDialog(existing: type),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          tooltip: 'Ubah',
+                          onPressed: () => _showRoomTypeDialog(existing: type),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppTheme.danger,
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.danger),
-                            tooltip: 'Hapus',
-                            onPressed: () => _deleteRoomType(type.id),
-                          ),
-                        ],
-                      ),
-                    )),
+                          tooltip: 'Hapus',
+                          onPressed: () => _deleteRoomType(type.id),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 OutlinedButton.icon(
                   onPressed: () => _showRoomTypeDialog(),
                   icon: const Icon(Icons.add_rounded, size: 18),
@@ -494,7 +622,9 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
               const SizedBox(height: 30),
               PremiumButton(
                 label: _isEdit ? 'Simpan Perubahan' : 'Tambah Kos',
-                icon: _isEdit ? Icons.save_rounded : Icons.add_circle_outline_rounded,
+                icon: _isEdit
+                    ? Icons.save_rounded
+                    : Icons.add_circle_outline_rounded,
                 loading: _isSaving,
                 onPressed: _isSaving ? null : _submit,
               ),

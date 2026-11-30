@@ -30,7 +30,11 @@ class BookingProvider with ChangeNotifier {
       // Momen positif yang terukur -- booking pertama yang confirmed,
       // bukan momen acak. Service-nya sendiri yang jaga supaya cuma
       // ditawarkan sekali seumur akun.
-      unawaited(ReviewPromptService.maybePromptAfterConfirmedBooking(_bookings.any((b) => b.status == 'confirmed')));
+      unawaited(
+        ReviewPromptService.maybePromptAfterConfirmedBooking(
+          _bookings.any((b) => b.status == 'confirmed'),
+        ),
+      );
     } on ApiException catch (e) {
       _errorMessage = e.message;
     } catch (_) {

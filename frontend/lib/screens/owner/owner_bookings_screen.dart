@@ -47,7 +47,11 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
     final success = await provider.updateBookingStatus(id, status);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(success ? 'Booking diperbarui.' : 'Gagal memperbarui booking.')),
+      SnackBar(
+        content: Text(
+          success ? 'Booking diperbarui.' : 'Gagal memperbarui booking.',
+        ),
+      ),
     );
   }
 
@@ -57,7 +61,13 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
     final success = await provider.updateBookingPaymentStatus(id, next);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(success ? 'Status pembayaran diperbarui.' : 'Gagal memperbarui status pembayaran.')),
+      SnackBar(
+        content: Text(
+          success
+              ? 'Status pembayaran diperbarui.'
+              : 'Gagal memperbarui status pembayaran.',
+        ),
+      ),
     );
   }
 
@@ -71,169 +81,249 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
       appBar: AppBar(title: const Text('Booking Masuk')),
       body: RefreshIndicator(
         onRefresh: () => provider.fetchBookings(),
-        child: Builder(builder: (context) {
-          if (provider.isBookingsLoading && provider.bookings.isEmpty) {
-            return ListView(
+        child: Builder(
+          builder: (context) {
+            if (provider.isBookingsLoading && provider.bookings.isEmpty) {
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: const [
+                  SkeletonBox(
+                    height: 110,
+                    borderRadius: BorderRadius.all(Radius.circular(18)),
+                  ),
+                  SizedBox(height: 14),
+                  SkeletonBox(
+                    height: 110,
+                    borderRadius: BorderRadius.all(Radius.circular(18)),
+                  ),
+                ],
+              );
+            }
+            if (provider.bookingsErrorMessage != null &&
+                provider.bookings.isEmpty) {
+              return ListView(
+                children: [
+                  const SizedBox(height: 80),
+                  ErrorStateView(
+                    message: provider.bookingsErrorMessage!,
+                    onRetry: () => provider.fetchBookings(),
+                  ),
+                ],
+              );
+            }
+            if (provider.bookings.isEmpty) {
+              return ListView(
+                children: const [
+                  SizedBox(height: 80),
+                  ErrorStateView.empty(
+                    message:
+                        'Belum ada booking masuk.\nBooking dari penyewa yang tertarik akan otomatis muncul di sini.',
+                    icon: Icons.calendar_today_outlined,
+                  ),
+                ],
+              );
+            }
+            return ListView.builder(
               padding: const EdgeInsets.all(20),
-              children: const [
-                SkeletonBox(height: 110, borderRadius: BorderRadius.all(Radius.circular(18))),
-                SizedBox(height: 14),
-                SkeletonBox(height: 110, borderRadius: BorderRadius.all(Radius.circular(18))),
-              ],
-            );
-          }
-          if (provider.bookingsErrorMessage != null && provider.bookings.isEmpty) {
-            return ListView(
-              children: [
-                const SizedBox(height: 80),
-                ErrorStateView(message: provider.bookingsErrorMessage!, onRetry: () => provider.fetchBookings()),
-              ],
-            );
-          }
-          if (provider.bookings.isEmpty) {
-            return ListView(
-              children: const [
-                SizedBox(height: 80),
-                ErrorStateView.empty(
-                  message: 'Belum ada booking masuk.\nBooking dari penyewa yang tertarik akan otomatis muncul di sini.',
-                  icon: Icons.calendar_today_outlined,
-                ),
-              ],
-            );
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.all(20),
-            itemCount: provider.bookings.length,
-            itemBuilder: (context, index) {
-              final booking = provider.bookings[index];
-              final color = _statusColor[booking.status] ?? Colors.grey;
-              return Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: AppTheme.softShadow(opacity: 0.05),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(booking.kos?.name ?? '(kos tidak tersedia)', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-                          child: Text(_statusLabel[booking.status] ?? booking.status, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.event_rounded, size: 13, color: AppTheme.muted),
-                        const SizedBox(width: 4),
-                        Text('Mulai ${dateFormat.format(booking.startDate)} · ${booking.durationMonths} bulan', style: Theme.of(context).textTheme.bodySmall),
-                      ],
-                    ),
-                    if (booking.userName != null) ...[
-                      const SizedBox(height: 6),
+              itemCount: provider.bookings.length,
+              itemBuilder: (context, index) {
+                final booking = provider.bookings[index];
+                final color = _statusColor[booking.status] ?? Colors.grey;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: AppTheme.softShadow(opacity: 0.05),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
+                            child: Text(
+                              booking.kos?.name ?? '(kos tidak tersedia)',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              _statusLabel[booking.status] ?? booking.status,
+                              style: TextStyle(
+                                color: color,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.event_rounded,
+                            size: 13,
+                            color: AppTheme.muted,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Mulai ${dateFormat.format(booking.startDate)} · ${booking.durationMonths} bulan',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                      if (booking.userName != null) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.person_outline_rounded,
+                                    size: 13,
+                                    color: AppTheme.muted,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      booking.userName!,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (booking.userId != null)
+                              Tooltip(
+                                message:
+                                    'Chat ${booking.userName ?? 'penyewa'}',
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(20),
+                                  onTap: () => context.push(
+                                    '/messages/${booking.userId}?kos_id=${booking.kosId}',
+                                    extra: booking.userName,
+                                  ),
+                                  child: const Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
+                                    child: Icon(
+                                      Icons.chat_bubble_outline_rounded,
+                                      size: 16,
+                                      color: AppTheme.primary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (booking.status != 'rejected' &&
+                          booking.status != 'cancelled') ...[
+                        const SizedBox(height: 10),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () =>
+                              _togglePayment(booking.id, booking.paymentStatus),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  (booking.isPaid
+                                          ? AppTheme.success
+                                          : AppTheme.warning)
+                                      .withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.person_outline_rounded, size: 13, color: AppTheme.muted),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(booking.userName!, style: Theme.of(context).textTheme.bodySmall, overflow: TextOverflow.ellipsis),
+                                Icon(
+                                  booking.isPaid
+                                      ? Icons.check_circle_rounded
+                                      : Icons.hourglass_bottom_rounded,
+                                  size: 13,
+                                  color: booking.isPaid
+                                      ? AppTheme.success
+                                      : AppTheme.warning,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  booking.isPaid
+                                      ? 'Sudah Dibayar'
+                                      : 'Tandai Sudah Dibayar',
+                                  style: TextStyle(
+                                    color: booking.isPaid
+                                        ? AppTheme.success
+                                        : AppTheme.warning,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          if (booking.userId != null)
-                            Tooltip(
-                              message: 'Chat ${booking.userName ?? 'penyewa'}',
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(20),
-                                onTap: () => context.push(
-                                  '/messages/${booking.userId}?kos_id=${booking.kosId}',
-                                  extra: booking.userName,
-                                ),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                  child: Icon(Icons.chat_bubble_outline_rounded, size: 16, color: AppTheme.primary),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                    if (booking.status != 'rejected' && booking.status != 'cancelled') ...[
-                      const SizedBox(height: 10),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () => _togglePayment(booking.id, booking.paymentStatus),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: (booking.isPaid ? AppTheme.success : AppTheme.warning).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                booking.isPaid ? Icons.check_circle_rounded : Icons.hourglass_bottom_rounded,
-                                size: 13,
-                                color: booking.isPaid ? AppTheme.success : AppTheme.warning,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                booking.isPaid ? 'Sudah Dibayar' : 'Tandai Sudah Dibayar',
-                                style: TextStyle(
-                                  color: booking.isPaid ? AppTheme.success : AppTheme.warning,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
-                      ),
-                    ],
-                    if (booking.status == 'pending') ...[
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => _respond(booking.id, 'rejected'),
-                              style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger),
-                              child: const Text('Tolak'),
+                      ],
+                      if (booking.status == 'pending') ...[
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () =>
+                                    _respond(booking.id, 'rejected'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppTheme.danger,
+                                ),
+                                child: const Text('Tolak'),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () => _respond(booking.id, 'confirmed'),
-                              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.success),
-                              child: const Text('Konfirmasi'),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ElevatedButton(
+                                onPressed: () =>
+                                    _respond(booking.id, 'confirmed'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppTheme.success,
+                                ),
+                                child: const Text('Konfirmasi'),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ).animate(delay: (index.clamp(0, 6) * 45).ms).fadeIn(duration: 260.ms);
-            },
-          );
-        }),
+                  ),
+                ).animate(delay: (index.clamp(0, 6) * 45).ms).fadeIn(duration: 260.ms);
+              },
+            );
+          },
+        ),
       ),
     );
   }

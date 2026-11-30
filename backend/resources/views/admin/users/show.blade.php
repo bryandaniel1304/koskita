@@ -8,9 +8,17 @@
     <a href="{{ route('admin.users', ['role' => $targetUser->role]) }}" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left"></i> Kembali ke Daftar
     </a>
+    <a href="{{ route('admin.users.edit', $targetUser->id) }}" class="btn btn-outline-primary btn-sm ms-auto me-3">
+        <i class="bi bi-pencil"></i> Ubah Data
+    </a>
     <form action="{{ route('admin.users.update', $targetUser->id) }}" method="POST" class="d-flex align-items-center gap-2">
         @csrf
         @method('PUT')
+        {{-- Sertakan status master admin saat ini supaya ganti role SAJA
+             tidak diam-diam melepas status master target (lihat
+             AdminUserController::update -- flag ini otomatis dipaksa
+             false kalau role diturunkan dari admin). --}}
+        <input type="hidden" name="is_master_admin" value="{{ $targetUser->is_master_admin ? 1 : 0 }}">
         <label class="mb-0 small text-muted">Role:</label>
         <select name="role" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
             <option value="user" {{ $targetUser->role === 'user' ? 'selected' : '' }}>User</option>
@@ -18,6 +26,18 @@
             <option value="admin" {{ $targetUser->role === 'admin' ? 'selected' : '' }}>Admin</option>
         </select>
     </form>
+    @if($targetUser->role === 'admin')
+        <form action="{{ route('admin.users.update', $targetUser->id) }}" method="POST" class="d-flex align-items-center gap-2 ms-2">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="role" value="admin">
+            <input type="hidden" name="is_master_admin" value="{{ $targetUser->is_master_admin ? 0 : 1 }}">
+            <button type="submit" class="btn btn-sm {{ $targetUser->is_master_admin ? 'btn-warning' : 'btn-outline-secondary' }}">
+                <i class="bi bi-shield-lock"></i>
+                {{ $targetUser->is_master_admin ? 'Master Admin (cabut)' : 'Jadikan Master Admin' }}
+            </button>
+        </form>
+    @endif
 </div>
 
 @if ($errors->any())
@@ -129,6 +149,7 @@
                                 <th>Rating</th>
                                 <th>Favorit</th>
                                 <th>Klik</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -138,9 +159,17 @@
                                     <td>{{ $i->rating ?? '-' }}</td>
                                     <td>{!! $i->is_favorite ? '<i class="bi bi-heart-fill text-danger"></i>' : '-' !!}</td>
                                     <td>{{ $i->click_count }}</td>
+                                    <td class="text-end">
+                                        <form action="{{ route('admin.users.interactions.destroy', [$targetUser->id, $i->id]) }}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('Hapus interaksi ini (rating, favorit, klik)?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Hapus interaksi"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @empty
-                                @include('admin.partials.empty-row', ['colspan' => 4, 'icon' => 'bi-activity', 'text' => 'Belum ada interaksi.'])
+                                @include('admin.partials.empty-row', ['colspan' => 5, 'icon' => 'bi-activity', 'text' => 'Belum ada interaksi.'])
                             @endforelse
                         </tbody>
                     </table>
@@ -210,6 +239,7 @@
     </div>
     <p class="text-muted small mb-3">
         Dihitung real-time berdasarkan kondisi profil &amp; interaksi pengguna saat halaman ini dibuka, memakai algoritma yang sama persis dengan yang dipanggil aplikasi Flutter (<code>RecommendationService::getRecommendations</code>).
+        {{ $recommendationResult['candidate_count'] }} kos lolos batasan mutlak (gender, area, anggaran) dan diranking.
     </p>
     <div class="table-responsive">
         <table class="table align-middle table-hover mb-0">
@@ -242,11 +272,18 @@
                         </td>
                     </tr>
                 @empty
-                    @include('admin.partials.empty-row', ['colspan' => 7, 'icon' => 'bi-stars', 'text' => 'Belum ada kos untuk direkomendasikan.'])
+                    @include('admin.partials.empty-row', ['colspan' => 7, 'icon' => 'bi-stars', 'text' => 'Tidak ada kos yang memenuhi gender, area, dan anggaran pengguna ini.'])
                 @endforelse
             </tbody>
         </table>
     </div>
+</div>
+@elseif($targetUser->role === 'user')
+<div class="card-custom">
+    <h6 class="fw-bold mb-2"><i class="bi bi-stars"></i> Rekomendasi Saat Ini (Live)</h6>
+    <p class="text-muted small mb-0">
+        Pengguna ini belum menyelesaikan pengisian profil preferensi, sehingga vektor preferensi belum terbentuk dan rekomendasi belum dihitung.
+    </p>
 </div>
 @endif
 

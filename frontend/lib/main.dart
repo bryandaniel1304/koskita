@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -32,15 +33,12 @@ void main() async {
     return;
   }
 
-  await SentryFlutter.init(
-    (options) {
-      options.dsn = _sentryDsn;
-      // 20% dari trace performa -- cukup buat lihat pola tanpa membanjiri
-      // kuota gratis Sentry dengan setiap satu request.
-      options.tracesSampleRate = 0.2;
-    },
-    appRunner: _bootstrap,
-  );
+  await SentryFlutter.init((options) {
+    options.dsn = _sentryDsn;
+    // 20% dari trace performa -- cukup buat lihat pola tanpa membanjiri
+    // kuota gratis Sentry dengan setiap satu request.
+    options.tracesSampleRate = 0.2;
+  }, appRunner: _bootstrap);
 }
 
 Future<void> _bootstrap() async {
@@ -108,11 +106,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       if (!mounted) return;
       switch (data['type']) {
         case 'message':
-          Provider.of<MessageProvider>(context, listen: false).fetchUnreadCount();
+          Provider.of<MessageProvider>(
+            context,
+            listen: false,
+          ).fetchUnreadCount();
           break;
         case 'booking':
         case 'waitlist':
-          Provider.of<NotificationProvider>(context, listen: false).fetchNotifications();
+          Provider.of<NotificationProvider>(
+            context,
+            listen: false,
+          ).fetchNotifications();
           break;
       }
     };
@@ -147,6 +151,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeProvider.themeMode,
+      // Versi web (coba.koskita) sering dibuka di laptop: bawaan Flutter
+      // hanya mengizinkan geser dengan sentuhan, jadi galeri foto & daftar
+      // horizontal tidak bisa digeser pakai mouse/trackpad.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+          PointerDeviceKind.stylus,
+        },
+      ),
       routerConfig: widget.router,
     );
   }

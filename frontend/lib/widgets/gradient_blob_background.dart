@@ -28,7 +28,10 @@ class GradientBlobBackground extends StatelessWidget {
         Positioned(
           bottom: -110,
           left: -80,
-          child: _blob(260, AppTheme.primary.withValues(alpha: isDark ? 0.22 : 0.16)),
+          child: _blob(
+            260,
+            AppTheme.primary.withValues(alpha: isDark ? 0.22 : 0.16),
+          ),
         ),
         child,
       ],

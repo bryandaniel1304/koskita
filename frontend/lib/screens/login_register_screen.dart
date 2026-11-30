@@ -129,11 +129,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         // langsung ke dashboard kelola kos.
         context.go('/owner/koses');
       } else {
-        // Baru mendaftar -> langsung ke Beranda (bukan Onboarding lagi).
-        // Profil preferensi tetap ada nilai default (dibuat backend saat
-        // registrasi) supaya rekomendasi cold-start tetap jalan; pengguna
-        // bisa sesuaikan kapan saja lewat Profil > Edit Profil Preferensi.
-        context.go('/home');
+        // Baru mendaftar -> wajib isi profil preferensi dulu (Onboarding);
+        // router juga memaksa ini selama profil belum lengkap, lihat
+        // app_router.dart.
+        context.go('/onboarding?from=register');
       }
     } else {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
@@ -159,11 +158,16 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     setState(() => _isGoogleLoading = true);
     try {
       final signInResult = await GoogleAuthService.signIn();
-      if (signInResult == null) return; // batal pilih akun / gagal di perangkat, diam saja
+      if (signInResult == null) {
+        return; // batal pilih akun / gagal di perangkat, diam saja
+      }
       if (!mounted) return;
 
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final result = await authProvider.loginWithGoogle(signInResult.idToken, signInResult.email);
+      final result = await authProvider.loginWithGoogle(
+        signInResult.idToken,
+        signInResult.email,
+      );
       if (!mounted) return;
 
       if (result == LoginResult.requiresTwoFactor) {
@@ -177,7 +181,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Gagal masuk dengan Google. Coba lagi.'),
+            content: Text(
+              authProvider.errorMessage ??
+                  'Gagal masuk dengan Google. Coba lagi.',
+            ),
             backgroundColor: AppTheme.danger,
           ),
         );
@@ -252,7 +259,12 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     );
   }
 
-  InputDecoration _decoration(String label, IconData icon, {String? hint, Widget? suffixIcon}) {
+  InputDecoration _decoration(
+    String label,
+    IconData icon, {
+    String? hint,
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       labelText: label,
       hintText: hint,
@@ -274,7 +286,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight - 32),
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - 32,
+                ),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 440),
@@ -282,46 +296,74 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: IconButton(
-                            icon: Icon(Icons.settings_ethernet_rounded, color: AppTheme.muted.withValues(alpha: 0.6), size: 20),
-                            tooltip: 'Pengaturan Server',
-                            onPressed: _showServerSettingsDialog,
+                        if (!AppConfig.isServerFixed)
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.settings_ethernet_rounded,
+                                color: AppTheme.muted.withValues(alpha: 0.6),
+                                size: 20,
+                              ),
+                              tooltip: 'Pengaturan Server',
+                              onPressed: _showServerSettingsDialog,
+                            ),
                           ),
-                        ),
                         const SizedBox(height: 8),
 
                         // Lockup logo -- badge kecil bergradasi brand, bukan
                         // hero warna-warni full-bleed, kesannya lebih rapi &
                         // profesional (mirip app fintech/SaaS enterprise).
                         Center(
-                          child: Container(
-                            width: 84,
-                            height: 84,
-                            decoration: BoxDecoration(
-                              gradient: AppTheme.primaryGradient,
-                              borderRadius: BorderRadius.circular(24),
-                              boxShadow: AppTheme.glowShadow(AppTheme.primary, opacity: 0.28),
-                            ),
-                            padding: const EdgeInsets.all(4),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(20),
-                              child: Image.asset('assets/images/logo_icon.png', fit: BoxFit.cover),
-                            ),
-                          ).animate().scale(begin: const Offset(0.75, 0.75), curve: Curves.easeOutBack, duration: 420.ms).fadeIn(duration: 280.ms),
+                          child:
+                              Container(
+                                    width: 84,
+                                    height: 84,
+                                    decoration: BoxDecoration(
+                                      gradient: AppTheme.primaryGradient,
+                                      borderRadius: BorderRadius.circular(24),
+                                      boxShadow: AppTheme.glowShadow(
+                                        AppTheme.primary,
+                                        opacity: 0.28,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.all(4),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: Image.asset(
+                                        'assets/images/logo_icon.png',
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  )
+                                  .animate()
+                                  .scale(
+                                    begin: const Offset(0.75, 0.75),
+                                    curve: Curves.easeOutBack,
+                                    duration: 420.ms,
+                                  )
+                                  .fadeIn(duration: 280.ms),
                         ),
                         const SizedBox(height: 20),
                         Text(
                           'KosKita',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.plusJakartaSans(fontSize: 24, fontWeight: FontWeight.w800, color: Theme.of(context).textTheme.headlineSmall?.color, letterSpacing: 0.2),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: Theme.of(
+                              context,
+                            ).textTheme.headlineSmall?.color,
+                            letterSpacing: 0.2,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 220),
                           child: Text(
-                            _isLogin ? 'Masuk untuk lanjut cari kos idamanmu' : 'Daftar, gratis kurang dari semenit',
+                            _isLogin
+                                ? 'Masuk untuk lanjut cari kos idamanmu'
+                                : 'Daftar, gratis kurang dari semenit',
                             key: ValueKey(_isLogin),
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyMedium,
@@ -334,7 +376,11 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                           decoration: BoxDecoration(
                             color: Theme.of(context).cardColor,
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFEEF1F6)),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.06)
+                                  : const Color(0xFFEEF1F6),
+                            ),
                             boxShadow: AppTheme.softShadow(opacity: 0.06),
                           ),
                           child: Form(
@@ -348,16 +394,30 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                   alignment: Alignment.topCenter,
                                   child: !_isLogin
                                       ? Column(
-                                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
                                           children: [
                                             TextFormField(
                                               controller: _nameController,
-                                              textInputAction: TextInputAction.next,
-                                              decoration: _decoration('Nama Lengkap', Icons.person_outline_rounded),
-                                              validator: (value) => value == null || value.isEmpty ? 'Nama harus diisi' : null,
+                                              textInputAction:
+                                                  TextInputAction.next,
+                                              decoration: _decoration(
+                                                'Nama Lengkap',
+                                                Icons.person_outline_rounded,
+                                              ),
+                                              validator: (value) =>
+                                                  value == null || value.isEmpty
+                                                  ? 'Nama harus diisi'
+                                                  : null,
                                             ),
                                             const SizedBox(height: 14),
-                                            const Text('Daftar sebagai', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                            const Text(
+                                              'Daftar sebagai',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 13,
+                                              ),
+                                            ),
                                             const SizedBox(height: 8),
                                             Row(
                                               children: [
@@ -365,19 +425,26 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                                   child: _RoleCard(
                                                     icon: Icons.search_rounded,
                                                     label: 'Penyewa Kos',
-                                                    description: 'Cari & booking kos',
+                                                    description:
+                                                        'Cari & booking kos',
                                                     selected: _role == 'user',
-                                                    onTap: () => setState(() => _role = 'user'),
+                                                    onTap: () => setState(
+                                                      () => _role = 'user',
+                                                    ),
                                                   ),
                                                 ),
                                                 const SizedBox(width: 12),
                                                 Expanded(
                                                   child: _RoleCard(
-                                                    icon: Icons.home_work_rounded,
+                                                    icon:
+                                                        Icons.home_work_rounded,
                                                     label: 'Penyedia Kos',
-                                                    description: 'Kelola & sewakan kos',
+                                                    description:
+                                                        'Kelola & sewakan kos',
                                                     selected: _role == 'owner',
-                                                    onTap: () => setState(() => _role = 'owner'),
+                                                    onTap: () => setState(
+                                                      () => _role = 'owner',
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -391,8 +458,14 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                   controller: _emailController,
                                   keyboardType: TextInputType.emailAddress,
                                   textInputAction: TextInputAction.next,
-                                  decoration: _decoration('Alamat Email', Icons.email_outlined),
-                                  validator: (value) => value == null || !value.contains('@') ? 'Email tidak valid' : null,
+                                  decoration: _decoration(
+                                    'Alamat Email',
+                                    Icons.email_outlined,
+                                  ),
+                                  validator: (value) =>
+                                      value == null || !value.contains('@')
+                                      ? 'Email tidak valid'
+                                      : null,
                                 ),
                                 AnimatedSize(
                                   duration: const Duration(milliseconds: 260),
@@ -400,17 +473,27 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                   alignment: Alignment.topCenter,
                                   child: !_isLogin
                                       ? Padding(
-                                          padding: const EdgeInsets.only(top: 14),
+                                          padding: const EdgeInsets.only(
+                                            top: 14,
+                                          ),
                                           child: TextFormField(
                                             controller: _phoneController,
                                             keyboardType: TextInputType.phone,
-                                            textInputAction: TextInputAction.next,
-                                            decoration: _decoration('Nomor HP', Icons.phone_outlined, hint: '08xxxxxxxxxx'),
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            decoration: _decoration(
+                                              'Nomor HP',
+                                              Icons.phone_outlined,
+                                              hint: '08xxxxxxxxxx',
+                                            ),
                                             validator: (value) {
-                                              if (value == null || value.isEmpty) {
+                                              if (value == null ||
+                                                  value.isEmpty) {
                                                 return 'Nomor HP harus diisi';
                                               }
-                                              if (!_phoneRegex.hasMatch(value)) {
+                                              if (!_phoneRegex.hasMatch(
+                                                value,
+                                              )) {
                                                 return 'Format nomor HP tidak valid';
                                               }
                                               return null;
@@ -430,15 +513,25 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                     Icons.lock_outline_rounded,
                                     suffixIcon: IconButton(
                                       icon: Icon(
-                                        _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                        _obscurePassword
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
                                         size: 20,
                                         color: AppTheme.muted,
                                       ),
-                                      tooltip: _obscurePassword ? 'Tampilkan password' : 'Sembunyikan password',
-                                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                      tooltip: _obscurePassword
+                                          ? 'Tampilkan password'
+                                          : 'Sembunyikan password',
+                                      onPressed: () => setState(
+                                        () => _obscurePassword =
+                                            !_obscurePassword,
+                                      ),
                                     ),
                                   ),
-                                  validator: (value) => value == null || value.length < 6 ? 'Password minimal 6 karakter' : null,
+                                  validator: (value) =>
+                                      value == null || value.length < 6
+                                      ? 'Password minimal 6 karakter'
+                                      : null,
                                 ),
                                 AnimatedSize(
                                   duration: const Duration(milliseconds: 260),
@@ -446,32 +539,68 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                   alignment: Alignment.topCenter,
                                   child: !_isLogin
                                       ? Padding(
-                                          padding: const EdgeInsets.only(top: 10),
+                                          padding: const EdgeInsets.only(
+                                            top: 10,
+                                          ),
                                           child: Row(
-                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
                                             children: [
                                               Checkbox(
                                                 value: _agreedToTerms,
-                                                onChanged: (v) => setState(() => _agreedToTerms = v ?? false),
+                                                onChanged: (v) => setState(
+                                                  () => _agreedToTerms =
+                                                      v ?? false,
+                                                ),
                                                 activeColor: AppTheme.primary,
                                               ),
                                               Expanded(
                                                 child: Wrap(
                                                   children: [
-                                                    const Text('Saya setuju dengan ', style: TextStyle(fontSize: 12.5)),
-                                                    GestureDetector(
-                                                      onTap: () => openLegalPage(context, '/terms'),
-                                                      child: const Text(
-                                                        'Syarat & Ketentuan',
-                                                        style: TextStyle(fontSize: 12.5, color: AppTheme.primary, fontWeight: FontWeight.w600),
+                                                    const Text(
+                                                      'Saya setuju dengan ',
+                                                      style: TextStyle(
+                                                        fontSize: 12.5,
                                                       ),
                                                     ),
-                                                    const Text(' dan ', style: TextStyle(fontSize: 12.5)),
                                                     GestureDetector(
-                                                      onTap: () => openLegalPage(context, '/privacy'),
+                                                      onTap: () =>
+                                                          openLegalPage(
+                                                            context,
+                                                            '/terms',
+                                                          ),
+                                                      child: const Text(
+                                                        'Syarat & Ketentuan',
+                                                        style: TextStyle(
+                                                          fontSize: 12.5,
+                                                          color:
+                                                              AppTheme.primary,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const Text(
+                                                      ' dan ',
+                                                      style: TextStyle(
+                                                        fontSize: 12.5,
+                                                      ),
+                                                    ),
+                                                    GestureDetector(
+                                                      onTap: () =>
+                                                          openLegalPage(
+                                                            context,
+                                                            '/privacy',
+                                                          ),
                                                       child: const Text(
                                                         'Kebijakan Privasi',
-                                                        style: TextStyle(fontSize: 12.5, color: AppTheme.primary, fontWeight: FontWeight.w600),
+                                                        style: TextStyle(
+                                                          fontSize: 12.5,
+                                                          color:
+                                                              AppTheme.primary,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
                                                       ),
                                                     ),
                                                   ],
@@ -480,14 +609,35 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                             ],
                                           ),
                                         )
-                                      : const SizedBox(width: double.infinity),
+                                      // Atur ulang password (UC-07) memakai halaman situs
+                                      // (/lupa-password) karena tautan reset dari email
+                                      // memang dibuka di browser.
+                                      : Align(
+                                          alignment: Alignment.centerRight,
+                                          child: TextButton(
+                                            onPressed: () => openLegalPage(
+                                              context,
+                                              '/lupa-password',
+                                            ),
+                                            child: const Text(
+                                              'Lupa password?',
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                color: AppTheme.primary,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                 ),
                                 const SizedBox(height: 22),
 
                                 PremiumButton(
                                   label: _isLogin ? 'Masuk' : 'Daftar',
                                   loading: authProvider.isLoading,
-                                  onPressed: authProvider.isLoading ? null : _submit,
+                                  onPressed: authProvider.isLoading
+                                      ? null
+                                      : _submit,
                                 ),
 
                                 if (_googleConfigured) ...[
@@ -496,26 +646,50 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                     children: [
                                       const Expanded(child: Divider()),
                                       Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Text('atau', style: TextStyle(color: AppTheme.muted, fontSize: 12.5)),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                        ),
+                                        child: Text(
+                                          'atau',
+                                          style: TextStyle(
+                                            color: AppTheme.muted,
+                                            fontSize: 12.5,
+                                          ),
+                                        ),
                                       ),
                                       const Expanded(child: Divider()),
                                     ],
                                   ),
                                   const SizedBox(height: 14),
                                   OutlinedButton.icon(
-                                    onPressed: _isGoogleLoading ? null : _submitGoogle,
+                                    onPressed: _isGoogleLoading
+                                        ? null
+                                        : _submitGoogle,
                                     icon: _isGoogleLoading
                                         ? const SizedBox(
                                             width: 16,
                                             height: 16,
-                                            child: CircularProgressIndicator(strokeWidth: 2),
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
                                           )
-                                        : const Icon(Icons.g_mobiledata_rounded, size: 26),
-                                    label: Text(_isLogin ? 'Masuk dengan Google' : 'Daftar dengan Google'),
+                                        : const Icon(
+                                            Icons.g_mobiledata_rounded,
+                                            size: 26,
+                                          ),
+                                    label: Text(
+                                      _isLogin
+                                          ? 'Masuk dengan Google'
+                                          : 'Daftar dengan Google',
+                                    ),
                                     style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(double.infinity, 50),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                      minimumSize: const Size(
+                                        double.infinity,
+                                        50,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -523,9 +697,12 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
 
                                 Center(
                                   child: TextButton(
-                                    onPressed: () => setState(() => _isLogin = !_isLogin),
+                                    onPressed: () =>
+                                        setState(() => _isLogin = !_isLogin),
                                     child: Text(
-                                      _isLogin ? 'Belum punya akun? Daftar sekarang' : 'Sudah punya akun? Masuk di sini',
+                                      _isLogin
+                                          ? 'Belum punya akun? Daftar sekarang'
+                                          : 'Sudah punya akun? Masuk di sini',
                                     ),
                                   ),
                                 ),
@@ -572,7 +749,9 @@ class _RoleCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
         decoration: BoxDecoration(
-          color: selected ? AppTheme.primary.withValues(alpha: 0.07) : Theme.of(context).inputDecorationTheme.fillColor,
+          color: selected
+              ? AppTheme.primary.withValues(alpha: 0.07)
+              : Theme.of(context).inputDecorationTheme.fillColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected ? AppTheme.primary : Colors.transparent,
@@ -592,16 +771,34 @@ class _RoleCard extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     gradient: selected ? AppTheme.primaryGradient : null,
-                    color: selected ? null : Colors.white.withValues(alpha: 0.6),
+                    // Mode gelap: putih 60% membuat ikon abu-abu di atasnya nyaris tak terlihat.
+                    color: selected
+                        ? null
+                        : Colors.white.withValues(
+                            alpha:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? 0.08
+                                : 0.6,
+                          ),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, color: selected ? Colors.white : const Color(0xFF94A3B8), size: 22),
+                  child: Icon(
+                    icon,
+                    color: selected ? Colors.white : const Color(0xFF94A3B8),
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   label,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: selected ? AppTheme.primary : Theme.of(context).colorScheme.onSurface),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    color: selected
+                        ? AppTheme.primary
+                        : Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -617,8 +814,15 @@ class _RoleCard extends StatelessWidget {
                 right: -4,
                 child: Container(
                   padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(color: AppTheme.success, shape: BoxShape.circle),
-                  child: const Icon(Icons.check_rounded, color: Colors.white, size: 12),
+                  decoration: const BoxDecoration(
+                    color: AppTheme.success,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    color: Colors.white,
+                    size: 12,
+                  ),
                 ),
               ),
           ],

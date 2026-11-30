@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../providers/auth_provider.dart';
 import '../providers/kos_provider.dart';
 import '../config/app_theme.dart';
+import '../services/api_service.dart';
 
 class OnboardingScreen extends StatefulWidget {
   /// true kalau layar ini dibuka langsung setelah registrasi (alur cold-start
@@ -27,11 +30,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   RangeValues _budgetRange = const RangeValues(1000000, 3000000);
 
-  final List<String> _allFacilities = ['AC', 'WiFi', 'KM Dalam', 'Dapur', 'Parkir', 'Laundry'];
+  // Diambil dari GET /api/meta?limit=10, TIDAK ditulis tetap di sini.
+  //
+  // ContentBasedFilter mencocokkan preferensi ini ke fasilitas kos lewat
+  // in_array() string-exact, bukan fuzzy match. Selama daftarnya hardcode,
+  // tiap kali data kos disegarkan (impor riset baru) namanya bergeser --
+  // mis. pernah tertulis 'K. Mandi Dalam' padahal di tabel `facilities`
+  // namanya 'Kamar Mandi Dalam' -- dan preferensi itu diam-diam berhenti
+  // menyumbang skor tanpa error apa pun. Mengambilnya dari sumber yang
+  // sama dengan data kos membuat pergeseran itu tidak mungkin terjadi lagi.
+  //
+  // API mengurutkannya dari yang paling banyak dipakai kos, jadi 10 teratas
+  // adalah yang paling mungkin memengaruhi hasil rekomendasi.
+  List<String> _allFacilities = [];
   final List<String> _preferredFacilities = [];
 
-  final List<String> _allRules = ['Jam Malam', 'Tamu Boleh Menginap', 'Bawa Hewan', 'Merokok'];
+  List<String> _allRules = [];
   final List<String> _preferredRules = [];
+
+  bool _loadingMeta = true;
 
   final PageController _pageController = PageController();
   int _currentPageIndex = 0;
@@ -39,13 +56,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
+    _loadMeta();
+  }
+
+  /// Ambil daftar fasilitas & aturan dari server lebih dulu, BARU isi ulang
+  /// pilihan dari profil lama -- urutannya penting, karena pengisian ulang
+  /// menyaring dengan `_allFacilities.contains` dan akan membuang semua
+  /// pilihan kalau daftarnya masih kosong saat itu.
+  Future<void> _loadMeta() async {
+    try {
+      final response = await ApiService.get('/meta?limit=10');
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final facilities = (data['facilities'] as List? ?? [])
+            .map((f) => f['name'].toString())
+            .toList();
+        final rules = (data['rules'] as List? ?? [])
+            .map((r) => r['name'].toString())
+            .toList();
+        if (mounted) {
+          setState(() {
+            _allFacilities = facilities;
+            _allRules = rules;
+          });
+        }
+      }
+    } catch (_) {
+      // Onboarding tetap bisa diselesaikan tanpa bagian preferensi
+      // fasilitas/aturan -- gender, pekerjaan, lokasi & budget sudah cukup
+      // untuk menghasilkan rekomendasi awal, jadi kegagalan jaringan di
+      // sini tidak boleh memblokir pendaftaran.
+    } finally {
+      if (mounted) {
+        setState(() => _loadingMeta = false);
+      }
+      _prefillFromExistingProfile();
+    }
+  }
+
+  void _prefillFromExistingProfile() {
     // Kalau dibuka dari "Edit Profil Preferensi" di layar Profil (bukan
     // registrasi baru), isi ulang semua pilihan dari profil yang sudah
     // ada -- sebelumnya form ini SELALU kosong meski buka untuk edit,
     // jadi user terpaksa isi ulang semuanya dari nol tiap kali mau ubah
     // satu preferensi saja.
     if (!widget.fromRegistration) {
-      final profile = Provider.of<AuthProvider>(context, listen: false).user?.profile;
+      final profile = Provider.of<AuthProvider>(
+        context,
+        listen: false,
+      ).user?.profile;
       if (profile != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
@@ -62,7 +121,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             );
             _preferredFacilities
               ..clear()
-              ..addAll(profile.preferredFacilities.where(_allFacilities.contains));
+              ..addAll(
+                profile.preferredFacilities.where(_allFacilities.contains),
+              );
             _preferredRules
               ..clear()
               ..addAll(profile.preferredRules.where(_allRules.contains));
@@ -78,11 +139,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  /// Bungkus pilihan yang datanya berasal dari server: tampilkan indikator
+  /// selagi dimuat, dan pesan yang jujur kalau gagal -- bukan daftar kosong
+  /// tanpa penjelasan yang membuat pengguna mengira memang tidak ada pilihan.
+  Widget _metaChoices({
+    required List<String> options,
+    required String emptyLabel,
+    required Widget child,
+  }) {
+    if (_loadingMeta) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
+    if (options.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(
+          emptyLabel,
+          style: const TextStyle(fontSize: 13, color: AppTheme.muted),
+        ),
+      );
+    }
+    return child;
+  }
+
   Future<void> _saveProfile() async {
     if (_gender == null || _occupation == null || _preferredLocation == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Lengkapi dulu jenis kelamin, pekerjaan, dan area kampus.'),
+          content: Text(
+            'Lengkapi dulu jenis kelamin, pekerjaan, dan area kampus.',
+          ),
           backgroundColor: AppTheme.danger,
         ),
       );
@@ -127,36 +216,53 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return 'Rp ${(value / 1000000).toStringAsFixed(1)} jt';
   }
 
-  Widget _sectionCard({required IconData icon, required String title, required Widget child, int index = 0}) {
+  Widget _sectionCard({
+    required IconData icon,
+    required String title,
+    required Widget child,
+    int index = 0,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-                child: Icon(icon, size: 18, color: AppTheme.primary),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 18, color: AppTheme.primary),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(title, style: Theme.of(context).textTheme.titleMedium),
+                ],
               ),
-              const SizedBox(width: 10),
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 16),
+              child,
             ],
           ),
-          const SizedBox(height: 16),
-          child,
-        ],
-      ),
-    ).animate(delay: (index * 70).ms).fadeIn(duration: 320.ms).slideY(begin: 0.08, end: 0);
+        )
+        .animate(delay: (index * 70).ms)
+        .fadeIn(duration: 320.ms)
+        .slideY(begin: 0.08, end: 0);
   }
 
-  Widget _choicePill({required String label, required bool selected, required VoidCallback onTap}) {
+  Widget _choicePill({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -164,12 +270,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
           gradient: selected ? AppTheme.primaryGradient : null,
-          color: selected ? null : Theme.of(context).inputDecorationTheme.fillColor,
+          color: selected
+              ? null
+              : Theme.of(context).inputDecorationTheme.fillColor,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Text(
           label,
-          style: TextStyle(color: selected ? Colors.white : AppTheme.muted, fontWeight: FontWeight.w700, fontSize: 13),
+          style: TextStyle(
+            color: selected ? Colors.white : AppTheme.muted,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
         ),
       ),
     );
@@ -182,7 +294,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(widget.fromRegistration ? 'Preferensi Pencarian Kos' : 'Edit Preferensi'),
+        title: Text(
+          widget.fromRegistration
+              ? 'Preferensi Pencarian Kos'
+              : 'Edit Preferensi',
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -193,11 +309,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               // Welcome / Header banner
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                  border: Border.all(
+                    color:
+                        Theme.of(context).dividerTheme.color ??
+                        Colors.transparent,
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -207,7 +330,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         color: AppTheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.auto_awesome_rounded, color: AppTheme.primary, size: 18),
+                      child: const Icon(
+                        Icons.auto_awesome_rounded,
+                        color: AppTheme.primary,
+                        size: 18,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -215,13 +342,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.fromRegistration ? 'Kenalan Dulu, Yuk!' : 'Ubah Preferensimu',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            widget.fromRegistration
+                                ? 'Kenalan Dulu, Yuk!'
+                                : 'Ubah Preferensimu',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Langkah ${_currentPageIndex + 1} dari 4: ${_stepTitle(_currentPageIndex)}',
-                            style: const TextStyle(fontSize: 12, color: AppTheme.muted),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.muted,
+                            ),
                           ),
                         ],
                       ),
@@ -272,48 +407,120 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           child: Column(
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('Jenis Kelamin', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                                  const Text(
+                                    'Jenis Kelamin',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
                                   Row(
                                     children: [
-                                      _choicePill(label: 'Pria', selected: _gender == 'pria', onTap: () => setState(() => _gender = 'pria')),
+                                      _choicePill(
+                                        label: 'Pria',
+                                        selected: _gender == 'pria',
+                                        onTap: () =>
+                                            setState(() => _gender = 'pria'),
+                                      ),
                                       const SizedBox(width: 8),
-                                      _choicePill(label: 'Wanita', selected: _gender == 'wanita', onTap: () => setState(() => _gender = 'wanita')),
+                                      _choicePill(
+                                        label: 'Wanita',
+                                        selected: _gender == 'wanita',
+                                        onTap: () =>
+                                            setState(() => _gender = 'wanita'),
+                                      ),
                                     ],
                                   ),
                                 ],
                               ),
                               const Divider(height: 28),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('Pekerjaan', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                                  const Text(
+                                    'Pekerjaan',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
                                   Row(
                                     children: [
-                                      _choicePill(label: 'Mahasiswa', selected: _occupation == 'mahasiswa', onTap: () => setState(() => _occupation = 'mahasiswa')),
+                                      _choicePill(
+                                        label: 'Mahasiswa',
+                                        selected: _occupation == 'mahasiswa',
+                                        onTap: () => setState(
+                                          () => _occupation = 'mahasiswa',
+                                        ),
+                                      ),
                                       const SizedBox(width: 8),
-                                      _choicePill(label: 'Pekerja', selected: _occupation == 'pekerja', onTap: () => setState(() => _occupation = 'pekerja')),
+                                      _choicePill(
+                                        label: 'Pekerja',
+                                        selected: _occupation == 'pekerja',
+                                        onTap: () => setState(
+                                          () => _occupation = 'pekerja',
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ],
                               ),
                               const Divider(height: 28),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('Area Kampus', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                                  const Text(
+                                    'Area Kampus',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
                                   DropdownButton<String>(
                                     value: _preferredLocation,
-                                    hint: const Text('Pilih area', style: TextStyle(color: AppTheme.muted)),
-                                    underline: Container(height: 2, decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(2))),
+                                    hint: const Text(
+                                      'Pilih area',
+                                      style: TextStyle(color: AppTheme.muted),
+                                    ),
+                                    underline: Container(
+                                      height: 2,
+                                      decoration: BoxDecoration(
+                                        gradient: AppTheme.primaryGradient,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
                                     borderRadius: BorderRadius.circular(14),
                                     onChanged: (String? newValue) {
-                                      if (newValue != null) setState(() => _preferredLocation = newValue);
+                                      if (newValue != null) {
+                                        setState(
+                                          () => _preferredLocation = newValue,
+                                        );
+                                      }
                                     },
-                                    items: <String>['Karawaci', 'BSD', 'Serpong'].map<DropdownMenuItem<String>>((String value) {
-                                      return DropdownMenuItem<String>(value: value, child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)));
-                                    }).toList(),
+                                    items:
+                                        <String>[
+                                          'Karawaci',
+                                          'BSD',
+                                          'Serpong',
+                                          'Alam Sutera',
+                                        ].map<DropdownMenuItem<String>>((
+                                          String value,
+                                        ) {
+                                          return DropdownMenuItem<String>(
+                                            value: value,
+                                            child: Text(
+                                              value,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
                                   ),
                                 ],
                               ),
@@ -334,12 +541,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           child: Column(
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('Rentang Budget', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                                  const Text(
+                                    'Rentang Budget',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
                                   Text(
                                     '${_formatRupiah(_budgetRange.start)} - ${_formatRupiah(_budgetRange.end)}',
-                                    style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.primary),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.primary,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -348,14 +565,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   activeTrackColor: AppTheme.primary,
                                   inactiveTrackColor: const Color(0xFFE2E8F0),
                                   thumbColor: AppTheme.primary,
-                                  overlayColor: AppTheme.primary.withValues(alpha: 0.12),
+                                  overlayColor: AppTheme.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
                                 ),
                                 child: RangeSlider(
                                   values: _budgetRange,
                                   min: 500000,
                                   max: 6000000,
                                   divisions: 11,
-                                  onChanged: (values) => setState(() => _budgetRange = values),
+                                  onChanged: (values) =>
+                                      setState(() => _budgetRange = values),
                                 ),
                               ),
                             ],
@@ -372,23 +592,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           icon: Icons.checklist_rounded,
                           title: 'Fasilitas Utama',
                           index: 3,
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: _allFacilities.map((facility) {
-                              final isSelected = _preferredFacilities.contains(facility);
-                              return _choicePill(
-                                label: facility,
-                                selected: isSelected,
-                                onTap: () => setState(() {
-                                  if (isSelected) {
-                                    _preferredFacilities.remove(facility);
-                                  } else {
-                                    _preferredFacilities.add(facility);
-                                  }
-                                }),
-                              );
-                            }).toList(),
+                          child: _metaChoices(
+                            options: _allFacilities,
+                            emptyLabel:
+                                'Daftar fasilitas tidak bisa dimuat. '
+                                'Preferensi ini bisa diisi nanti lewat Edit Profil.',
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _allFacilities.map((facility) {
+                                final isSelected = _preferredFacilities
+                                    .contains(facility);
+                                return _choicePill(
+                                  label: facility,
+                                  selected: isSelected,
+                                  onTap: () => setState(() {
+                                    if (isSelected) {
+                                      _preferredFacilities.remove(facility);
+                                    } else {
+                                      _preferredFacilities.add(facility);
+                                    }
+                                  }),
+                                );
+                              }).toList(),
+                            ),
                           ),
                         ),
                       ),
@@ -402,23 +629,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           icon: Icons.rule_rounded,
                           title: 'Aturan Kos Toleransi',
                           index: 4,
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: _allRules.map((rule) {
-                              final isSelected = _preferredRules.contains(rule);
-                              return _choicePill(
-                                label: rule,
-                                selected: isSelected,
-                                onTap: () => setState(() {
-                                  if (isSelected) {
-                                    _preferredRules.remove(rule);
-                                  } else {
-                                    _preferredRules.add(rule);
-                                  }
-                                }),
-                              );
-                            }).toList(),
+                          child: _metaChoices(
+                            options: _allRules,
+                            emptyLabel:
+                                'Daftar aturan tidak bisa dimuat. '
+                                'Preferensi ini bisa diisi nanti lewat Edit Profil.',
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _allRules.map((rule) {
+                                final isSelected = _preferredRules.contains(
+                                  rule,
+                                );
+                                return _choicePill(
+                                  label: rule,
+                                  selected: isSelected,
+                                  onTap: () => setState(() {
+                                    if (isSelected) {
+                                      _preferredRules.remove(rule);
+                                    } else {
+                                      _preferredRules.add(rule);
+                                    }
+                                  }),
+                                );
+                              }).toList(),
+                            ),
                           ),
                         ),
                       ),
@@ -443,48 +678,79 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           },
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            side: const BorderSide(color: AppTheme.primary, width: 1.5),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            side: const BorderSide(
+                              color: AppTheme.primary,
+                              width: 1.5,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
                           ),
-                          child: const Text('Kembali', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primary)),
+                          child: const Text(
+                            'Kembali',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.primary,
+                            ),
+                          ),
                         ),
                       ),
                     if (_currentPageIndex > 0) const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: authProvider.isLoading ? null : () {
-                          if (_currentPageIndex < 3) {
-                            if (_currentPageIndex == 0 && (_gender == null || _occupation == null || _preferredLocation == null)) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Lengkapi dulu jenis kelamin, pekerjaan, dan area kampus.'),
-                                  backgroundColor: AppTheme.danger,
-                                ),
-                              );
-                              return;
-                            }
-                            _pageController.nextPage(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                            );
-                          } else {
-                            _saveProfile();
-                          }
-                        },
+                        onPressed: authProvider.isLoading
+                            ? null
+                            : () {
+                                if (_currentPageIndex < 3) {
+                                  if (_currentPageIndex == 0 &&
+                                      (_gender == null ||
+                                          _occupation == null ||
+                                          _preferredLocation == null)) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Lengkapi dulu jenis kelamin, pekerjaan, dan area kampus.',
+                                        ),
+                                        backgroundColor: AppTheme.danger,
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  _pageController.nextPage(
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                  );
+                                } else {
+                                  _saveProfile();
+                                }
+                              },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primary,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
                         child: authProvider.isLoading
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
                             : Text(
                                 _currentPageIndex < 3
                                     ? 'Lanjut'
-                                    : (widget.fromRegistration ? 'Simpan & Lihat Rekomendasi' : 'Simpan Perubahan'),
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                    : (widget.fromRegistration
+                                          ? 'Simpan & Lihat Rekomendasi'
+                                          : 'Simpan Perubahan'),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                       ),
                     ),

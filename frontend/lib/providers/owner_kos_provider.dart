@@ -35,13 +35,16 @@ class OwnerKosProvider with ChangeNotifier {
 
   /// Jumlah booking berstatus "pending" lintas semua kos milik pemilik --
   /// dipakai buat badge notifikasi di bottom nav & ringkasan dashboard.
-  int get pendingBookingsCount => _bookings.where((b) => b.status == 'pending').length;
+  int get pendingBookingsCount =>
+      _bookings.where((b) => b.status == 'pending').length;
 
   Future<void> fetchMeta() async {
     try {
       final response = await ApiService.get('/meta');
       final data = jsonDecode(response.body);
-      _facilities = (data['facilities'] as List).map((f) => Facility.fromJson(f)).toList();
+      _facilities = (data['facilities'] as List)
+          .map((f) => Facility.fromJson(f))
+          .toList();
       _rules = (data['rules'] as List).map((r) => Rule.fromJson(r)).toList();
       notifyListeners();
     } on ApiException catch (_) {
@@ -89,7 +92,11 @@ class OwnerKosProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> updateBookingStatus(int id, String status, {String? note}) async {
+  Future<bool> updateBookingStatus(
+    int id,
+    String status, {
+    String? note,
+  }) async {
     try {
       await ApiService.put('/owner/bookings/$id', {
         'status': status,
@@ -108,7 +115,9 @@ class OwnerKosProvider with ChangeNotifier {
   /// (KosKita tidak memproses pembayaran/transaksi finansial apapun).
   Future<bool> updateBookingPaymentStatus(int id, String paymentStatus) async {
     try {
-      await ApiService.put('/owner/bookings/$id/payment-status', {'payment_status': paymentStatus});
+      await ApiService.put('/owner/bookings/$id/payment-status', {
+        'payment_status': paymentStatus,
+      });
       await fetchBookings();
       return true;
     } on ApiException catch (_) {
@@ -306,7 +315,12 @@ class OwnerKosProvider with ChangeNotifier {
   /// bisa update tampilannya langsung tanpa fetchKoses() bolak-balik ke
   /// server -- widget.kos di layar form tidak pernah berubah sendiri
   /// (immutable), jadi state lokal di sana yang perlu di-refresh.
-  Future<KosRoomType?> addRoomType(int kosId, {required String name, required int price, required int totalRooms}) async {
+  Future<KosRoomType?> addRoomType(
+    int kosId, {
+    required String name,
+    required int price,
+    required int totalRooms,
+  }) async {
     try {
       final response = await ApiService.post('/owner/koses/$kosId/room-types', {
         'name': name,
@@ -319,13 +333,18 @@ class OwnerKosProvider with ChangeNotifier {
     }
   }
 
-  Future<KosRoomType?> updateRoomType(int kosId, int roomTypeId, {required String name, required int price, required int totalRooms}) async {
+  Future<KosRoomType?> updateRoomType(
+    int kosId,
+    int roomTypeId, {
+    required String name,
+    required int price,
+    required int totalRooms,
+  }) async {
     try {
-      final response = await ApiService.put('/owner/koses/$kosId/room-types/$roomTypeId', {
-        'name': name,
-        'price': price,
-        'total_rooms': totalRooms,
-      });
+      final response = await ApiService.put(
+        '/owner/koses/$kosId/room-types/$roomTypeId',
+        {'name': name, 'price': price, 'total_rooms': totalRooms},
+      );
       return KosRoomType.fromJson(jsonDecode(response.body)['room_type']);
     } catch (_) {
       return null;

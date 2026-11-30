@@ -1,4 +1,11 @@
-enum ApiErrorType { network, timeout, unauthorized, validation, server, unknown }
+enum ApiErrorType {
+  network,
+  timeout,
+  unauthorized,
+  validation,
+  server,
+  unknown,
+}
 
 class ApiException implements Exception {
   final ApiErrorType type;
@@ -10,13 +17,25 @@ class ApiException implements Exception {
   factory ApiException.fromType(ApiErrorType type) {
     switch (type) {
       case ApiErrorType.network:
-        return ApiException(type, 'Tidak bisa terhubung ke server. Periksa koneksi internet kamu.');
+        return ApiException(
+          type,
+          'Tidak bisa terhubung ke server. Periksa koneksi internet kamu.',
+        );
       case ApiErrorType.timeout:
-        return ApiException(type, 'Server tidak merespons. Coba lagi beberapa saat lagi.');
+        return ApiException(
+          type,
+          'Server tidak merespons. Coba lagi beberapa saat lagi.',
+        );
       case ApiErrorType.unauthorized:
-        return ApiException(type, 'Sesi kamu sudah berakhir. Silakan login kembali.');
+        return ApiException(
+          type,
+          'Sesi kamu sudah berakhir. Silakan login kembali.',
+        );
       case ApiErrorType.server:
-        return ApiException(type, 'Terjadi kesalahan pada server. Coba lagi nanti.');
+        return ApiException(
+          type,
+          'Terjadi kesalahan pada server. Coba lagi nanti.',
+        );
       case ApiErrorType.validation:
         return ApiException(type, 'Data yang dikirim tidak valid.');
       case ApiErrorType.unknown:

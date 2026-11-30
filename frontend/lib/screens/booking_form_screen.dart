@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../providers/booking_provider.dart';
 import '../models/kos.dart';
 import '../config/app_theme.dart';
 import '../widgets/premium_button.dart';
 import '../utils/haptics.dart';
+import '../widgets/app_network_image.dart';
 
 class BookingFormScreen extends StatefulWidget {
   final Kos kos;
@@ -55,7 +55,9 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
       Haptics.success();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Pengajuan booking terkirim! Menunggu konfirmasi admin.'),
+          content: Text(
+            'Pengajuan booking terkirim! Menunggu konfirmasi admin.',
+          ),
           backgroundColor: AppTheme.success,
         ),
       );
@@ -69,9 +71,12 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -90,22 +95,42 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+                border: Border.all(
+                  color:
+                      Theme.of(context).dividerTheme.color ??
+                      Colors.transparent,
+                ),
               ),
               child: Row(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: CachedNetworkImage(imageUrl: widget.kos.coverImage, width: 56, height: 56, fit: BoxFit.cover),
+                    child: AppNetworkImage(
+                      imageUrl: widget.kos.coverImage,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.kos.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(
+                          widget.kos.name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         const SizedBox(height: 3),
-                        Text(widget.kos.location, style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          widget.kos.location,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -125,9 +150,16 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded, size: 18, color: AppTheme.primary),
+                    const Icon(
+                      Icons.calendar_today_rounded,
+                      size: 18,
+                      color: AppTheme.primary,
+                    ),
                     const SizedBox(width: 12),
-                    Text(dateFormat.format(_startDate), style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      dateFormat.format(_startDate),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
@@ -136,7 +168,11 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
             _label('Durasi Sewa'),
             DropdownButtonFormField<int>(
               initialValue: _durationMonths,
-              items: List.generate(12, (i) => i + 1).map((m) => DropdownMenuItem(value: m, child: Text('$m bulan'))).toList(),
+              items: List.generate(12, (i) => i + 1)
+                  .map(
+                    (m) => DropdownMenuItem(value: m, child: Text('$m bulan')),
+                  )
+                  .toList(),
               onChanged: (val) => setState(() => _durationMonths = val ?? 1),
             ),
             const SizedBox(height: 22),
@@ -144,7 +180,10 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
             TextField(
               controller: _notesController,
               maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Mis. rencana pindah tanggal berapa, pertanyaan untuk admin, dll.'),
+              decoration: const InputDecoration(
+                hintText:
+                    'Mis. rencana pindah tanggal berapa, pertanyaan untuk admin, dll.',
+              ),
             ),
             const SizedBox(height: 30),
             PremiumButton(

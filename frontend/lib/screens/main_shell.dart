@@ -12,10 +12,26 @@ class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.navigationShell});
 
   static const _items = [
-    NavItemData(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Beranda'),
-    NavItemData(icon: Icons.favorite_outline_rounded, activeIcon: Icons.favorite_rounded, label: 'Favorit'),
-    NavItemData(icon: Icons.calendar_month_outlined, activeIcon: Icons.calendar_month_rounded, label: 'Booking'),
-    NavItemData(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profil'),
+    NavItemData(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: 'Beranda',
+    ),
+    NavItemData(
+      icon: Icons.favorite_outline_rounded,
+      activeIcon: Icons.favorite_rounded,
+      label: 'Favorit',
+    ),
+    NavItemData(
+      icon: Icons.calendar_month_outlined,
+      activeIcon: Icons.calendar_month_rounded,
+      label: 'Booking',
+    ),
+    NavItemData(
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+      label: 'Profil',
+    ),
   ];
 
   @override
@@ -25,11 +41,7 @@ class MainShell extends StatelessWidget {
       body: Stack(
         children: [
           navigationShell,
-          const Positioned(
-            right: 16,
-            bottom: 16,
-            child: OnlineNannyBubble(),
-          ),
+          const Positioned(right: 16, bottom: 16, child: OnlineNannyBubble()),
         ],
       ),
       bottomNavigationBar: TrendyBottomNav(

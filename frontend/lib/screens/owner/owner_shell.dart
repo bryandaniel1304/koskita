@@ -19,14 +19,22 @@ class OwnerShell extends StatelessWidget {
     final pendingCount = context.watch<OwnerKosProvider>().pendingBookingsCount;
 
     final items = [
-      const NavItemData(icon: Icons.home_work_outlined, activeIcon: Icons.home_work_rounded, label: 'Kos Saya'),
+      const NavItemData(
+        icon: Icons.home_work_outlined,
+        activeIcon: Icons.home_work_rounded,
+        label: 'Kos Saya',
+      ),
       NavItemData(
         icon: Icons.calendar_month_outlined,
         activeIcon: Icons.calendar_month_rounded,
         label: 'Booking',
         badgeCount: pendingCount,
       ),
-      const NavItemData(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profil'),
+      const NavItemData(
+        icon: Icons.person_outline_rounded,
+        activeIcon: Icons.person_rounded,
+        label: 'Profil',
+      ),
     ];
 
     return Scaffold(

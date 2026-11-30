@@ -21,7 +21,10 @@ class UserInteraction {
       userId: json['user_id'] ?? 0,
       kosId: json['kos_id'] ?? 0,
       rating: json['rating'],
-      isFavorite: (json['is_favorite'] == 1 || json['is_favorite'] == true || json['is_favorite'] == '1'),
+      isFavorite:
+          (json['is_favorite'] == 1 ||
+          json['is_favorite'] == true ||
+          json['is_favorite'] == '1'),
       clickCount: json['click_count'] ?? 0,
     );
   }

@@ -28,6 +28,10 @@ class AppNotification {
     );
   }
 
-  bool get isPositive => type == 'booking_confirmed' || type == 'new_review' || type == 'booking_completed';
-  bool get isNegative => type == 'booking_rejected' || type == 'booking_cancelled';
+  bool get isPositive =>
+      type == 'booking_confirmed' ||
+      type == 'new_review' ||
+      type == 'booking_completed';
+  bool get isNegative =>
+      type == 'booking_rejected' || type == 'booking_cancelled';
 }

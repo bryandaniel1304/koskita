@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminBroadcastController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminSearchLogController;
+use App\Http\Controllers\Admin\AdminSusController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\Web\WebAuthController;
 use App\Http\Controllers\Web\WebBookingController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Web\WebProfileController;
 use App\Http\Controllers\Web\WebRecommendationController;
 use App\Http\Controllers\Web\WebTipsController;
 use App\Http\Controllers\Web\SitemapController;
+use App\Http\Controllers\Web\SusQuestionnaireController;
 use App\Http\Controllers\Web\WidgetController;
 use App\Http\Controllers\Admin\AdminArticleController;
 
@@ -41,6 +43,13 @@ Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 've
 // sebagai footer link di situs publik.
 Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
 Route::view('/terms', 'legal.terms')->name('legal.terms');
+
+// Kuesioner SUS publik -- dibuka responden dari halaman uji coba online
+// (coba.koskita) setelah mencoba aplikasi versi web. Hasilnya hanya
+// terlihat di panel admin (admin.sus.index).
+Route::get('/kuesioner', [SusQuestionnaireController::class, 'create'])->name('sus.create');
+Route::post('/kuesioner', [SusQuestionnaireController::class, 'store'])->name('sus.store')->middleware('throttle:10,1');
+Route::get('/kuesioner/terima-kasih', [SusQuestionnaireController::class, 'thanks'])->name('sus.thanks');
 
 // ============================================================
 // App Links (Android) / Universal Links (iOS) -- file verifikasi yang
@@ -213,16 +222,24 @@ Route::prefix('admin')->middleware(\App\Http\Middleware\IsAdmin::class)->group(f
     Route::get('/', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/interactions', [AdminDashboardController::class, 'interactions'])->name('admin.interactions');
 
-    // Data Responden & Trace Rekomendasi
+    // Data Responden & Trace Rekomendasi -- khusus Master Admin: bisa
+    // menaikkan/menurunkan role (termasuk ke admin) & menghapus akun,
+    // wewenang yang terlalu sensitif untuk admin operasional biasa.
     // (rute "export" WAJIB didaftar sebelum "{id}" -- kalau tidak,
     // "/users/export" akan ketangkap oleh wildcard {id} dan dianggap
     // id="export", bukan rute export-nya sendiri)
-    Route::get('/users/export', [AdminUserController::class, 'exportCsv'])->name('admin.users.export');
-    Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
-    Route::get('/users/{id}', [AdminUserController::class, 'show'])->name('admin.users.show');
-    Route::put('/users/{id}', [AdminUserController::class, 'update'])->name('admin.users.update');
-    Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('admin.users.destroy');
-    Route::put('/users/{id}/verifikasi', [AdminUserController::class, 'verifyOwner'])->name('admin.users.verify-owner');
+    Route::middleware('master.admin')->group(function () {
+        Route::get('/users/export', [AdminUserController::class, 'exportCsv'])->name('admin.users.export');
+        Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
+        Route::get('/users/{id}', [AdminUserController::class, 'show'])->name('admin.users.show');
+        Route::get('/users/{id}/edit', [AdminUserController::class, 'edit'])->name('admin.users.edit');
+        Route::patch('/users/{id}/sel', [AdminUserController::class, 'updateCell'])->name('admin.users.update-cell');
+        Route::put('/users/{id}/data',[AdminUserController::class, 'updateData'])->name('admin.users.update-data');
+        Route::delete('/users/{user}/interaksi/{interaction}', [AdminUserController::class, 'destroyInteraction'])->name('admin.users.interactions.destroy');
+        Route::put('/users/{id}', [AdminUserController::class, 'update'])->name('admin.users.update');
+        Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('admin.users.destroy');
+        Route::put('/users/{id}/verifikasi', [AdminUserController::class, 'verifyOwner'])->name('admin.users.verify-owner');
+    });
 
     // CRUD Kos
     Route::get('/koses/export', [AdminKosController::class, 'exportCsv'])->name('admin.koses.export');
@@ -260,15 +277,30 @@ Route::prefix('admin')->middleware(\App\Http\Middleware\IsAdmin::class)->group(f
     Route::get('/bookings/{id}', [AdminBookingController::class, 'show'])->name('admin.bookings.show');
     Route::put('/bookings/{id}', [AdminBookingController::class, 'update'])->name('admin.bookings.update');
 
-    // Pengumuman (broadcast notifikasi ke penyewa/pemilik)
-    Route::get('/broadcasts', [AdminBroadcastController::class, 'index'])->name('admin.broadcasts.index');
-    Route::post('/broadcasts', [AdminBroadcastController::class, 'store'])->name('admin.broadcasts.store');
-    Route::delete('/broadcasts/{id}', [AdminBroadcastController::class, 'destroy'])->name('admin.broadcasts.destroy');
+    // Pengumuman & Laporan -- khusus Master Admin (komunikasi resmi ke
+    // seluruh pengguna & keputusan akhir atas laporan/flag).
+    Route::middleware('master.admin')->group(function () {
+        Route::get('/broadcasts', [AdminBroadcastController::class, 'index'])->name('admin.broadcasts.index');
+        Route::post('/broadcasts', [AdminBroadcastController::class, 'store'])->name('admin.broadcasts.store');
+        Route::delete('/broadcasts/{id}', [AdminBroadcastController::class, 'destroy'])->name('admin.broadcasts.destroy');
 
-    // Laporan/flag dari pengguna atas kos atau ulasan mencurigakan
-    Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
-    Route::put('/reports/{id}', [AdminReportController::class, 'update'])->name('admin.reports.update');
+        Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
+        Route::put('/reports/{id}', [AdminReportController::class, 'update'])->name('admin.reports.update');
+    });
 
     // Pencarian kos yang hasilnya nihil -- lihat SearchLogService.
     Route::get('/pencarian-nihil', [AdminSearchLogController::class, 'index'])->name('admin.search-logs.index');
+
+    // Hasil kuesioner SUS uji coba online -- lihat SusQuestionnaireController.
+    Route::get('/kuesioner-sus/export', [AdminSusController::class, 'exportCsv'])->name('admin.sus.export');
+    Route::get('/kuesioner-sus', [AdminSusController::class, 'index'])->name('admin.sus.index');
+
+    // Koreksi/hapus jawaban SUS & data responden -- khusus Master Admin.
+    Route::middleware('master.admin')->group(function () {
+        Route::delete('/kuesioner-sus', [AdminSusController::class, 'bulkDestroy'])->name('admin.sus.bulk-destroy');
+        Route::post('/kuesioner-sus/import', [AdminSusController::class, 'import'])->name('admin.sus.import');
+        Route::get('/kuesioner-sus/{id}/edit', [AdminSusController::class, 'edit'])->name('admin.sus.edit');
+        Route::put('/kuesioner-sus/{id}', [AdminSusController::class, 'update'])->name('admin.sus.update');
+        Route::delete('/kuesioner-sus/{id}', [AdminSusController::class, 'destroy'])->name('admin.sus.destroy');
+    });
 });

@@ -3,23 +3,40 @@
 namespace App\Http\Controllers;
 
 use App\Models\SusResponse;
+use App\Services\Sus\SusDataset;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class SusController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $responses = SusResponse::orderByDesc('created_at')->paginate(20);
-        $avgScore = SusResponse::avg('sus_score');
-        $count = SusResponse::count();
+        // ?sumber= memilih sumber responden (lihat SusDataset::SOURCES),
+        // ?kualitas=bersih mengecualikan jawaban bertanda (sama semua /
+        // kontradiktif) dari seluruh perhitungan di halaman ini.
+        $source = array_key_exists((string) $request->query('sumber'), SusDataset::SOURCES)
+            ? (string) $request->query('sumber')
+            : 'semua';
+        $cleanOnly = $request->query('kualitas') === 'bersih';
+
+        $sourceRows = SusDataset::rows($source);
+        $rows = $cleanOnly ? SusDataset::withoutFlagged($sourceRows) : $sourceRows;
+
+        $summary = SusDataset::summary($rows);
+        $cleanSummary = SusDataset::summary(SusDataset::withoutFlagged($sourceRows));
+        $flagCounts = SusDataset::flagCounts($sourceRows);
+        $sourceCounts = SusDataset::rows()->countBy('source');
+        $demographics = SusDataset::populixDemographics($rows);
+
+        $avgScore = $summary['mean'];
+        $count = $summary['count'];
 
         // Analisis: per-pertanyaan (aspek mana yang paling lemah/kuat) +
         // sebaran kategori interpretasi -- lihat komentar di model untuk
-        // rumus lengkapnya. Query terpisah dari $responses (paginated)
-        // supaya analisisnya selalu berdasarkan SELURUH data, bukan cuma
+        // rumus lengkapnya. Dihitung dari SELURUH baris terpilih, bukan cuma
         // 20 baris yang sedang tampil di halaman ini.
-        $questionBreakdown = SusResponse::perQuestionBreakdown();
-        $gradeDistribution = SusResponse::gradeDistribution();
+        $questionBreakdown = SusResponse::perQuestionBreakdown($rows);
+        $gradeDistribution = SusResponse::gradeDistribution($rows);
 
         $weakestQuestion = $count > 0
             ? collect($questionBreakdown)->sortBy('avg_contribution')->first()
@@ -28,10 +45,26 @@ class SusController extends Controller
             ? collect($questionBreakdown)->sortByDesc('avg_contribution')->first()
             : null;
 
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $responses = new LengthAwarePaginator(
+            $rows->forPage($page, 20)->values(),
+            $count,
+            20,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
         return view('sus.index', compact(
             'responses',
             'avgScore',
             'count',
+            'summary',
+            'cleanSummary',
+            'flagCounts',
+            'sourceCounts',
+            'source',
+            'cleanOnly',
+            'demographics',
             'questionBreakdown',
             'gradeDistribution',
             'weakestQuestion',
@@ -40,33 +73,12 @@ class SusController extends Controller
     }
 
     /**
-     * Form publik -- link ini yang dibagikan ke 150 responden setelah
-     * mereka selesai memakai app KosKita, tanpa perlu login.
+     * Kuesioner resmi diisi responden di server (/kuesioner, satu akun satu
+     * kali) -- dashboard tidak lagi punya form sendiri supaya semua jawaban
+     * berada di satu tabel yang sama dengan data rating responden.
      */
     public function create()
     {
-        return view('sus.create');
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'respondent_name' => 'nullable|string|max:255',
-            'source_user_id' => 'nullable|integer',
-            'q1' => 'required|integer|min:1|max:5',
-            'q2' => 'required|integer|min:1|max:5',
-            'q3' => 'required|integer|min:1|max:5',
-            'q4' => 'required|integer|min:1|max:5',
-            'q5' => 'required|integer|min:1|max:5',
-            'q6' => 'required|integer|min:1|max:5',
-            'q7' => 'required|integer|min:1|max:5',
-            'q8' => 'required|integer|min:1|max:5',
-            'q9' => 'required|integer|min:1|max:5',
-            'q10' => 'required|integer|min:1|max:5',
-        ]);
-
-        SusResponse::create($validated);
-
-        return redirect()->route('sus.create')->with('success', 'Terima kasih! Jawabanmu berhasil disimpan.');
+        return redirect()->away(config('services.koskita.questionnaire_url'));
     }
 }

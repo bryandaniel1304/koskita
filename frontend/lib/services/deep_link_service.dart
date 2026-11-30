@@ -52,7 +52,9 @@ class DeepLinkService {
         ? [uri.host, ...uri.pathSegments]
         : uri.pathSegments;
     final cleaned = segments.where((s) => s.isNotEmpty).toList();
-    if (cleaned.length >= 2 && cleaned[0] == 'kos' && int.tryParse(cleaned[1]) != null) {
+    if (cleaned.length >= 2 &&
+        cleaned[0] == 'kos' &&
+        int.tryParse(cleaned[1]) != null) {
       return '/kos/${cleaned[1]}';
     }
     return null;

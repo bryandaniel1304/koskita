@@ -37,6 +37,7 @@ class MessageProvider with ChangeNotifier {
   List<Conversation> get conversations => _conversations;
   List<Message> get thread => _thread;
   int get unreadCount => _unreadCount;
+
   /// Jumlah pesan yang masih menunggu di antrian offline (belum terkirim
   /// ke server) -- dipakai layar chat/percakapan buat kasih tahu pengguna
   /// ada pesan yang belum benar-benar sampai.
@@ -54,7 +55,9 @@ class MessageProvider with ChangeNotifier {
       final hasConnection = results.any((r) => r != ConnectivityResult.none);
       if (hasConnection) unawaited(_flushOfflineQueue());
     });
-    _realtimeSub = ReverbService.onMessage.listen(_handleIncomingRealtimeMessage);
+    _realtimeSub = ReverbService.onMessage.listen(
+      _handleIncomingRealtimeMessage,
+    );
   }
 
   @override
@@ -81,11 +84,13 @@ class MessageProvider with ChangeNotifier {
         Message(
           id: data['id'] is int ? data['id'] : 0,
           senderId: senderId,
-          receiverId: 0, // Kita sendiri -- tidak dipakai untuk render bubble lawan bicara.
+          receiverId:
+              0, // Kita sendiri -- tidak dipakai untuk render bubble lawan bicara.
           kosId: data['kos_id'],
           body: data['body'] ?? '',
           photoUrl: data['photo_url'],
-          createdAt: DateTime.tryParse(data['created_at'] ?? '') ?? DateTime.now(),
+          createdAt:
+              DateTime.tryParse(data['created_at'] ?? '') ?? DateTime.now(),
         ),
       ];
       notifyListeners();
@@ -195,7 +200,12 @@ class MessageProvider with ChangeNotifier {
   /// SharedPreferences, bukan file gambar, jadi kalau gagal karena
   /// koneksi ya langsung dianggap gagal (bukan queued), tidak menjanjikan
   /// "akan terkirim otomatis nanti" yang sebenarnya tidak bisa dipenuhi.
-  Future<MessageSendResult> sendMessage({required int receiverId, String body = '', int? kosId, XFile? photo}) async {
+  Future<MessageSendResult> sendMessage({
+    required int receiverId,
+    String body = '',
+    int? kosId,
+    XFile? photo,
+  }) async {
     try {
       if (photo != null) {
         await ApiService.multipart(
@@ -219,11 +229,16 @@ class MessageProvider with ChangeNotifier {
       await fetchThread(receiverId);
       return MessageSendResult.sent;
     } on ApiException catch (e) {
-      if (photo == null && (e.type == ApiErrorType.network || e.type == ApiErrorType.timeout)) {
+      if (photo == null &&
+          (e.type == ApiErrorType.network || e.type == ApiErrorType.timeout)) {
         // Tidak ada koneksi -- tahan dulu di antrian lokal, bukan langsung
         // dianggap gagal, supaya pengguna tidak perlu ketik ulang manual
         // begitu koneksi pulih (lihat _flushOfflineQueue).
-        await OfflineQueueService.enqueueMessage(receiverId: receiverId, body: body, kosId: kosId);
+        await OfflineQueueService.enqueueMessage(
+          receiverId: receiverId,
+          body: body,
+          kosId: kosId,
+        );
         await _refreshPendingQueueCount();
         return MessageSendResult.queued;
       }

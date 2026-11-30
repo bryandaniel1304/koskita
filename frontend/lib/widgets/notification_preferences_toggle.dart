@@ -10,13 +10,20 @@ class NotificationPreferencesToggle extends StatefulWidget {
   const NotificationPreferencesToggle({super.key});
 
   @override
-  State<NotificationPreferencesToggle> createState() => _NotificationPreferencesToggleState();
+  State<NotificationPreferencesToggle> createState() =>
+      _NotificationPreferencesToggleState();
 }
 
-class _NotificationPreferencesToggleState extends State<NotificationPreferencesToggle> {
+class _NotificationPreferencesToggleState
+    extends State<NotificationPreferencesToggle> {
   bool _busy = false;
 
-  Future<void> _update(AuthProvider authProvider, {bool? bookings, bool? messages, bool? waitlist}) async {
+  Future<void> _update(
+    AuthProvider authProvider, {
+    bool? bookings,
+    bool? messages,
+    bool? waitlist,
+  }) async {
     final user = authProvider.user;
     if (user == null) return;
 
@@ -45,26 +52,56 @@ class _NotificationPreferencesToggleState extends State<NotificationPreferencesT
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.calendar_month_rounded, color: AppTheme.primary),
-          title: const Text('Status Booking', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-          subtitle: const Text('Dikonfirmasi/ditolak/selesai', style: TextStyle(fontSize: 11.5)),
+          secondary: const Icon(
+            Icons.calendar_month_rounded,
+            color: AppTheme.primary,
+          ),
+          title: const Text(
+            'Status Booking',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          ),
+          subtitle: const Text(
+            'Dikonfirmasi/ditolak/selesai',
+            style: TextStyle(fontSize: 11.5),
+          ),
           value: user?.notifyBookings ?? true,
-          onChanged: _busy ? null : (value) => _update(authProvider, bookings: value),
+          onChanged: _busy
+              ? null
+              : (value) => _update(authProvider, bookings: value),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.chat_bubble_rounded, color: AppTheme.primary),
-          title: const Text('Pesan Baru', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+          secondary: const Icon(
+            Icons.chat_bubble_rounded,
+            color: AppTheme.primary,
+          ),
+          title: const Text(
+            'Pesan Baru',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          ),
           value: user?.notifyMessages ?? true,
-          onChanged: _busy ? null : (value) => _update(authProvider, messages: value),
+          onChanged: _busy
+              ? null
+              : (value) => _update(authProvider, messages: value),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.hourglass_bottom_rounded, color: AppTheme.primary),
-          title: const Text('Kamar Tersedia Lagi', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-          subtitle: const Text('Daftar tunggu kos yang penuh', style: TextStyle(fontSize: 11.5)),
+          secondary: const Icon(
+            Icons.hourglass_bottom_rounded,
+            color: AppTheme.primary,
+          ),
+          title: const Text(
+            'Kamar Tersedia Lagi',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          ),
+          subtitle: const Text(
+            'Daftar tunggu kos yang penuh',
+            style: TextStyle(fontSize: 11.5),
+          ),
           value: user?.notifyWaitlist ?? true,
-          onChanged: _busy ? null : (value) => _update(authProvider, waitlist: value),
+          onChanged: _busy
+              ? null
+              : (value) => _update(authProvider, waitlist: value),
         ),
       ],
     );

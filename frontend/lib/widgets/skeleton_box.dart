@@ -9,7 +9,12 @@ class SkeletonBox extends StatelessWidget {
   final double height;
   final BorderRadius? borderRadius;
 
-  const SkeletonBox({super.key, this.width = double.infinity, required this.height, this.borderRadius});
+  const SkeletonBox({
+    super.key,
+    this.width = double.infinity,
+    required this.height,
+    this.borderRadius,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +23,15 @@ class SkeletonBox extends StatelessWidget {
     final highlight = isDark ? const Color(0xFF283245) : Colors.white;
 
     return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(color: base, borderRadius: borderRadius ?? BorderRadius.circular(14)),
-    ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1200.ms, color: highlight.withValues(alpha: 0.6));
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: base,
+            borderRadius: borderRadius ?? BorderRadius.circular(14),
+          ),
+        )
+        .animate(onPlay: (c) => c.repeat())
+        .shimmer(duration: 1200.ms, color: highlight.withValues(alpha: 0.6));
   }
 }
 
@@ -37,12 +47,18 @@ class SkeletonKosCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).dividerTheme.color ?? Colors.transparent),
+        border: Border.all(
+          color: Theme.of(context).dividerTheme.color ?? Colors.transparent,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SkeletonBox(width: 88, height: 88, borderRadius: BorderRadius.circular(14)),
+          SkeletonBox(
+            width: 88,
+            height: 88,
+            borderRadius: BorderRadius.circular(14),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

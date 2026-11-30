@@ -48,11 +48,14 @@ class User {
       phone: json['phone'],
       role: json['role'] ?? 'user',
       isEmailVerified: json['email_verified_at'] != null,
-      profile: json['profile'] != null ? UserProfile.fromJson(json['profile']) : null,
+      profile: json['profile'] != null
+          ? UserProfile.fromJson(json['profile'])
+          : null,
       ownerVerificationStatus: json['owner_verification_status'] ?? 'none',
       qrisUrl: json['qris_url'],
       avatarUrl: json['avatar_url'],
-      twoFactorEnabled: json['two_factor_enabled'] == true || json['two_factor_enabled'] == 1,
+      twoFactorEnabled:
+          json['two_factor_enabled'] == true || json['two_factor_enabled'] == 1,
       notifyBookings: _asBool(json['notify_bookings']),
       notifyMessages: _asBool(json['notify_messages']),
       notifyWaitlist: _asBool(json['notify_waitlist']),

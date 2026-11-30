@@ -78,28 +78,37 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
         'limit': '5',
         'countrycodes': 'id',
       });
-      final response = await http.get(
-        uri,
-        // Wajib diisi sesuai kebijakan penggunaan Nominatim -- request
-        // tanpa User-Agent yang jelas bisa diblokir. CATATAN: sempat pakai
-        // email placeholder "@example.com" di sini dan SEMUA request
-        // langsung kena 403 "Access denied" -- filter anti-abuse Nominatim
-        // rupanya menyaring domain placeholder seperti example.com. Format
-        // tanpa email/domain begini sudah dites manual dan lolos (200 OK).
-        headers: {'User-Agent': 'KosKitaApp/1.0 (Skripsi project, Android)'},
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(
+            uri,
+            // Wajib diisi sesuai kebijakan penggunaan Nominatim -- request
+            // tanpa User-Agent yang jelas bisa diblokir. CATATAN: sempat pakai
+            // email placeholder "@example.com" di sini dan SEMUA request
+            // langsung kena 403 "Access denied" -- filter anti-abuse Nominatim
+            // rupanya menyaring domain placeholder seperti example.com. Format
+            // tanpa email/domain begini sudah dites manual dan lolos (200 OK).
+            headers: {
+              'User-Agent': 'KosKitaApp/1.0 (Skripsi project, Android)',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode != 200) {
         throw Exception('status ${response.statusCode}');
       }
-      final results = (jsonDecode(response.body) as List).cast<Map<String, dynamic>>();
+      final results = (jsonDecode(response.body) as List)
+          .cast<Map<String, dynamic>>();
       if (results.isEmpty) {
-        setState(() => _searchError = 'Alamat tidak ditemukan, coba kata kunci lain.');
+        setState(
+          () => _searchError = 'Alamat tidak ditemukan, coba kata kunci lain.',
+        );
         return;
       }
       if (!mounted) return;
 
-      final chosen = results.length == 1 ? results.first : await _pickResult(results);
+      final chosen = results.length == 1
+          ? results.first
+          : await _pickResult(results);
       if (chosen == null) return; // user membatalkan pemilihan
 
       final lat = double.parse(chosen['lat'] as String);
@@ -110,7 +119,10 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
       widget.onChanged(point);
       _mapController.move(point, 16);
     } catch (_) {
-      setState(() => _searchError = 'Gagal mencari alamat. Cek koneksi internet, atau ketuk peta langsung.');
+      setState(
+        () => _searchError =
+            'Gagal mencari alamat. Cek koneksi internet, atau ketuk peta langsung.',
+      );
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -119,10 +131,14 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
   /// Beberapa hasil ditemukan buat query yang sama -- tampilkan sebagai
   /// daftar (bottom sheet) supaya pemilik yang menentukan mana yang benar,
   /// bukan asal ambil hasil teratas yang bisa saja di kota lain.
-  Future<Map<String, dynamic>?> _pickResult(List<Map<String, dynamic>> results) {
+  Future<Map<String, dynamic>?> _pickResult(
+    List<Map<String, dynamic>> results,
+  ) {
     return showModalBottomSheet<Map<String, dynamic>>(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -130,7 +146,10 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Text('Ada beberapa alamat mirip, pilih yang benar:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+              child: Text(
+                'Ada beberapa alamat mirip, pilih yang benar:',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+              ),
             ),
             Flexible(
               child: ListView.separated(
@@ -140,8 +159,14 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
                 itemBuilder: (context, index) {
                   final r = results[index];
                   return ListTile(
-                    leading: const Icon(Icons.location_on_outlined, color: AppTheme.primary),
-                    title: Text(r['display_name'] as String? ?? '', style: const TextStyle(fontSize: 13.5)),
+                    leading: const Icon(
+                      Icons.location_on_outlined,
+                      color: AppTheme.primary,
+                    ),
+                    title: Text(
+                      r['display_name'] as String? ?? '',
+                      style: const TextStyle(fontSize: 13.5),
+                    ),
                     onTap: () => Navigator.of(context).pop(r),
                   );
                 },
@@ -185,9 +210,18 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
               height: 54,
               child: ElevatedButton(
                 onPressed: _searching ? null : _searchAddress,
-                style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 16)),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
                 child: _searching
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(Colors.white)))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(Colors.white),
+                        ),
+                      )
                     : const Text('Cari'),
               ),
             ),
@@ -195,7 +229,10 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
         ),
         if (_searchError != null) ...[
           const SizedBox(height: 6),
-          Text(_searchError!, style: const TextStyle(color: AppTheme.danger, fontSize: 12)),
+          Text(
+            _searchError!,
+            style: const TextStyle(color: AppTheme.danger, fontSize: 12),
+          ),
         ],
         const SizedBox(height: 10),
         ClipRRect(
@@ -221,14 +258,20 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
                   userAgentPackageName: 'com.koskita.frontend',
                 ),
                 if (_picked != null)
-                  MarkerLayer(markers: [
-                    Marker(
-                      point: _picked!,
-                      width: 40,
-                      height: 40,
-                      child: const Icon(Icons.location_on_rounded, color: AppTheme.danger, size: 40),
-                    ),
-                  ]),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: _picked!,
+                        width: 40,
+                        height: 40,
+                        child: const Icon(
+                          Icons.location_on_rounded,
+                          color: AppTheme.danger,
+                          size: 40,
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -236,7 +279,11 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
         const SizedBox(height: 6),
         Row(
           children: [
-            Icon(_picked != null ? Icons.check_circle_outline : Icons.info_outline, size: 13, color: Colors.grey),
+            Icon(
+              _picked != null ? Icons.check_circle_outline : Icons.info_outline,
+              size: 13,
+              color: Colors.grey,
+            ),
             const SizedBox(width: 4),
             Expanded(
               child: Text(
@@ -249,7 +296,10 @@ class _LocationPickerFieldState extends State<LocationPickerField> {
             if (_picked != null)
               TextButton(
                 onPressed: _clearPin,
-                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: Size.zero),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: Size.zero,
+                ),
                 child: const Text('Hapus pin', style: TextStyle(fontSize: 12)),
               ),
           ],

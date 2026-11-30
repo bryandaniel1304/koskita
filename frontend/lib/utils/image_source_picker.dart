@@ -7,7 +7,10 @@ import '../config/app_theme.dart';
 /// pemilik, QRIS) supaya bisa langsung difoto di tempat tanpa keluar
 /// aplikasi buka kamera lalu balik pilih dari galeri. Return null kalau
 /// dialog ditutup tanpa memilih.
-Future<XFile?> pickImageWithSourceChoice(BuildContext context, {String title = 'Pilih Foto'}) async {
+Future<XFile?> pickImageWithSourceChoice(
+  BuildContext context, {
+  String title = 'Pilih Foto',
+}) async {
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
     backgroundColor: Colors.transparent,
@@ -24,17 +27,26 @@ Future<XFile?> pickImageWithSourceChoice(BuildContext context, {String title = '
             width: 40,
             height: 4,
             margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
           ListTile(
-            leading: const Icon(Icons.camera_alt_rounded, color: AppTheme.primary),
+            leading: const Icon(
+              Icons.camera_alt_rounded,
+              color: AppTheme.primary,
+            ),
             title: const Text('Ambil Foto Sekarang'),
             onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_rounded, color: AppTheme.primary),
+            leading: const Icon(
+              Icons.photo_library_rounded,
+              color: AppTheme.primary,
+            ),
             title: const Text('Pilih dari Galeri'),
             onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
           ),

@@ -13,10 +13,13 @@ class ChatbotProvider with ChangeNotifier {
   bool _isLoading = false;
 
   ChatbotProvider() {
-    _messages.add(ChatMessage(
-      text: 'Hai! Aku Online Nanny 👵💙 Aku bisa bantuin kamu cari kos, kasih rekomendasi, atau jawab pertanyaan soal booking & favorit. Coba tanya sesuatu, misalnya "kos murah di BSD" atau "rekomendasiin kos buat aku" ya!',
-      isUser: false,
-    ));
+    _messages.add(
+      ChatMessage(
+        text:
+            'Hai! Aku Online Nanny 👵💙 Aku bisa bantuin kamu cari kos, kasih rekomendasi, atau jawab pertanyaan soal booking & favorit. Coba tanya sesuatu, misalnya "kos murah di BSD" atau "rekomendasiin kos buat aku" ya!',
+        isUser: false,
+      ),
+    );
   }
 
   List<ChatMessage> get messages => List.unmodifiable(_messages);
@@ -36,24 +39,32 @@ class ChatbotProvider with ChangeNotifier {
       final List<dynamic> kosJson = data['kos'] ?? [];
       final kosList = kosJson.map((k) => Kos.fromJson(k)).toList();
 
-      _messages.add(ChatMessage(
-        text: data['reply'] ?? 'Hmm, aku belum ngerti maksudnya 🤔',
-        isUser: false,
-        kosSuggestions: kosList,
-      ));
+      _messages.add(
+        ChatMessage(
+          text: data['reply'] ?? 'Hmm, aku belum ngerti maksudnya 🤔',
+          isUser: false,
+          kosSuggestions: kosList,
+        ),
+      );
     } on ApiException catch (e) {
-      _messages.add(ChatMessage(
-        text: 'Waduh, Online Nanny lagi susah dihubungi nih (${e.message}). Coba lagi sebentar ya 😅',
-        isUser: false,
-      ));
+      _messages.add(
+        ChatMessage(
+          text:
+              'Waduh, Online Nanny lagi susah dihubungi nih (${e.message}). Coba lagi sebentar ya 😅',
+          isUser: false,
+        ),
+      );
     } catch (_) {
       // Jaring pengaman -- tanpa ini, exception non-ApiException (mis.
       // respons sukses tapi body tak terduga) bikin indikator "mengetik"
       // nyangkut selamanya, seolah Online Nanny tidak pernah membalas.
-      _messages.add(ChatMessage(
-        text: 'Waduh, ada yang tidak beres di sisi Online Nanny. Coba lagi sebentar ya 😅',
-        isUser: false,
-      ));
+      _messages.add(
+        ChatMessage(
+          text:
+              'Waduh, ada yang tidak beres di sisi Online Nanny. Coba lagi sebentar ya 😅',
+          isUser: false,
+        ),
+      );
     } finally {
       _isLoading = false;
       notifyListeners();

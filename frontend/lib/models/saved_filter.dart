@@ -24,15 +24,15 @@ class SavedFilter {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'search': search,
-        'gender_type': genderType,
-        'location': location,
-        'budget_min': budgetMin,
-        'budget_max': budgetMax,
-        'facility_ids': facilityIds,
-      };
+    'id': id,
+    'name': name,
+    'search': search,
+    'gender_type': genderType,
+    'location': location,
+    'budget_min': budgetMin,
+    'budget_max': budgetMax,
+    'facility_ids': facilityIds,
+  };
 
   factory SavedFilter.fromJson(Map<String, dynamic> json) {
     return SavedFilter(
@@ -43,7 +43,8 @@ class SavedFilter {
       location: json['location'],
       budgetMin: json['budget_min'],
       budgetMax: json['budget_max'],
-      facilityIds: (json['facility_ids'] as List?)?.map((e) => e as int).toList() ?? [],
+      facilityIds:
+          (json['facility_ids'] as List?)?.map((e) => e as int).toList() ?? [],
     );
   }
 }

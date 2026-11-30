@@ -31,7 +31,9 @@ class Message {
       kosName: json['kos']?['name'],
       body: json['body'] ?? '',
       photoUrl: json['photo_url'],
-      readAt: json['read_at'] != null ? DateTime.tryParse(json['read_at']) : null,
+      readAt: json['read_at'] != null
+          ? DateTime.tryParse(json['read_at'])
+          : null,
       createdAt: DateTime.parse(json['created_at']),
     );
   }
@@ -60,7 +62,9 @@ class Conversation {
       userId: user['id'] ?? 0,
       userName: user['name'] ?? 'Pengguna',
       userRole: user['role'] ?? 'user',
-      lastMessage: json['last_message'] != null ? Message.fromJson(json['last_message']) : null,
+      lastMessage: json['last_message'] != null
+          ? Message.fromJson(json['last_message'])
+          : null,
       unreadCount: json['unread_count'] ?? 0,
     );
   }

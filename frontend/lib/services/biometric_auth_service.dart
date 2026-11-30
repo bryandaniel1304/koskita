@@ -39,12 +39,15 @@ class BiometricAuthService {
   /// Minta autentikasi biometrik. Return false (bukan exception) kalau
   /// dibatalkan/gagal/tidak didukung -- pemanggil cukup cek boolean,
   /// tanpa perlu try/catch sendiri di tiap layar.
-  static Future<bool> authenticate({String reason = 'Konfirmasi identitasmu untuk membuka KosKita'}) async {
+  static Future<bool> authenticate({
+    String reason = 'Konfirmasi identitasmu untuk membuka KosKita',
+  }) async {
     try {
       return await _auth.authenticate(
         localizedReason: reason,
         options: const AuthenticationOptions(
-          biometricOnly: false, // izinkan fallback ke PIN/pola perangkat kalau sensor gagal berkali-kali
+          biometricOnly:
+              false, // izinkan fallback ke PIN/pola perangkat kalau sensor gagal berkali-kali
           stickyAuth: true,
         ),
       );

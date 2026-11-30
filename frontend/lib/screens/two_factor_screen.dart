@@ -42,7 +42,9 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(authProvider.errorMessage ?? 'Kode salah atau sudah kedaluwarsa.'),
+          content: Text(
+            authProvider.errorMessage ?? 'Kode salah atau sudah kedaluwarsa.',
+          ),
           backgroundColor: AppTheme.danger,
         ),
       );
@@ -56,12 +58,21 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
     if (!mounted) return;
     setState(() => _isResending = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(success ? 'Kode baru sudah dikirim ke emailmu.' : 'Gagal mengirim ulang kode. Coba lagi.')),
+      SnackBar(
+        content: Text(
+          success
+              ? 'Kode baru sudah dikirim ke emailmu.'
+              : 'Gagal mengirim ulang kode. Coba lagi.',
+        ),
+      ),
     );
   }
 
   void _cancel() {
-    Provider.of<AuthProvider>(context, listen: false).cancelTwoFactorChallenge();
+    Provider.of<AuthProvider>(
+      context,
+      listen: false,
+    ).cancelTwoFactorChallenge();
     context.pop();
   }
 
@@ -78,12 +89,23 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
               Container(
                 width: 72,
                 height: 72,
-                decoration: const BoxDecoration(gradient: AppTheme.primaryGradient, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  shape: BoxShape.circle,
+                ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.shield_moon_rounded, color: Colors.white, size: 32),
+                child: const Icon(
+                  Icons.shield_moon_rounded,
+                  color: Colors.white,
+                  size: 32,
+                ),
               ),
               const SizedBox(height: 24),
-              Text('Verifikasi 2 Langkah', style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
+              Text(
+                'Verifikasi 2 Langkah',
+                style: Theme.of(context).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 8),
               Text(
                 'Kami kirim kode 6 digit ke emailmu. Masukkan di bawah ini buat lanjut masuk.',
@@ -97,12 +119,23 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
                 textAlign: TextAlign.center,
                 maxLength: 6,
                 autofocus: true,
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: 8),
-                decoration: const InputDecoration(counterText: '', hintText: '------'),
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 8,
+                ),
+                decoration: const InputDecoration(
+                  counterText: '',
+                  hintText: '------',
+                ),
                 onSubmitted: (_) => _verify(),
               ),
               const SizedBox(height: 10),
-              PremiumButton(label: 'Verifikasi', onPressed: _verify, loading: _isVerifying),
+              PremiumButton(
+                label: 'Verifikasi',
+                onPressed: _verify,
+                loading: _isVerifying,
+              ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: _isResending ? null : _resend,

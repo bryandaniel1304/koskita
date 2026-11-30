@@ -13,18 +13,34 @@ class ThemeModeSelector extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.dark_mode_outlined, size: 18, color: Color(0xFF64748B)),
+        const Icon(
+          Icons.dark_mode_outlined,
+          size: 18,
+          color: Color(0xFF64748B),
+        ),
         const SizedBox(width: 8),
         const Expanded(
-          child: Text('Tema Aplikasi', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          child: Text(
+            'Tema Aplikasi',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
         ),
         DropdownButton<ThemeMode>(
           value: themeProvider.themeMode,
           underline: const SizedBox(),
           items: const [
-            DropdownMenuItem(value: ThemeMode.system, child: Text('Ikuti Sistem', style: TextStyle(fontSize: 13))),
-            DropdownMenuItem(value: ThemeMode.light, child: Text('Terang', style: TextStyle(fontSize: 13))),
-            DropdownMenuItem(value: ThemeMode.dark, child: Text('Gelap', style: TextStyle(fontSize: 13))),
+            DropdownMenuItem(
+              value: ThemeMode.system,
+              child: Text('Ikuti Sistem', style: TextStyle(fontSize: 13)),
+            ),
+            DropdownMenuItem(
+              value: ThemeMode.light,
+              child: Text('Terang', style: TextStyle(fontSize: 13)),
+            ),
+            DropdownMenuItem(
+              value: ThemeMode.dark,
+              child: Text('Gelap', style: TextStyle(fontSize: 13)),
+            ),
           ],
           onChanged: (mode) {
             if (mode != null) themeProvider.setThemeMode(mode);

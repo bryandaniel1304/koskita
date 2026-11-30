@@ -18,11 +18,16 @@ class KosProvider with ChangeNotifier {
   List<Facility> _facilities = [];
   bool _isColdStart = true;
   int _ratingCount = 0;
+  // Preferensi wajib (area & anggaran) yang dipakai backend sebagai batasan
+  // mutlak -- ditampilkan saat tidak ada kos yang lolos supaya pengguna tahu
+  // preferensi mana yang perlu dilonggarkan.
+  Map<String, dynamic> _recommendationPreferences = {};
   bool _isLoading = false;
   bool _isRecommendationsLoading = false;
   bool _isFavoritesLoading = false;
   String? _errorMessage;
   String? _favoritesErrorMessage;
+
   /// true kalau daftar kos yang tampil sekarang berasal dari cache lokal
   /// (fetch terakhir gagal, mis. lagi offline) -- bukan data terbaru dari
   /// server. Dipakai tampilkan banner kecil "menampilkan data tersimpan".
@@ -43,6 +48,8 @@ class KosProvider with ChangeNotifier {
   List<Facility> get facilities => _facilities;
   bool get isColdStart => _isColdStart;
   int get ratingCount => _ratingCount;
+  Map<String, dynamic> get recommendationPreferences =>
+      _recommendationPreferences;
   bool get isLoading => _isLoading;
   bool get isRecommendationsLoading => _isRecommendationsLoading;
   bool get isFavoritesLoading => _isFavoritesLoading;
@@ -71,7 +78,8 @@ class KosProvider with ChangeNotifier {
   /// respons sukses tapi bodinya tidak sesuai dugaan parser) -- supaya
   /// pengguna tetap dikasih tahu & bisa coba lagi, bukan layar diam
   /// nyangkut loading selamanya.
-  static const _unexpectedErrorMessage = 'Terjadi kesalahan tak terduga. Coba lagi.';
+  static const _unexpectedErrorMessage =
+      'Terjadi kesalahan tak terduga. Coba lagi.';
 
   Future<void> _cacheKoses(List<Kos> koses) async {
     try {
@@ -124,8 +132,12 @@ class KosProvider with ChangeNotifier {
     try {
       List<String> params = [];
       if (search != null && search.isNotEmpty) params.add('search=$search');
-      if (genderType != null && genderType.isNotEmpty) params.add('gender_type=$genderType');
-      if (location != null && location.isNotEmpty) params.add('location=$location');
+      if (genderType != null && genderType.isNotEmpty) {
+        params.add('gender_type=$genderType');
+      }
+      if (location != null && location.isNotEmpty) {
+        params.add('location=$location');
+      }
       if (budgetMin != null) params.add('budget_min=$budgetMin');
       if (budgetMax != null) params.add('budget_max=$budgetMax');
       if (sort != null && sort.isNotEmpty) params.add('sort=$sort');
@@ -142,13 +154,20 @@ class KosProvider with ChangeNotifier {
       final decoded = jsonDecode(response.body);
       final List<dynamic> data = decoded['data'];
       _koses = data.map((i) => Kos.fromJson(i)).toList();
-      _hasMorePages = (decoded['current_page'] ?? 1) < (decoded['last_page'] ?? 1);
+      _hasMorePages =
+          (decoded['current_page'] ?? 1) < (decoded['last_page'] ?? 1);
       _isShowingCachedKoses = false;
 
       // Cache cuma untuk hasil TANPA filter (halaman pertama daftar utuh)
       // -- hasil yang sudah difilter tidak representatif dipakai sebagai
       // fallback umum.
-      final isUnfiltered = search == null && genderType == null && location == null && budgetMin == null && budgetMax == null && (facilityIds == null || facilityIds.isEmpty);
+      final isUnfiltered =
+          search == null &&
+          genderType == null &&
+          location == null &&
+          budgetMin == null &&
+          budgetMax == null &&
+          (facilityIds == null || facilityIds.isEmpty);
       if (isUnfiltered) {
         unawaited(_cacheKoses(_koses));
       }
@@ -181,7 +200,10 @@ class KosProvider with ChangeNotifier {
     notifyListeners();
     try {
       final nextPage = _currentPage + 1;
-      final query = [if (_activeQuery.isNotEmpty) _activeQuery, 'page=$nextPage'].join('&');
+      final query = [
+        if (_activeQuery.isNotEmpty) _activeQuery,
+        'page=$nextPage',
+      ].join('&');
       final response = await ApiService.get('/kos?$query');
       final decoded = jsonDecode(response.body);
       final List<dynamic> data = decoded['data'];
@@ -204,7 +226,9 @@ class KosProvider with ChangeNotifier {
     try {
       final response = await ApiService.get('/meta');
       final data = jsonDecode(response.body);
-      _facilities = (data['facilities'] as List).map((f) => Facility.fromJson(f)).toList();
+      _facilities = (data['facilities'] as List)
+          .map((f) => Facility.fromJson(f))
+          .toList();
       notifyListeners();
     } on ApiException catch (_) {
       // Panel filter tetap bisa dipakai tanpa checklist fasilitas kalau gagal.
@@ -217,7 +241,9 @@ class KosProvider with ChangeNotifier {
   /// diikutkan) -- dipakai bagian "Kos Serupa" di halaman detail.
   Future<List<Kos>> fetchSimilarKoses(Kos current) async {
     try {
-      final response = await ApiService.get('/kos?location=${current.location}');
+      final response = await ApiService.get(
+        '/kos?location=${current.location}',
+      );
       final List<dynamic> data = jsonDecode(response.body);
       return data
           .map((i) => Kos.fromJson(i))
@@ -248,7 +274,9 @@ class KosProvider with ChangeNotifier {
       final data = jsonDecode(response.body);
       _currentKos = Kos.fromJson(data['kos']);
       if (data['user_interaction'] != null) {
-        _currentInteraction = UserInteraction.fromJson(data['user_interaction']);
+        _currentInteraction = UserInteraction.fromJson(
+          data['user_interaction'],
+        );
       }
       _currentRecommendation = data['recommendation'];
       // Field 'similar' dari API sengaja tidak dipakai di sini -- mobile
@@ -263,7 +291,10 @@ class KosProvider with ChangeNotifier {
       // coba tolong dengan versi kos ini dari riwayat "Terakhir Dilihat" lokal
       // -- supaya kos yang sudah pernah dibuka tetap bisa dilihat pas offline,
       // bukan cuma layar error kosong.
-      final cached = (e.type == ApiErrorType.network || e.type == ApiErrorType.timeout) ? await _findCachedKos(id) : null;
+      final cached =
+          (e.type == ApiErrorType.network || e.type == ApiErrorType.timeout)
+          ? await _findCachedKos(id)
+          : null;
       if (cached != null) {
         _currentKos = cached;
         _isShowingCachedKosDetail = true;
@@ -408,7 +439,9 @@ class KosProvider with ChangeNotifier {
     try {
       _savedFilters.add(filter);
       if (_savedFilters.length > _savedFiltersMax) {
-        _savedFilters = _savedFilters.sublist(_savedFilters.length - _savedFiltersMax);
+        _savedFilters = _savedFilters.sublist(
+          _savedFilters.length - _savedFiltersMax,
+        );
       }
       final prefs = await SharedPreferences.getInstance();
       final raw = jsonEncode(_savedFilters.map((f) => f.toJson()).toList());
@@ -447,6 +480,9 @@ class KosProvider with ChangeNotifier {
       final data = jsonDecode(response.body);
       _isColdStart = data['is_cold_start'] ?? true;
       _ratingCount = data['rating_count'] ?? 0;
+      _recommendationPreferences = Map<String, dynamic>.from(
+        data['preferences'] ?? {},
+      );
 
       final List<dynamic> recs = data['recommendations'] ?? [];
       _recommendations = recs.map((r) {
@@ -491,7 +527,12 @@ class KosProvider with ChangeNotifier {
   /// dipakai mesin rekomendasi). Submit ulang otomatis update review lama,
   /// bukan bikin duplikat (di-handle backend via updateOrCreate). [photo]
   /// opsional -- kalau diisi, dikirim sebagai multipart.
-  Future<String?> submitReview(int kosId, {required int rating, String? comment, XFile? photo}) async {
+  Future<String?> submitReview(
+    int kosId, {
+    required int rating,
+    String? comment,
+    XFile? photo,
+  }) async {
     try {
       await ApiService.multipart(
         'POST',

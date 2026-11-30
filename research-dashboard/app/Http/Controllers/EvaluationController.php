@@ -16,24 +16,30 @@ class EvaluationController extends Controller
         // Batch TERBARU dari tiap jenis eksperimen -- dipakai buat grafik
         // ringkasan di atas tabel (lebih gampang dibaca saat sidang
         // daripada cuma angka di tabel). Deteksi jenis dari prefix label
-        // ('baseline-...' / 'alpha-sweep-...'), bukan field terpisah,
-        // supaya tidak perlu migration baru di tabel evaluation_runs.
+        // ('baseline-...' / 'coldstart-...' / 'alpha-sweep-...'), bukan field
+        // terpisah, supaya tidak perlu migration baru di tabel evaluation_runs.
         $latestBaselineLabel = $batches->keys()->filter(fn ($l) => str_starts_with($l, 'baseline-'))->sortDesc()->first();
+        $latestColdStartLabel = $batches->keys()->filter(fn ($l) => str_starts_with($l, 'coldstart-'))->sortDesc()->first();
         $latestAlphaSweepLabel = $batches->keys()->filter(fn ($l) => str_starts_with($l, 'alpha-sweep-'))->sortDesc()->first();
 
         $latestBaselineRuns = $latestBaselineLabel ? $batches[$latestBaselineLabel] : collect();
+        $latestColdStartRuns = $latestColdStartLabel ? $batches[$latestColdStartLabel] : collect();
         $latestAlphaSweepRuns = $latestAlphaSweepLabel ? $batches[$latestAlphaSweepLabel] : collect();
 
         $baselineAnalysis = $this->analyzeBaselines($latestBaselineRuns);
+        $coldStartAnalysis = $this->analyzeBaselines($latestColdStartRuns);
         $alphaSweepAnalysis = $this->analyzeAlphaSweep($latestAlphaSweepRuns);
 
         return view('evaluation.index', compact(
             'batches',
             'latestBaselineLabel',
+            'latestColdStartLabel',
             'latestAlphaSweepLabel',
             'latestBaselineRuns',
+            'latestColdStartRuns',
             'latestAlphaSweepRuns',
             'baselineAnalysis',
+            'coldStartAnalysis',
             'alphaSweepAnalysis'
         ));
     }
@@ -103,7 +109,7 @@ class EvaluationController extends Controller
         })->sortByDesc('avg_metric')->values();
 
         $best = $ranked->first();
-        $productionAlpha = 0.6;
+        $productionAlpha = 0.8;
         $productionRun = $runsK10->first(fn ($r) => abs((float) $r->alpha - $productionAlpha) < 0.001);
 
         return [
@@ -117,11 +123,11 @@ class EvaluationController extends Controller
 
     /**
      * Jalankan perbandingan hybrid vs baseline (CB murni, CF murni,
-     * popularitas) dengan alpha yang dipakai production (0.6 default).
+     * popularitas) dengan alpha yang dipakai production (0.8 default).
      */
     public function runBaselines(Request $request, EvaluationService $service)
     {
-        $alpha = (float) $request->input('alpha', 0.6);
+        $alpha = (float) $request->input('alpha', 0.8);
         $kValues = [5, 10];
         $batchLabel = 'baseline-' . now()->format('Y-m-d_H-i-s');
 
@@ -129,6 +135,24 @@ class EvaluationController extends Controller
         $this->persist($results, $kValues, $batchLabel);
 
         return redirect()->route('evaluation.index')->with('success', 'Evaluasi hybrid vs baseline selesai dijalankan.');
+    }
+
+    /**
+     * Hybrid vs baseline pada skenario cold-start: seluruh rating tiap
+     * pengguna disembunyikan sehingga ia dinilai sebagai pengguna baru.
+     * Alpha tidak bisa dipilih di sini -- mekanisme switching selalu
+     * menetapkan alpha = 1 bagi pengguna tanpa rating, persis seperti di
+     * production. Nilai 0.8 hanya dicatat sebagai alpha dasar sistem.
+     */
+    public function runColdStart(EvaluationService $service)
+    {
+        $kValues = [5, 10];
+        $batchLabel = 'coldstart-' . now()->format('Y-m-d_H-i-s');
+
+        $results = $service->compareBaselines(0.8, $kValues, EvaluationService::SCENARIO_COLD);
+        $this->persist($results, $kValues, $batchLabel);
+
+        return redirect()->route('evaluation.index')->with('success', 'Evaluasi skenario cold-start selesai dijalankan.');
     }
 
     /**

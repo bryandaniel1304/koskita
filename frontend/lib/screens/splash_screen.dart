@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
@@ -34,11 +36,20 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       vsync: this,
       duration: const Duration(milliseconds: 1100),
     );
-    _fadeAnimation = CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6, curve: Curves.easeOut));
-    _scaleAnimation = Tween<double>(begin: 0.82, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.7, curve: Curves.easeOutBack)),
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
     );
-    _taglineFade = CurvedAnimation(parent: _controller, curve: const Interval(0.45, 1.0, curve: Curves.easeOut));
+    _scaleAnimation = Tween<double>(begin: 0.82, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.7, curve: Curves.easeOutBack),
+      ),
+    );
+    _taglineFade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.45, 1.0, curve: Curves.easeOut),
+    );
     _controller.forward();
     _checkAuth();
   }
@@ -51,6 +62,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     if (!mounted) return;
     if (!authProvider.isAuthenticated) {
+      // Versi web dipakai responden uji coba lewat halaman coba.koskita yang
+      // sudah punya tombol Panduan sendiri -- slide perkenalan di sini cuma
+      // menunda mereka sampai ke halaman masuk, jadi langsung ke login.
+      if (kIsWeb) {
+        context.go('/login');
+        return;
+      }
       final prefs = await SharedPreferences.getInstance();
       final hasSeenWalkthrough = prefs.getBool('has_seen_walkthrough') ?? false;
       if (!mounted) return;
@@ -119,7 +137,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(34),
-                      boxShadow: AppTheme.softShadow(tint: AppTheme.primary, opacity: 0.18),
+                      boxShadow: AppTheme.softShadow(
+                        tint: AppTheme.primary,
+                        opacity: 0.18,
+                      ),
                     ),
                     child: Image.asset('assets/images/logo.png', width: 240),
                   ),
@@ -129,7 +150,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     child: const Text(
                       'Cari kos yang paling cocok, bukan cuma yang ada.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.muted),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.muted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 44),
@@ -137,12 +162,22 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     Icon(
                       Icons.fingerprint_rounded,
                       size: 48,
-                      color: _biometricFailed ? AppTheme.danger : AppTheme.primary,
+                      color: _biometricFailed
+                          ? AppTheme.danger
+                          : AppTheme.primary,
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      _biometricFailed ? 'Verifikasi gagal/dibatalkan' : 'Menunggu verifikasi...',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _biometricFailed ? AppTheme.danger : AppTheme.muted),
+                      _biometricFailed
+                          ? 'Verifikasi gagal/dibatalkan'
+                          : 'Menunggu verifikasi...',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: _biometricFailed
+                            ? AppTheme.danger
+                            : AppTheme.muted,
+                      ),
                     ),
                     if (_biometricFailed) ...[
                       const SizedBox(height: 14),
@@ -158,14 +193,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       ),
                     ],
                   ] else
-                  const SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.6,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                    const SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.6,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppTheme.primary,
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

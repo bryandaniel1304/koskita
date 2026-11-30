@@ -13,7 +13,8 @@ import '../models/booking.dart';
 /// NotificationController::rentReminders() di backend, supaya pesan dalam
 /// notifikasi HP dan feed notifikasi dalam-app tidak pernah berbeda.
 class NotificationScheduler {
-  static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  static final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   static bool _initialized = false;
 
   /// ID notifikasi rentang 90000-90999 dikhususkan untuk pengingat sewa
@@ -29,14 +30,19 @@ class NotificationScheduler {
       // supaya perhitungan H-3 tidak geser gara-gara beda zona waktu.
       tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
 
-      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings = AndroidInitializationSettings(
+        '@mipmap/ic_launcher',
+      );
       const iosSettings = DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
         requestSoundPermission: false,
       );
       await _plugin.initialize(
-        const InitializationSettings(android: androidSettings, iOS: iosSettings),
+        const InitializationSettings(
+          android: androidSettings,
+          iOS: iosSettings,
+        ),
       );
       _initialized = true;
     } catch (e) {
@@ -51,11 +57,22 @@ class NotificationScheduler {
   /// supaya konteksnya jelas buat pengguna (bukan izin acak di awal).
   static Future<bool> requestPermission() async {
     try {
-      final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      final iosImpl = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      final iosImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
 
-      final androidGranted = await androidImpl?.requestNotificationsPermission();
-      final iosGranted = await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
+      final androidGranted = await androidImpl
+          ?.requestNotificationsPermission();
+      final iosGranted = await iosImpl?.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
       return (androidGranted ?? true) || (iosGranted ?? true);
     } catch (e) {
@@ -70,7 +87,11 @@ class NotificationScheduler {
   static DateTime? _nextDueDate(Booking booking) {
     final today = DateTime.now();
     final todayMidnight = DateTime(today.year, today.month, today.day);
-    var due = DateTime(booking.startDate.year, booking.startDate.month, booking.startDate.day);
+    var due = DateTime(
+      booking.startDate.year,
+      booking.startDate.month,
+      booking.startDate.day,
+    );
     var cycle = 0;
 
     while (due.isBefore(todayMidnight)) {
@@ -105,7 +126,14 @@ class NotificationScheduler {
     }
 
     try {
-      final scheduledTz = tz.TZDateTime(tz.local, reminderDate.year, reminderDate.month, reminderDate.day, 9, 0);
+      final scheduledTz = tz.TZDateTime(
+        tz.local,
+        reminderDate.year,
+        reminderDate.month,
+        reminderDate.day,
+        9,
+        0,
+      );
       final kosName = booking.kos?.name ?? 'kos kamu';
 
       await _plugin.zonedSchedule(
@@ -117,7 +145,8 @@ class NotificationScheduler {
           android: AndroidNotificationDetails(
             'rent_reminders',
             'Pengingat Sewa',
-            channelDescription: 'Pengingat H-3 sebelum jatuh tempo sewa bulanan.',
+            channelDescription:
+                'Pengingat H-3 sebelum jatuh tempo sewa bulanan.',
             importance: Importance.high,
             priority: Priority.high,
           ),
@@ -128,7 +157,8 @@ class NotificationScheduler {
         // Reminders" (SCHEDULE_EXACT_ALARM) di Android 12+. Selisih
         // beberapa menit/jam dari jadwal tidak masalah untuk kasus ini.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
       );
     } catch (e) {
       // Gagal jadwalkan (mis. izin exact-alarm belum diberikan di Android
@@ -162,7 +192,20 @@ class NotificationScheduler {
   }
 
   static String _formatDate(DateTime date) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 }

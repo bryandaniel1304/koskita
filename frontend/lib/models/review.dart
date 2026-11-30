@@ -30,7 +30,9 @@ class Review {
       photoUrl: json['photo_url'],
       createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
       ownerReply: json['owner_reply'],
-      ownerRepliedAt: json['owner_replied_at'] != null ? DateTime.tryParse(json['owner_replied_at']) : null,
+      ownerRepliedAt: json['owner_replied_at'] != null
+          ? DateTime.tryParse(json['owner_replied_at'])
+          : null,
     );
   }
 }

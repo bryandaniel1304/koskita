@@ -4,7 +4,11 @@ class WeeklyStat {
   final int bookings;
   final int reviews;
 
-  WeeklyStat({required this.label, required this.bookings, required this.reviews});
+  WeeklyStat({
+    required this.label,
+    required this.bookings,
+    required this.reviews,
+  });
 
   factory WeeklyStat.fromJson(Map<String, dynamic> json) {
     return WeeklyStat(
