@@ -279,6 +279,22 @@ class NotificationController extends Controller
                 'created_at' => $booking->created_at,
             ]);
 
+        // UC-26: pemilik diberi tahu ketika penyewa membatalkan pengajuan.
+        $cancelledBookings = Booking::with(['kos:id,name', 'user:id,name'])
+            ->whereHas('kos', fn ($q) => $q->where('owner_id', $user->id))
+            ->where('status', 'cancelled')
+            ->latest('updated_at')
+            ->take(15)
+            ->get()
+            ->map(fn (Booking $booking) => [
+                'id' => 'booking_cancelled_' . $booking->id,
+                'type' => 'booking_cancelled',
+                'title' => 'Booking Dibatalkan',
+                'message' => ($booking->user->name ?? 'Penyewa') . ' membatalkan pengajuan booking untuk "' . ($booking->kos->name ?? 'kos') . '".',
+                'kos_id' => $booking->kos_id,
+                'created_at' => $booking->updated_at,
+            ]);
+
         $newReviews = KosReview::with(['kos:id,name', 'user:id,name'])
             ->whereHas('kos', fn ($q) => $q->where('owner_id', $user->id))
             ->latest()
@@ -299,7 +315,7 @@ class NotificationController extends Controller
             ->get();
         $rentReminders = $this->rentReminders($confirmedBookings, tenantView: false);
 
-        return $pendingBookings->concat($newReviews)->concat($rentReminders)
+        return $pendingBookings->concat($cancelledBookings)->concat($newReviews)->concat($rentReminders)
             ->sortByDesc('created_at')
             ->values()
             ->all();

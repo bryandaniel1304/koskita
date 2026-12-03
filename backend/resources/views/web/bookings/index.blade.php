@@ -58,7 +58,8 @@ $statusColor = ['pending' => 'warning', 'confirmed' => 'success', 'rejected' => 
                             </div>
                             <div class="col-md-2 text-md-end">
                                 @if(in_array($booking->status, ['pending', 'confirmed']))
-                                    <form action="{{ route('web.bookings.cancel', $booking->id) }}" method="POST" onsubmit="return confirm('Batalkan booking ini?')">
+                                    {{-- UC-26: status dicek dulu; booking yang sudah dikonfirmasi langsung ditolak server (tanpa dialog konfirmasi) dan penyewa diarahkan menghubungi pemilik --}}
+                                    <form action="{{ route('web.bookings.cancel', $booking->id) }}" method="POST" @if($booking->status === 'pending') onsubmit="return confirm('Batalkan booking ini?')" @endif>
                                         @csrf
                                         <button type="submit" class="btn btn-outline-koskita btn-sm w-100">Batalkan</button>
                                     </form>

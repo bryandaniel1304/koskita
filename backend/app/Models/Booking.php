@@ -136,4 +136,17 @@ class Booking extends Model
             ->where('status', 'completed')
             ->exists();
     }
+
+    /**
+     * Pesan penolakan pembatalan oleh penyewa (UC-26). Hanya booking
+     * "pending" yang boleh dibatalkan; booking yang sudah dikonfirmasi atau
+     * selesai harus dibicarakan langsung dengan pemilik kos supaya penyewa
+     * tidak membatalkan sepihak kamar yang sudah disiapkan pemilik.
+     */
+    public static function cancellationRejectedMessage(string $status): string
+    {
+        return in_array($status, ['confirmed', 'completed'], true)
+            ? 'Booking yang sudah dikonfirmasi pemilik tidak bisa dibatalkan lewat aplikasi. Silakan hubungi pemilik kos.'
+            : 'Booking dengan status ini tidak bisa dibatalkan.';
+    }
 }
