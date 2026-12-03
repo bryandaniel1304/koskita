@@ -223,7 +223,7 @@
                 <ul class="stat-list">
                     <li class="stat-item">
                         <span class="stat-label">Database</span>
-                        <span class="stat-value">SQLite (Lokal)</span>
+                        <span class="stat-value">MySQL</span>
                     </li>
                     <li class="stat-item">
                         <span class="stat-label">Algoritma</span>

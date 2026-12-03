@@ -7,6 +7,29 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Menjalankan Tes KosKita
+
+Tes otomatis memakai **MySQL**, sama seperti aplikasinya, tetapi pada database
+terpisah bernama `koskita_test` (lihat `phpunit.xml`). Isi database ini
+dikosongkan setiap kali tes dijalankan, jadi jangan pernah mengarahkannya ke
+database `koskita` yang berisi data asli.
+
+1. Pastikan server MySQL berjalan di `127.0.0.1:3306` dengan pengguna `root`
+   tanpa kata sandi (bawaan instalasi lokal). Jika pengaturan Anda berbeda,
+   ubah `DB_HOST`, `DB_PORT`, `DB_USERNAME`, dan `DB_PASSWORD` di `phpunit.xml`
+   tanpa mengubah `DB_DATABASE`.
+2. Buat database tes sekali saja:
+
+   ```bash
+   mysql -u root -e "CREATE DATABASE IF NOT EXISTS koskita_test"
+   ```
+
+3. Jalankan seluruh tes dari folder `backend`:
+
+   ```bash
+   php artisan test
+   ```
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
