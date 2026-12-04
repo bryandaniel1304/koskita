@@ -457,19 +457,28 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> resetInteractions() async {
+  /// UC-13. Mengembalikan [ResetInteractionsResult.reset] bila riwayat
+  /// benar-benar dikosongkan, [ResetInteractionsResult.alreadyEmpty] bila
+  /// memang belum ada rating/favorit yang bisa dihapus, dan
+  /// [ResetInteractionsResult.failed] bila permintaan gagal.
+  Future<ResetInteractionsResult> resetInteractions() async {
     _setLoading(true);
     try {
-      await ApiService.post('/profile/reset-interactions', {});
+      final response = await ApiService.post('/profile/reset-interactions', {});
+      final data = jsonDecode(response.body);
+      if (data is Map && data['already_empty'] == true) {
+        return ResetInteractionsResult.alreadyEmpty;
+      }
       await tryAutoLogin();
-      return true;
+      return ResetInteractionsResult.reset;
     } on ApiException catch (_) {
-      // Abaikan; UI cukup tahu operasi gagal lewat return false.
-      return false;
+      return ResetInteractionsResult.failed;
     } catch (_) {
-      return false;
+      return ResetInteractionsResult.failed;
     } finally {
       _setLoading(false);
     }
   }
 }
+
+enum ResetInteractionsResult { reset, alreadyEmpty, failed }

@@ -51,6 +51,19 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
   Future<void> _cancel(Booking booking) async {
     final provider = Provider.of<BookingProvider>(context, listen: false);
+    // UC-26: status dicek sebelum dialog konfirmasi. Booking yang sudah
+    // dikonfirmasi pemilik tidak boleh dibatalkan sepihak oleh penyewa.
+    if (booking.status != 'pending') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Booking yang sudah dikonfirmasi pemilik tidak bisa dibatalkan '
+            'lewat aplikasi. Silakan hubungi pemilik kos.',
+          ),
+        ),
+      );
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(

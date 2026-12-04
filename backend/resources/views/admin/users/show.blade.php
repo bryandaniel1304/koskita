@@ -27,7 +27,13 @@
         </select>
     </form>
     @if($targetUser->role === 'admin')
-        <form action="{{ route('admin.users.update', $targetUser->id) }}" method="POST" class="d-flex align-items-center gap-2 ms-2">
+        {{-- UC-54: menaikkan/mencabut status master admin mengubah hak akses
+             menu Kelola Pengguna, Pengumuman, dan Laporan, jadi wajib
+             dikonfirmasi dulu supaya tidak terjadi karena salah klik. --}}
+        <form action="{{ route('admin.users.update', $targetUser->id) }}" method="POST" class="d-flex align-items-center gap-2 ms-2"
+              onsubmit="return confirm('{{ $targetUser->is_master_admin
+                  ? 'Cabut status master admin dari akun ini? Akun ini tidak akan lagi melihat menu Kelola Pengguna, Pengumuman, dan Laporan.'
+                  : 'Jadikan akun ini master admin? Akun ini akan dapat membuka menu Kelola Pengguna, Pengumuman, dan Laporan.' }}');">
             @csrf
             @method('PUT')
             <input type="hidden" name="role" value="admin">

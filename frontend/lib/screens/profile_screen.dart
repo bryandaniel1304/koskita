@@ -414,18 +414,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: const Icon(Icons.refresh_rounded, size: 18),
                       label: const Text('Reset Riwayat Rating & Favorit'),
                       onPressed: () async {
-                        final success = await authProvider.resetInteractions();
-                        if (success && context.mounted) {
-                          await kosProvider.fetchRecommendations();
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Riwayat rating & favorit direset. Rekomendasi akan dihitung ulang dari awal.',
-                              ),
-                              backgroundColor: AppTheme.primaryLight,
+                        // UC-13: tindakan ini menghapus permanen seluruh
+                        // rating & favorit, jadi wajib dikonfirmasi dulu.
+                        final confirmed = await showDialog<bool>(
+                          context: context,
+                          builder: (dialogContext) => AlertDialog(
+                            title: const Text('Reset Riwayat?'),
+                            content: const Text(
+                              'Seluruh rating dan favorit kamu akan dihapus dan '
+                              'rekomendasi dihitung ulang dari preferensi profil. '
+                              'Tindakan ini tidak dapat dibatalkan.',
                             ),
-                          );
+                            actions: [
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(dialogContext, false),
+                                child: const Text('Batal'),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(dialogContext, true),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.red,
+                                ),
+                                child: const Text('Reset'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed != true || !context.mounted) return;
+
+                        final result = await authProvider.resetInteractions();
+                        if (!context.mounted) return;
+                        switch (result) {
+                          case ResetInteractionsResult.reset:
+                            await kosProvider.fetchRecommendations();
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Riwayat rating & favorit direset. Rekomendasi akan dihitung ulang dari awal.',
+                                ),
+                                backgroundColor: AppTheme.primaryLight,
+                              ),
+                            );
+                          case ResetInteractionsResult.alreadyEmpty:
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Riwayat rating & favorit kamu sudah kosong.',
+                                ),
+                              ),
+                            );
+                          case ResetInteractionsResult.failed:
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Gagal mereset riwayat. Coba lagi nanti.',
+                                ),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
                         }
                       },
                       style: ElevatedButton.styleFrom(

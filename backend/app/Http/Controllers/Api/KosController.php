@@ -97,7 +97,7 @@ class KosController extends Controller
      * Bandingkan kos berdampingan -- padanan mobile dari fitur
      * "Bandingkan Kos" yang sudah ada di web (lihat WebKosController::compare
      * & catatan kenapa diurutkan di PHP bukan ORDER BY FIELD() SQL, supaya
-     * tetap portable ke driver SQLite yang dipakai test suite). Tidak ada
+     * tidak bergantung pada fungsi khusus satu database). Tidak ada
      * batas jumlah bisnis -- 50 di bawah murni jaga-jaga anti-abuse.
      */
     public function compare(Request $request)

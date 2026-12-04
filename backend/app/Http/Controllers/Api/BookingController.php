@@ -58,9 +58,12 @@ class BookingController extends Controller
     {
         $booking = Booking::where('user_id', $request->user()->id)->findOrFail($id);
 
-        if (!in_array($booking->status, ['pending', 'confirmed'])) {
+        // Sesuai UC-26: hanya pengajuan yang belum dikonfirmasi pemilik yang
+        // boleh dibatalkan penyewa. Booking yang sudah dikonfirmasi (atau
+        // selesai/ditolak) ditolak, dan penyewa diarahkan menghubungi pemilik.
+        if ($booking->status !== 'pending') {
             return response()->json([
-                'message' => 'Booking dengan status ini tidak bisa dibatalkan.',
+                'message' => Booking::cancellationRejectedMessage($booking->status),
             ], 422);
         }
 

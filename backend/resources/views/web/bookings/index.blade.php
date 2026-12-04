@@ -57,8 +57,15 @@ $statusColor = ['pending' => 'warning', 'confirmed' => 'success', 'rejected' => 
                                 <span class="badge bg-{{ $statusColor[$booking->status] ?? 'secondary' }}">{{ $statusLabel[$booking->status] ?? $booking->status }}</span>
                             </div>
                             <div class="col-md-2 text-md-end">
+                                @if(in_array($booking->status, ['confirmed', 'completed']))
+                                    {{-- UC-27: bukti pemesanan hanya tersedia setelah pemilik mengonfirmasi (sama dengan syarat di WebBookingController::receipt) --}}
+                                    <a href="{{ route('web.bookings.receipt', $booking->id) }}" target="_blank" rel="noopener" class="btn btn-primary-koskita btn-sm w-100 mb-2">
+                                        <i class="bi bi-file-earmark-text"></i> Bukti
+                                    </a>
+                                @endif
                                 @if(in_array($booking->status, ['pending', 'confirmed']))
-                                    <form action="{{ route('web.bookings.cancel', $booking->id) }}" method="POST" onsubmit="return confirm('Batalkan booking ini?')">
+                                    {{-- UC-26: status dicek dulu; booking yang sudah dikonfirmasi langsung ditolak server (tanpa dialog konfirmasi) dan penyewa diarahkan menghubungi pemilik --}}
+                                    <form action="{{ route('web.bookings.cancel', $booking->id) }}" method="POST" @if($booking->status === 'pending') onsubmit="return confirm('Batalkan booking ini?')" @endif>
                                         @csrf
                                         <button type="submit" class="btn btn-outline-koskita btn-sm w-100">Batalkan</button>
                                     </form>

@@ -58,8 +58,10 @@ class WebBookingController extends Controller
     {
         $booking = Booking::where('user_id', $request->user()->id)->findOrFail($id);
 
-        if (!in_array($booking->status, ['pending', 'confirmed'])) {
-            return back()->withErrors(['booking' => 'Booking dengan status ini tidak bisa dibatalkan.']);
+        // Sesuai UC-26: hanya booking berstatus menunggu konfirmasi yang boleh
+        // dibatalkan penyewa.
+        if ($booking->status !== 'pending') {
+            return back()->withErrors(['booking' => Booking::cancellationRejectedMessage($booking->status)]);
         }
 
         $booking->update(['status' => 'cancelled']);

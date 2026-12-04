@@ -115,8 +115,8 @@ class WebKosController extends Controller
 
         // Diurutkan ulang di PHP (bukan ORDER BY FIELD() SQL) supaya kolom
         // hasil perbandingan konsisten sama urutan checkbox yang dicentang
-        // -- FIELD() cuma ada di MySQL/MariaDB, tidak portable ke driver
-        // lain (mis. SQLite yang dipakai test suite).
+        // -- urutan dijaga di PHP agar tidak bergantung pada fungsi FIELD()
+        // milik MySQL.
         $koses = Kos::with(['facilities'])
             ->whereIn('id', $ids)
             ->get()
