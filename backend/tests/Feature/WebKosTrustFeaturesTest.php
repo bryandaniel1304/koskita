@@ -53,6 +53,26 @@ class WebKosTrustFeaturesTest extends TestCase
         $response->assertSee('Kos Bukti');
     }
 
+    public function test_my_bookings_page_links_receipt_only_for_confirmed_booking(): void
+    {
+        $user = User::factory()->create();
+        $make = fn (string $status) => Booking::create([
+            'user_id' => $user->id,
+            'kos_id' => Kos::factory()->create()->id,
+            'start_date' => now(),
+            'duration_months' => 3,
+            'status' => $status,
+        ]);
+        $confirmed = $make('confirmed');
+        $pending = $make('pending');
+
+        $response = $this->actingAs($user)->get('/booking-saya');
+
+        $response->assertOk();
+        $response->assertSee("/booking-saya/{$confirmed->id}/bukti", false);
+        $response->assertDontSee("/booking-saya/{$pending->id}/bukti", false);
+    }
+
     public function test_user_cannot_view_receipt_for_pending_booking(): void
     {
         $user = User::factory()->create();

@@ -97,7 +97,9 @@ class RecommendationLifecycleTest extends TestCase
         $this->actingAs($tenant, 'sanctum')->postJson("/api/kos/{$koses[1]->id}/rate", ['is_favorite' => true])->assertOk();
         UserInteraction::create(['user_id' => $other->id, 'kos_id' => $koses[0]->id, 'rating' => 3]);
 
-        $this->actingAs($tenant, 'sanctum')->postJson('/api/profile/reset-interactions')->assertOk();
+        $this->actingAs($tenant, 'sanctum')->postJson('/api/profile/reset-interactions')
+            ->assertOk()
+            ->assertJson(['already_empty' => false]);
 
         $this->assertSame(0, UserInteraction::where('user_id', $tenant->id)->count());
         $this->assertSame(1, UserInteraction::where('user_id', $other->id)->count());
@@ -105,6 +107,20 @@ class RecommendationLifecycleTest extends TestCase
         $this->actingAs($tenant, 'sanctum')->getJson('/api/recommendations')
             ->assertOk()
             ->assertJson(['is_cold_start' => true, 'alpha' => 1, 'rating_count' => 0]);
+    }
+
+    public function test_resetting_an_already_empty_history_says_so_and_deletes_nothing(): void
+    {
+        $tenant = $this->tenant();
+        $other = $this->tenant();
+        $kos = Kos::factory()->create(['gender_type' => 'campur', 'location' => 'Karawaci', 'price' => 2000000]);
+        UserInteraction::create(['user_id' => $other->id, 'kos_id' => $kos->id, 'rating' => 4]);
+
+        $this->actingAs($tenant, 'sanctum')->postJson('/api/profile/reset-interactions')
+            ->assertOk()
+            ->assertJson(['already_empty' => true, 'message' => 'Riwayat rating & favorit kamu sudah kosong.']);
+
+        $this->assertSame(1, UserInteraction::where('user_id', $other->id)->count());
     }
 
     public function test_master_admin_sees_score_breakdown_that_follows_the_tenant_status(): void

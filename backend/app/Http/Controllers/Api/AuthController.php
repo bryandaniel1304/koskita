@@ -403,12 +403,28 @@ class AuthController extends Controller
         return response()->json(['message' => 'Email verifikasi telah dikirim ulang.']);
     }
 
+    /**
+     * UC-13: kosongkan seluruh rating & favorit pengguna sehingga statusnya
+     * kembali cold-start. Bila riwayatnya memang sudah kosong, tidak ada yang
+     * dihapus dan respons memberi tahu hal itu (`already_empty`), supaya app
+     * bisa menampilkan pesan "riwayat sudah kosong" alih-alih pesan sukses.
+     */
     public function resetInteractions(Request $request)
     {
         $user = $request->user();
+
+        if (! $user->interactions()->exists()) {
+            return response()->json([
+                'message' => 'Riwayat rating & favorit kamu sudah kosong.',
+                'already_empty' => true,
+            ]);
+        }
+
         $user->interactions()->delete();
+
         return response()->json([
-            'message' => 'Seluruh riwayat interaksi berhasil di-reset ke Cold-Start.'
+            'message' => 'Seluruh riwayat interaksi berhasil di-reset ke Cold-Start.',
+            'already_empty' => false,
         ]);
     }
 }
