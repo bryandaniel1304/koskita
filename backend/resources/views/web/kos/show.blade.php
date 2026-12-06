@@ -157,7 +157,7 @@
                                     <label class="btn btn-sm btn-outline-warning me-1" for="rating{{ $i }}">{{ $i }} <i class="bi bi-star-fill"></i></label>
                                 @endfor
                             </div>
-                            <textarea name="comment" class="form-control form-control-sm mb-2" rows="2" placeholder="Ceritakan pengalamanmu tinggal di sini (opsional)">{{ old('comment', $myReview->comment ?? '') }}</textarea>
+                            <textarea name="comment" class="form-control form-control-sm mb-2" rows="2" placeholder="Ceritakan pengalamanmu tinggal di sini (wajib diisi)" maxlength="1000">{{ old('comment', $myReview->comment ?? '') }}</textarea>
                             <div class="mb-2">
                                 <label class="small text-muted mb-1 d-block">Lampirkan foto (opsional)</label>
                                 <input type="file" name="photo" accept="image/*" class="form-control form-control-sm @error('photo') is-invalid @enderror">
