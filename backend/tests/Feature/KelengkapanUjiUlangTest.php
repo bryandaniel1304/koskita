@@ -294,4 +294,26 @@ class KelengkapanUjiUlangTest extends TestCase
             ->assertOk()
             ->assertDontSee('Data belum tersedia');
     }
+
+    // Skrip 9.2.7 & 9.7.4 -- penolakan di halaman yang tidak punya blok error
+    // sendiri tetap tampil lewat layout admin, dan tidak dobel di halaman
+    // yang sudah menampilkannya (Pengumuman, 9.6.4).
+    public function test_admin_rejections_are_shown_once_on_every_admin_page(): void
+    {
+        $master = User::factory()->create(['role' => 'admin', 'is_master_admin' => true]);
+        $tenant = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($master)->from('/admin/users')
+            ->put("/admin/users/{$tenant->id}/verifikasi", ['decision' => 'approved'])
+            ->assertRedirect('/admin/users');
+        $this->actingAs($master)->followingRedirects()->from('/admin/users')
+            ->put("/admin/users/{$tenant->id}/verifikasi", ['decision' => 'approved'])
+            ->assertSee('Hanya akun Penyedia Kos yang bisa diverifikasi.');
+        $this->assertNull($tenant->fresh()->owner_verified_at);
+
+        $page = $this->actingAs($master)->followingRedirects()->from('/admin/broadcasts')
+            ->post('/admin/broadcasts', ['title' => '[UJI]', 'message' => '[UJI]', 'target_role' => 'admin'])
+            ->getContent();
+        $this->assertSame(1, substr_count($page, 'alert alert-danger'));
+    }
 }

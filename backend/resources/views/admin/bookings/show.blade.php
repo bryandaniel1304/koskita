@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @section('title', 'Detail Booking')
 @section('page_name', 'Detail Booking ' . $booking->code)

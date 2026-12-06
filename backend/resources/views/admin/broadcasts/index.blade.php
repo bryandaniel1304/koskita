@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @section('title', 'Pengumuman')
 @section('page_name', 'Kirim Pengumuman ke Penyewa / Pemilik')

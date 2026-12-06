@@ -292,6 +292,27 @@
             </div>
         @endif
 
+        {{-- Pesan penolakan untuk halaman yang tidak menampilkan $errors
+             sendiri (mis. verifikasi pemilik di Kelola Pengguna, status
+             laporan) -- tanpa ini permintaan yang ditolak terlihat seperti
+             tidak terjadi apa-apa. Halaman yang sudah punya blok error
+             sendiri menandai @section('tampil_error_sendiri'). --}}
+        @if($errors->any() && !View::hasSection('tampil_error_sendiri'))
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 12px;">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                @if($errors->count() === 1)
+                    {{ $errors->first() }}
+                @else
+                    <ul class="mb-0 mt-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
         @yield('content')
     </div>
 
