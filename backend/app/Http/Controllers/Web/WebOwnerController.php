@@ -345,7 +345,19 @@ class WebOwnerController extends Controller
             $months[] = ['label' => $monthStart->translatedFormat('M Y'), 'count' => $overlapping];
         }
 
-        return view('web.owner.analytics', compact('funnel', 'months'));
+        // Kartu ringkasan (UC-16): tampilan, favorit, jumlah rating, dan
+        // rata-rata rating seluruh kos milik pemilik. Bila belum ada data sama
+        // sekali, view menampilkan keterangan "data belum tersedia".
+        $rated = $interactions->whereNotNull('rating');
+        $summary = [
+            'views' => $funnel['views'],
+            'favorites' => $funnel['favorites'],
+            'ratings' => $rated->count(),
+            'avg_rating' => $rated->isEmpty() ? 0 : round($rated->avg('rating'), 1),
+        ];
+        $hasData = $interactions->isNotEmpty() || $bookings->isNotEmpty();
+
+        return view('web.owner.analytics', compact('funnel', 'months', 'summary', 'hasData'));
     }
 
     public function settings(Request $request)

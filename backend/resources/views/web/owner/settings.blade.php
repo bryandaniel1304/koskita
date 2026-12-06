@@ -20,6 +20,10 @@ $verifColor = ['none' => 'secondary', 'pending' => 'warning', 'approved' => 'suc
         @include('web.partials.avatar-settings')
     </div>
 
+    <div class="mb-4">
+        @include('web.partials.account-settings', ['user' => $owner])
+    </div>
+
     <div class="card-koskita p-4 mb-4">
         <div class="d-flex justify-content-between align-items-start mb-3">
             <div>

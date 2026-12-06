@@ -9,25 +9,47 @@ use Illuminate\Http\Request;
 
 class AdminBookingController extends Controller
 {
+    /** Penyaring booking admin (UC-19): status dan kata kunci (nomor
+     *  pengajuan, nama/surel penyewa, nama kos). Dipakai bersama oleh
+     *  index() dan exportCsv() (UC-18). */
+    protected function filteredQuery(Request $request)
+    {
+        $status = $request->query('status');
+        $search = trim((string) $request->query('search', ''));
+
+        return Booking::query()
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%' . $search . '%';
+                $query->where(function ($q) use ($like) {
+                    $q->where('code', 'like', $like)
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like)->orWhere('email', 'like', $like))
+                        ->orWhereHas('kos', fn ($k) => $k->where('name', 'like', $like));
+                });
+            })
+            ->latest();
+    }
+
     public function index(Request $request)
     {
         $status = $request->query('status');
+        $search = $request->query('search');
 
-        $bookings = Booking::with('user', 'kos')
-            ->when($status, fn ($query) => $query->where('status', $status))
-            ->latest()
+        $bookings = $this->filteredQuery($request)
+            ->with('user', 'kos')
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.bookings.index', compact('bookings', 'status'));
+        return view('admin.bookings.index', compact('bookings', 'status', 'search'));
     }
 
     /**
-     * Export seluruh booking ke CSV -- laporan buat pemilik/skripsi.
+     * Export booking ke CSV sesuai penyaring yang aktif -- laporan buat
+     * pemilik/skripsi. Bila hasilnya nihil, berkas hanya berisi judul kolom.
      */
-    public function exportCsv()
+    public function exportCsv(Request $request)
     {
-        $bookings = Booking::with('user', 'kos')->latest()->get();
+        $bookings = $this->filteredQuery($request)->with('user', 'kos')->get();
 
         $filename = 'booking-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
 

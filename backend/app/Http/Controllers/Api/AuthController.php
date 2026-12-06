@@ -348,6 +348,32 @@ class AuthController extends Controller
         return response()->json(['message' => 'Foto profil dihapus.']);
     }
 
+    /**
+     * UC-03: ubah data diri akun (nama & nomor HP). Dipisah dari
+     * updateProfile() karena berlaku untuk penyewa DAN pemilik kos, sedangkan
+     * preferensi hanya dimiliki penyewa. Format nomor HP sama dengan saat
+     * mendaftar.
+     */
+    public function updateAccount(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[1-9][0-9]{6,10}$/'],
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'phone.required' => 'Nomor HP wajib diisi.',
+            'phone.regex' => 'Format nomor HP tidak valid (contoh: 081234567890).',
+        ]);
+
+        $user = $request->user();
+        $user->update($validated);
+
+        return response()->json([
+            'message' => 'Data diri berhasil diperbarui.',
+            'user' => $user->fresh(),
+        ]);
+    }
+
     public function updateProfile(Request $request)
     {
         $request->validate([

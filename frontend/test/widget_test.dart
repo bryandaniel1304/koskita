@@ -7,10 +7,17 @@ import 'package:frontend/main.dart';
 import 'package:frontend/providers/theme_provider.dart';
 
 void main() {
-  testWidgets('App boots and renders its router content', (WidgetTester tester) async {
-    final router = GoRouter(routes: [
-      GoRoute(path: '/', builder: (context, state) => const Scaffold(body: Text('KOSKITA'))),
-    ]);
+  testWidgets('App boots and renders its router content', (
+    WidgetTester tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: Text('KOSKITA')),
+        ),
+      ],
+    );
 
     // MyApp membaca ThemeProvider lewat context.watch, jadi widget test-nya
     // wajib disediakan provider yang sama seperti di main() -- tanpa ini

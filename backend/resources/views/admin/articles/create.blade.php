@@ -17,7 +17,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.articles.store') }}" method="POST">
+    <form action="{{ route('admin.articles.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="mb-3">
             <label class="form-label fw-semibold">Judul</label>
@@ -28,7 +28,11 @@
             <textarea name="excerpt" rows="2" maxlength="300" class="form-control" required>{{ old('excerpt') }}</textarea>
         </div>
         <div class="mb-3">
-            <label class="form-label fw-semibold">URL Gambar Sampul (opsional)</label>
+            <label for="cover_image" class="form-label fw-semibold">Unggah Gambar Sampul (opsional, JPG/PNG/WEBP, maks 2 MB)</label>
+            <input type="file" name="cover_image" id="cover_image" class="form-control" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">atau URL Gambar Sampul (opsional)</label>
             <input type="url" name="cover_image_url" class="form-control" placeholder="https://..." value="{{ old('cover_image_url') }}">
         </div>
         <div class="mb-3">

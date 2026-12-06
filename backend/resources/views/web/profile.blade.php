@@ -15,10 +15,8 @@
         @include('web.partials.avatar-settings')
     </div>
 
-    <div class="card-koskita p-4 mb-4">
-        <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-1"></i> Info Akun</h6>
-        <p class="small mb-1"><span class="text-muted">Nama:</span> {{ $user->name }}</p>
-        <p class="small mb-0"><span class="text-muted">Email:</span> {{ $user->email }}</p>
+    <div class="mb-4">
+        @include('web.partials.account-settings')
     </div>
 
     @include('web.partials.two-factor-settings')

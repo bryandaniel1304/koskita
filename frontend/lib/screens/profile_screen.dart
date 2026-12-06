@@ -13,6 +13,7 @@ import '../widgets/two_factor_toggle.dart';
 import '../widgets/notification_preferences_toggle.dart';
 import '../widgets/app_version_label.dart';
 import '../widgets/user_avatar.dart';
+import '../widgets/edit_account_sheet.dart';
 import '../config/app_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -223,6 +224,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       user?.email ?? 'email@example.com',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    if ((user?.phone ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        user!.phone!,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                     if (user?.avatarUrl != null) ...[
                       const SizedBox(height: 6),
                       TextButton(
@@ -397,6 +405,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const EditAccountButton(),
+                    const SizedBox(height: 12),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.edit_rounded, size: 18),
                       label: const Text('Edit Profil Preferensi'),

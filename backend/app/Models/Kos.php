@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Kos extends Model
 {
+    /** Batas jumlah kos yang dapat dibandingkan sekaligus (UC-07 A-3). */
+    public const MAX_COMPARE = 3;
+
+    public static function compareLimitMessage(): string
+    {
+        return 'Batas perbandingan tercapai: maksimal ' . self::MAX_COMPARE . ' kos dapat dibandingkan sekaligus.';
+    }
+
     use HasFactory;
 
     protected $table = 'koses';

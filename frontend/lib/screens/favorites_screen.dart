@@ -9,6 +9,7 @@ import '../widgets/skeleton_box.dart';
 import '../widgets/premium_button.dart';
 import '../config/app_theme.dart';
 import '../utils/price_format.dart';
+import '../utils/compare_rules.dart';
 import '../widgets/app_network_image.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -40,6 +41,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   }
 
   void _openComparison(List<Kos> favorites) {
+    if (_selectedIds.length < CompareRules.min) {
+      CompareRules.showMessage(context, CompareRules.minMessage);
+      return;
+    }
     final selected = favorites
         .where((k) => _selectedIds.contains(k.id))
         .toList();
@@ -111,15 +116,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 return GestureDetector(
                       onTap: _compareMode
                           ? () {
+                              // Maksimal 3 kos (UC-07 A-3) -- pesan batas
+                              // ditampilkan CompareRules.toggle().
                               setState(() {
-                                // Tidak ada batas jumlah lagi -- CompareScreen sudah
-                                // bisa discroll ke samping berapa pun banyaknya
-                                // kos yang dipilih.
-                                if (selected) {
-                                  _selectedIds.remove(kos.id);
-                                } else {
-                                  _selectedIds.add(kos.id);
-                                }
+                                CompareRules.toggle(
+                                  context,
+                                  _selectedIds,
+                                  kos.id,
+                                );
                               });
                             }
                           : () => context.push('/kos/${kos.id}'),
@@ -227,12 +231,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           },
         ),
       ),
-      bottomNavigationBar: _compareMode && _selectedIds.length >= 2
+      bottomNavigationBar: _compareMode
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: PremiumButton(
-                  label: 'Bandingkan ${_selectedIds.length} Kos',
+                  label:
+                      'Bandingkan ${_selectedIds.length} dari maks ${CompareRules.max} Kos',
                   icon: Icons.compare_arrows_rounded,
                   onPressed: () => _openComparison(kosProvider.favorites),
                 ),

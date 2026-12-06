@@ -13,6 +13,7 @@ import '../screens/my_bookings_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/kos_detail_screen.dart';
 import '../screens/booking_form_screen.dart';
+import '../screens/booking_detail_screen.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/conversations_screen.dart';
 import '../screens/chat_screen.dart';
@@ -125,6 +126,20 @@ GoRouter buildRouter(AuthProvider authProvider) {
         // fetch, jadi paling aman lempar balik ke beranda daripada crash.
         redirect: (context, state) => state.extra is Kos ? null : '/home',
         builder: (context, state) => BookingFormScreen(kos: state.extra as Kos),
+      ),
+      // Rincian booking (Skrip 5.2.2 penyewa, 7.3.2 pemilik).
+      GoRoute(
+        path: '/booking-detail/:id',
+        builder: (context, state) => BookingDetailScreen(
+          bookingId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/owner/booking-detail/:id',
+        builder: (context, state) => BookingDetailScreen(
+          bookingId: int.parse(state.pathParameters['id']!),
+          asOwner: true,
+        ),
       ),
       GoRoute(
         path: '/notifications',

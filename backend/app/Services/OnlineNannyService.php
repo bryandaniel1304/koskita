@@ -239,7 +239,7 @@ class OnlineNannyService
 
     protected function fallback(): array
     {
-        return $this->reply("Hmm, aku belum ngerti maksudnya 🤔 Coba tanya soal:\n• \"rekomendasi kos buat aku\"\n• \"kos murah di Serpong\"\n• \"kos yang ada AC\"\n• \"cara booking\"");
+        return $this->reply("Hmm, aku belum ngerti maksudnya 🤔 Coba tanya soal:\n• \"rekomendasi kos buat aku\"\n• \"kos murah di Serpong\"\n• \"kos yang ada AC\"\n• \"cara booking\"\n\nKalau pertanyaanmu di luar itu, aku belum dapat menjawabnya. Silakan hubungi pemilik kos langsung lewat tombol Chat di halaman detail kos ya!");
     }
 
     protected function reply(string $text): array

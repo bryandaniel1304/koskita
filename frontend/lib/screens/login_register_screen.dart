@@ -42,9 +42,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
 
   static final _phoneRegex = RegExp(r'^(\+62|62|0)8[1-9][0-9]{6,10}$');
 
-  // false by default -- tombol "Masuk dengan Google" baru muncul setelah
-  // dipastikan backend memang sudah dikonfigurasi (GET /auth/google/config),
-  // supaya tidak tampil tapi selalu gagal kalau ditekan.
+  // Hasil GET /auth/google/config. Tombol "Masuk dengan Google" selalu
+  // tampil; bila layanan Google belum diaktifkan admin, menekannya
+  // menampilkan pesan bahwa fitur belum tersedia (Skrip 1.3.3).
   bool _googleConfigured = false;
   bool _isGoogleLoading = false;
 
@@ -155,6 +155,17 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
   /// web (lihat GoogleAccountService), jadi pilihan peran/persetujuan
   /// Syarat & Ketentuan di atas tidak relevan untuk tombol ini.
   Future<void> _submitGoogle() async {
+    // Skrip 1.3.3 / UC-02 A-3: layanan Google belum diaktifkan admin.
+    if (!_googleConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Fitur Masuk dengan Google belum tersedia. Silakan masuk dengan surel dan kata sandi.',
+          ),
+        ),
+      );
+      return;
+    }
     setState(() => _isGoogleLoading = true);
     try {
       final signInResult = await GoogleAuthService.signIn();
@@ -640,7 +651,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                                       : _submit,
                                 ),
 
-                                if (_googleConfigured) ...[
+                                ...[
                                   const SizedBox(height: 18),
                                   Row(
                                     children: [

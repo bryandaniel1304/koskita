@@ -15,9 +15,27 @@ class AdminKosController extends Controller
 {
 
 
-    public function index(Request $request)
+    /** Penyaring daftar kos admin (UC-19): nama, lokasi, status verifikasi,
+     *  dan pemilik. Dipakai bersama oleh index() dan exportCsv() supaya
+     *  berkas CSV selalu berisi data yang sama dengan tabel yang disaring. */
+    protected function filteredQuery(Request $request)
     {
-        $query = Kos::with('facilities', 'rules', 'images', 'owner')->latest();
+        $query = Kos::query()->latest();
+
+        if ($name = trim((string) $request->query('search', ''))) {
+            $query->where('name', 'like', '%' . $name . '%');
+        }
+
+        if ($location = trim((string) $request->query('location', ''))) {
+            $query->where('location', $location);
+        }
+
+        $verified = $request->query('verified');
+        if ($verified === 'yes') {
+            $query->whereNotNull('verified_at');
+        } elseif ($verified === 'no') {
+            $query->whereNull('verified_at');
+        }
 
         if ($request->filled('owner_id')) {
             if ($request->owner_id === 'none') {
@@ -27,20 +45,27 @@ class AdminKosController extends Controller
             }
         }
 
-        $koses = $query->get();
-        $owners = \App\Models\User::where('role', 'owner')->orderBy('name')->get(['id', 'name']);
+        return $query;
+    }
 
-        return view('admin.koses.index', compact('koses', 'owners'));
+    public function index(Request $request)
+    {
+        $koses = $this->filteredQuery($request)->with('facilities', 'rules', 'images', 'owner')->get();
+        $owners = \App\Models\User::where('role', 'owner')->orderBy('name')->get(['id', 'name']);
+        $locations = Kos::query()->whereNotNull('location')->distinct()->orderBy('location')->pluck('location');
+
+        return view('admin.koses.index', compact('koses', 'owners', 'locations'));
     }
 
     /**
      * Export data kos ke CSV -- buat laporan/lampiran skripsi tanpa perlu
      * screenshot tabel. Streaming (bukan simpan ke file dulu) supaya aman
-     * dipakai walau data sudah ratusan baris.
+     * dipakai walau data sudah ratusan baris. Mengikuti penyaring yang
+     * sedang aktif (UC-18); bila hasilnya nihil, berkas hanya berisi judul kolom.
      */
-    public function exportCsv()
+    public function exportCsv(Request $request)
     {
-        $koses = Kos::with('facilities', 'rules', 'owner')->latest()->get();
+        $koses = $this->filteredQuery($request)->with('facilities', 'rules', 'owner')->get();
 
         $filename = 'kos-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
 

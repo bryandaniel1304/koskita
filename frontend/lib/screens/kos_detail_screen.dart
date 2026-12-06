@@ -150,6 +150,7 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
     int selectedRating = 5;
     final commentController = TextEditingController();
     XFile? selectedPhoto;
+    String? commentError;
 
     final result = await showDialog<bool>(
       context: context,
@@ -188,11 +189,18 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
                   }),
                 ),
                 TextField(
+                  key: const Key('review_comment_field'),
                   controller: commentController,
                   maxLines: 3,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    hintText: 'Ceritakan pengalamanmu (opsional)...',
+                  onChanged: (_) {
+                    if (commentError != null) {
+                      setDialogState(() => commentError = null);
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Ceritakan pengalamanmu...',
+                    errorText: commentError,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -253,7 +261,16 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
               child: const Text('Batal'),
             ),
             ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
+              // Skrip 4.2.4: ulasan tanpa isi tidak dikirim.
+              onPressed: () {
+                if (commentController.text.trim().isEmpty) {
+                  setDialogState(
+                    () => commentError = 'Ulasan tidak boleh kosong.',
+                  );
+                  return;
+                }
+                Navigator.pop(context, true);
+              },
               child: const Text('Kirim'),
             ),
           ],
@@ -289,6 +306,7 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
 
   Future<void> _showReportDialog(Kos kos) async {
     String? selectedReason;
+    String? reasonError;
     final detailsController = TextEditingController();
 
     final confirmed = await showDialog<bool>(
@@ -305,7 +323,10 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
             children: [
               ..._reportReasons.map(
                 (reason) => InkWell(
-                  onTap: () => setDialogState(() => selectedReason = reason),
+                  onTap: () => setDialogState(() {
+                    selectedReason = reason;
+                    reasonError = null;
+                  }),
                   borderRadius: BorderRadius.circular(10),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -332,6 +353,17 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
                   ),
                 ),
               ),
+              if (reasonError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    reasonError!,
+                    style: const TextStyle(
+                      color: AppTheme.danger,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 8),
               TextField(
                 controller: detailsController,
@@ -349,9 +381,16 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
               child: const Text('Batal'),
             ),
             ElevatedButton(
-              onPressed: selectedReason == null
-                  ? null
-                  : () => Navigator.pop(dialogContext, true),
+              // Skrip 4.3.3: tanpa alasan, tampilkan pesan wajib pilih.
+              onPressed: () {
+                if (selectedReason == null) {
+                  setDialogState(
+                    () => reasonError = 'Alasan laporan wajib dipilih.',
+                  );
+                  return;
+                }
+                Navigator.pop(dialogContext, true);
+              },
               child: const Text('Kirim Laporan'),
             ),
           ],

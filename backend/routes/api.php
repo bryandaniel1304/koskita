@@ -64,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profile
     Route::get('/profile', [AuthController::class, 'getProfile']);
     Route::post('/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/profile/account', [AuthController::class, 'updateAccount']);
     Route::put('/profile/notification-preferences', [AuthController::class, 'updateNotificationPreferences']);
     Route::post('/profile/avatar', [AuthController::class, 'uploadAvatar']);
     Route::delete('/profile/avatar', [AuthController::class, 'deleteAvatar']);
@@ -99,6 +100,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Booking (mengajukan booking = aksi sensitif -> wajib email terverifikasi)
     Route::get('/bookings', [BookingController::class, 'index']);
+    Route::get('/bookings/{id}', [BookingController::class, 'show']);
     Route::post('/bookings', [BookingController::class, 'store'])->middleware(['verified', 'throttle:10,1']);
     Route::post('/bookings/{id}/cancel', [BookingController::class, 'cancel']);
 
@@ -144,6 +146,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/koses/{id}/analytics', [OwnerKosController::class, 'analytics']);
 
         Route::get('/bookings', [OwnerBookingController::class, 'index']);
+        Route::get('/bookings/{id}', [OwnerBookingController::class, 'show']);
         Route::put('/bookings/{id}', [OwnerBookingController::class, 'update']);
         Route::put('/bookings/{id}/payment-status', [OwnerBookingController::class, 'updatePaymentStatus']);
 

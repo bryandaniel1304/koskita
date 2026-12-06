@@ -15,6 +15,29 @@ use Illuminate\Validation\Rule as ValidationRule;
 
 class AdminUserController extends Controller
 {
+    /** Penyaring daftar pengguna (UC-22): nama/surel dan status verifikasi.
+     *  Status verifikasi: 'email_verified'/'email_unverified' (surel, semua peran)
+     *  atau none/pending/approved/rejected (verifikasi pemilik kos). */
+    protected function applyFilters($query, ?string $search, ?string $verification)
+    {
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($verification === 'email_verified') {
+            $query->whereNotNull('email_verified_at');
+        } elseif ($verification === 'email_unverified') {
+            $query->whereNull('email_verified_at');
+        } elseif (in_array($verification, ['none', 'pending', 'approved', 'rejected'], true)) {
+            $query->where('owner_verification_status', $verification);
+        }
+
+        return $query;
+    }
+
     public function index(Request $request)
     {
         $search = $request->query('search');
@@ -24,14 +47,10 @@ class AdminUserController extends Controller
             $role = 'user';
         }
 
-        $users = User::where('role', $role)
+        $verification = $request->query('verification');
+
+        $users = $this->applyFilters(User::where('role', $role), $search, $verification)
             ->with(['profile', 'koses'])
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            })
             ->latest()
             ->paginate(20)
             ->withQueryString();
@@ -39,7 +58,7 @@ class AdminUserController extends Controller
         $editMode = $role === 'user' && $request->query('mode') === 'edit';
         $locations = self::LOCATIONS;
 
-        return view('admin.users.index', compact('users', 'search', 'role', 'editMode', 'locations'));
+        return view('admin.users.index', compact('users', 'search', 'role', 'editMode', 'locations', 'verification'));
     }
 
     /**
@@ -53,7 +72,8 @@ class AdminUserController extends Controller
             $role = 'user';
         }
 
-        $users = User::where('role', $role)->with(['profile', 'koses'])->latest()->get();
+        $users = $this->applyFilters(User::where('role', $role), $request->query('search'), $request->query('verification'))
+            ->with(['profile', 'koses'])->latest()->get();
 
         $filename = ($role === 'owner' ? 'pemilik' : 'responden') . '-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
 

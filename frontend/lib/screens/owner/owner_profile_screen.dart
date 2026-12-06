@@ -8,6 +8,7 @@ import '../../utils/legal_links.dart';
 import '../../utils/logout_confirmation.dart';
 import '../../utils/image_source_picker.dart';
 import '../../widgets/theme_mode_selector.dart';
+import '../../widgets/edit_account_sheet.dart';
 import '../../widgets/biometric_toggle.dart';
 import '../../widgets/two_factor_toggle.dart';
 import '../../widgets/notification_preferences_toggle.dart';
@@ -79,6 +80,31 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   }
 
   Future<void> _pickAndSubmitVerification(AuthProvider authProvider) async {
+    // Skrip 7.7.1: tampilkan ketentuan dokumen sebelum memilih berkas.
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Ketentuan Dokumen Verifikasi'),
+        content: const Text(
+          '• Foto KTP atau dokumen kepemilikan kos atas nama kamu.\n'
+          '• Berupa gambar (JPG, PNG, atau WEBP), ukuran maksimal 4 MB.\n'
+          '• Seluruh tulisan pada dokumen terbaca jelas.\n'
+          '• Dokumen hanya ditinjau admin dan tidak ditampilkan ke penyewa.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Pilih Dokumen'),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !mounted) return;
+
     final image = await pickImageWithSourceChoice(
       context,
       title: 'Foto Dokumen Identitas',
@@ -359,6 +385,15 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                       user?.email ?? '',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    if ((user?.phone ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        user!.phone!,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    const EditAccountButton(),
                     if (user?.avatarUrl != null) ...[
                       const SizedBox(height: 6),
                       TextButton(
@@ -422,7 +457,10 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Kirim foto KTP atau dokumen kepemilikan supaya kos kamu dapat badge "Pemilik Terverifikasi".',
+                      user?.ownerVerificationStatus == 'approved'
+                          // Skrip 7.7.4: akun terverifikasi tidak perlu mengajukan lagi.
+                          ? 'Akun kamu sudah terverifikasi. Pengajuan verifikasi tidak diperlukan lagi.'
+                          : 'Kirim foto KTP atau dokumen kepemilikan supaya kos kamu dapat badge "Pemilik Terverifikasi".',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     if (user?.ownerVerificationStatus != 'approved') ...[
@@ -442,7 +480,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
                                   ),
                                 )
                               : const Icon(Icons.upload_rounded, size: 18),
-                          label: const Text('Kirim Dokumen'),
+                          label: const Text('Ajukan Verifikasi Pemilik'),
                         ),
                       ),
                     ],

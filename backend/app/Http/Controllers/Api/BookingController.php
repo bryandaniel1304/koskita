@@ -22,6 +22,19 @@ class BookingController extends Controller
         return response()->json($bookings);
     }
 
+    /** Detail booking milik penyewa: nomor pengajuan, status, pembayaran, riwayat. */
+    public function show($id, Request $request)
+    {
+        $booking = Booking::with(['kos.owner:id,name', 'activityLogs.changedBy:id,name'])
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($id);
+
+        return response()->json(array_merge($booking->toArray(), [
+            'code' => $booking->code,
+            'history' => $booking->activityLogs->map->toHistoryArray()->values(),
+        ]));
+    }
+
     public function store(Request $request)
     {
         $request->validate([

@@ -154,195 +154,209 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
               itemBuilder: (context, index) {
                 final booking = provider.bookings[index];
                 final color = _statusColor[booking.status] ?? Colors.grey;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: AppTheme.softShadow(opacity: 0.05),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              booking.kos?.name ?? '(kos tidak tersedia)',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14.5,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _statusIcon[booking.status] ??
-                                      Icons.info_rounded,
-                                  size: 12,
-                                  color: color,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _statusLabel[booking.status] ??
-                                      booking.status,
-                                  style: TextStyle(
-                                    color: color,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.event_rounded,
-                            size: 13,
-                            color: AppTheme.muted,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Mulai ${dateFormat.format(booking.startDate)} · ${booking.durationMonths} bulan',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                      if (booking.status != 'rejected' &&
-                          booking.status != 'cancelled') ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(
-                              booking.isPaid
-                                  ? Icons.check_circle_rounded
-                                  : Icons.hourglass_bottom_rounded,
-                              size: 13,
-                              color: booking.isPaid
-                                  ? AppTheme.success
-                                  : AppTheme.muted,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              booking.isPaid
-                                  ? 'Sudah dibayar'
-                                  : 'Belum dibayar ke pemilik',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: booking.isPaid
-                                        ? AppTheme.success
-                                        : AppTheme.muted,
-                                    fontWeight: booking.isPaid
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (booking.notes != null &&
-                          booking.notes!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Catatan: ${booking.notes}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                      if (booking.adminNote != null &&
-                          booking.adminNote!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          'Catatan Admin: ${booking.adminNote}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.primary,
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                      if (booking.status != 'rejected' &&
-                          booking.status != 'cancelled' &&
-                          booking.kos?.ownerId != null) ...[
-                        const SizedBox(height: 12),
+                // Ketuk kartu untuk membuka Rincian Booking (nomor pengajuan,
+                // status pembayaran, riwayat status).
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => context.push('/booking-detail/${booking.id}'),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 14),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: AppTheme.softShadow(opacity: 0.05),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            TextButton.icon(
-                              onPressed: () => context.push(
-                                '/messages/${booking.kos!.ownerId}?kos_id=${booking.kosId}',
-                                extra: booking.kos?.ownerName,
-                              ),
-                              icon: const Icon(
-                                Icons.chat_bubble_outline_rounded,
-                                size: 16,
-                              ),
-                              label: const Text(
-                                'Chat Pemilik',
-                                style: TextStyle(
-                                  fontSize: 12.5,
+                            Expanded(
+                              child: Text(
+                                booking.kos?.name ?? '(kos tidak tersedia)',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w700,
+                                  fontSize: 14.5,
                                 ),
-                              ),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                minimumSize: Size.zero,
                               ),
                             ),
-                            if (booking.status == 'pending' ||
-                                booking.status == 'confirmed')
-                              OutlinedButton(
-                                onPressed: () => _cancel(booking),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppTheme.danger,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 10,
-                                  ),
-                                ),
-                                child: const Text('Batalkan'),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
                               ),
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _statusIcon[booking.status] ??
+                                        Icons.info_rounded,
+                                    size: 12,
+                                    color: color,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _statusLabel[booking.status] ??
+                                        booking.status,
+                                    style: TextStyle(
+                                      color: color,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ] else if (booking.status == 'pending' ||
-                          booking.status == 'confirmed') ...[
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: OutlinedButton(
-                            onPressed: () => _cancel(booking),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppTheme.danger,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
+                        if (booking.code != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              'No. ${booking.code}',
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                            child: const Text('Batalkan'),
                           ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.event_rounded,
+                              size: 13,
+                              color: AppTheme.muted,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Mulai ${dateFormat.format(booking.startDate)} · ${booking.durationMonths} bulan',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ),
+                        if (booking.status != 'rejected' &&
+                            booking.status != 'cancelled') ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Icon(
+                                booking.isPaid
+                                    ? Icons.check_circle_rounded
+                                    : Icons.hourglass_bottom_rounded,
+                                size: 13,
+                                color: booking.isPaid
+                                    ? AppTheme.success
+                                    : AppTheme.muted,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                booking.isPaid
+                                    ? 'Sudah dibayar'
+                                    : 'Belum dibayar ke pemilik',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: booking.isPaid
+                                          ? AppTheme.success
+                                          : AppTheme.muted,
+                                      fontWeight: booking.isPaid
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        if (booking.notes != null &&
+                            booking.notes!.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            'Catatan: ${booking.notes}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                        if (booking.adminNote != null &&
+                            booking.adminNote!.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            'Catatan Admin: ${booking.adminNote}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.primary,
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        if (booking.status != 'rejected' &&
+                            booking.status != 'cancelled' &&
+                            booking.kos?.ownerId != null) ...[
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextButton.icon(
+                                onPressed: () => context.push(
+                                  '/messages/${booking.kos!.ownerId}?kos_id=${booking.kosId}',
+                                  extra: booking.kos?.ownerName,
+                                ),
+                                icon: const Icon(
+                                  Icons.chat_bubble_outline_rounded,
+                                  size: 16,
+                                ),
+                                label: const Text(
+                                  'Chat Pemilik',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  minimumSize: Size.zero,
+                                ),
+                              ),
+                              if (booking.status == 'pending' ||
+                                  booking.status == 'confirmed')
+                                OutlinedButton(
+                                  onPressed: () => _cancel(booking),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppTheme.danger,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 10,
+                                    ),
+                                  ),
+                                  child: const Text('Batalkan'),
+                                ),
+                            ],
+                          ),
+                        ] else if (booking.status == 'pending' ||
+                            booking.status == 'confirmed') ...[
+                          const SizedBox(height: 12),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: OutlinedButton(
+                              onPressed: () => _cancel(booking),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppTheme.danger,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                              ),
+                              child: const Text('Batalkan'),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ).animate(delay: (index.clamp(0, 6) * 45).ms).fadeIn(duration: 260.ms);
               },

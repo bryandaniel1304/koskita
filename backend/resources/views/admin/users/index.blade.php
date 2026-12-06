@@ -25,9 +25,20 @@
         .users-toolbar .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: 0 20px; }
     </style>
     <div class="users-toolbar d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <form method="GET" class="d-flex gap-3 flex-grow-1" style="max-width: 420px;">
+        <form method="GET" class="d-flex gap-3 flex-grow-1" style="max-width: 660px;">
             <input type="hidden" name="role" value="{{ $role }}">
             <input type="text" name="search" value="{{ $search }}" class="form-control fw-normal" placeholder="Cari nama atau email...">
+            <select name="verification" class="form-select fw-normal" style="height:44px;border-radius:8px;max-width:210px;" aria-label="Status verifikasi">
+                <option value="">Semua status verifikasi</option>
+                <option value="email_verified" @selected($verification === 'email_verified')>Surel terverifikasi</option>
+                <option value="email_unverified" @selected($verification === 'email_unverified')>Surel belum terverifikasi</option>
+                @if($role === 'owner')
+                    <option value="none" @selected($verification === 'none')>Pemilik: Belum Mengajukan</option>
+                    <option value="pending" @selected($verification === 'pending')>Pemilik: Menunggu Peninjauan</option>
+                    <option value="approved" @selected($verification === 'approved')>Pemilik: Terverifikasi</option>
+                    <option value="rejected" @selected($verification === 'rejected')>Pemilik: Ditolak</option>
+                @endif
+            </select>
             <button type="submit" class="btn btn-primary-custom"><i class="bi bi-search"></i></button>
         </form>
         <div class="d-flex flex-wrap gap-3">
@@ -42,7 +53,7 @@
                     </a>
                 @endif
             @endif
-            <a href="{{ route('admin.users.export', ['role' => $role]) }}" class="btn btn-outline-secondary">
+            <a href="{{ route('admin.users.export', array_filter(['role' => $role, 'search' => $search, 'verification' => $verification])) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-download"></i> Export CSV
             </a>
         </div>

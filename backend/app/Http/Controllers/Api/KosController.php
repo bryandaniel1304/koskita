@@ -97,8 +97,8 @@ class KosController extends Controller
      * Bandingkan kos berdampingan -- padanan mobile dari fitur
      * "Bandingkan Kos" yang sudah ada di web (lihat WebKosController::compare
      * & catatan kenapa diurutkan di PHP bukan ORDER BY FIELD() SQL, supaya
-     * tidak bergantung pada fungsi khusus satu database). Tidak ada
-     * batas jumlah bisnis -- 50 di bawah murni jaga-jaga anti-abuse.
+     * tidak bergantung pada fungsi khusus satu database). Minimal 2 dan
+     * maksimal Kos::MAX_COMPARE (3) kos, sesuai UC-07 A-3.
      */
     public function compare(Request $request)
     {
@@ -106,6 +106,11 @@ class KosController extends Controller
 
         if (count($ids) < 2) {
             return response()->json(['message' => 'Pilih minimal 2 kos dulu buat dibandingkan.'], 422);
+        }
+
+        // UC-07 A-3 / Skrip 3.4.4: paling banyak 3 kos sekaligus.
+        if (count($ids) > Kos::MAX_COMPARE) {
+            return response()->json(['message' => Kos::compareLimitMessage()], 422);
         }
 
         $koses = Kos::with('facilities', 'rules', 'images', 'roomTypes', self::OWNER_COLUMNS, 'reviews.user:id,name')

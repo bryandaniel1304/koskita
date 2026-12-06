@@ -92,6 +92,21 @@ class OwnerKosProvider with ChangeNotifier {
     }
   }
 
+  /// Sama dengan [updateBookingStatus], tetapi mengembalikan pesan kesalahan
+  /// dari server (mis. "semua kamar sudah penuh", Skrip 7.3.4) atau null bila
+  /// berhasil -- dipakai layar Rincian Booking.
+  Future<String?> updateBookingStatusWithMessage(int id, String status) async {
+    try {
+      await ApiService.put('/owner/bookings/$id', {'status': status});
+      await fetchBookings();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Terjadi kesalahan tak terduga. Coba lagi.';
+    }
+  }
+
   Future<bool> updateBookingStatus(
     int id,
     String status, {
