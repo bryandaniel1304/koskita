@@ -52,30 +52,32 @@ void main() {
     expect(find.textContaining('Langkah 2 dari 4'), findsOneWidget);
   }
 
-  testWidgets('2.1.3: minimum > maksimum ditolak dan tetap di langkah anggaran',
-      (tester) async {
-    await bukaLangkahAnggaran(tester);
+  testWidgets(
+    '2.1.3: minimum > maksimum ditolak dan tetap di langkah anggaran',
+    (tester) async {
+      await bukaLangkahAnggaran(tester);
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Minimum (Rp)'),
-      '3000000',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Maksimum (Rp)'),
-      '1000000',
-    );
-    await tester.pump();
-    await tester.tap(find.text('Lanjut'));
-    await _settle(tester);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Minimum (Rp)'),
+        '3000000',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Maksimum (Rp)'),
+        '1000000',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Lanjut'));
+      await _settle(tester);
 
-    expect(
-      find.text(
-        'Anggaran minimum tidak boleh lebih besar dari anggaran maksimum.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Langkah 2 dari 4'), findsOneWidget);
-  });
+      expect(
+        find.text(
+          'Anggaran minimum tidak boleh lebih besar dari anggaran maksimum.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Langkah 2 dari 4'), findsOneWidget);
+    },
+  );
 
   testWidgets('3.1.4: Rp100.000 sampai Rp200.000 diterima', (tester) async {
     await bukaLangkahAnggaran(tester);

@@ -13,8 +13,7 @@ import 'package:frontend/utils/upload_check.dart';
 
 void main() {
   group('Pesan galat API (UC-02 A-1, batas laju)', () {
-    test('1.2.3: password salah memakai pesan server, bukan sesi berakhir',
-        () {
+    test('1.2.3: password salah memakai pesan server, bukan sesi berakhir', () {
       final e = ApiService.exceptionFor(
         '/login',
         401,
@@ -41,7 +40,10 @@ void main() {
         '{"message":"Token Google tidak valid atau sudah kedaluwarsa."}',
       );
       expect(google.type, ApiErrorType.credentials);
-      expect(google.message, 'Token Google tidak valid atau sudah kedaluwarsa.');
+      expect(
+        google.message,
+        'Token Google tidak valid atau sudah kedaluwarsa.',
+      );
       expect(
         ApiService.exceptionFor('/verify-2fa', 401, '').type,
         ApiErrorType.credentials,
@@ -84,8 +86,11 @@ void main() {
         'Gagal menghubungi server Google. Coba lagi.',
       );
       expect(
-        ApiService.exceptionFor('/kos', 500, '{"message":"Server Error"}')
-            .message,
+        ApiService.exceptionFor(
+          '/kos',
+          500,
+          '{"message":"Server Error"}',
+        ).message,
         'Terjadi kesalahan pada server. Coba lagi nanti.',
       );
     });
@@ -106,8 +111,14 @@ void main() {
 
   group('Pemeriksaan unggahan (UC-03 A-1, UC-13 A-1, UC-17)', () {
     test('2.3.3: berkas bukan gambar ditolak dengan pesan format', () {
-      expect(imageUploadProblem('dokumen.pdf', 12802), kInvalidImageFormatMessage);
-      expect(imageUploadProblem('video.mp4', 900000), kInvalidImageFormatMessage);
+      expect(
+        imageUploadProblem('dokumen.pdf', 12802),
+        kInvalidImageFormatMessage,
+      );
+      expect(
+        imageUploadProblem('video.mp4', 900000),
+        kInvalidImageFormatMessage,
+      );
     });
 
     test('2.3.4: gambar di atas 4 MB ditolak dengan pesan batas ukuran', () {
@@ -193,7 +204,10 @@ void main() {
   group('Formulir pemilik (UC-13 A-1/A-2, UC-15)', () {
     test('7.2.3: harga negatif ditolak', () {
       expect(validateNonNegativePrice('-50000'), 'Harga tidak boleh negatif.');
-      expect(validateNonNegativePrice('abc'), 'Harga harus berupa angka bulat.');
+      expect(
+        validateNonNegativePrice('abc'),
+        'Harga harus berupa angka bulat.',
+      );
       expect(validateNonNegativePrice(''), 'Harga wajib diisi.');
       expect(validateNonNegativePrice('750000'), isNull);
       expect(validateNonNegativeRoomCount('-1'), contains('negatif'));

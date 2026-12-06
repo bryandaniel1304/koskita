@@ -122,7 +122,8 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
         content: Text(
           success
               ? 'Dokumen terkirim, menunggu peninjauan admin.'
-              : authProvider.uploadError ?? 'Gagal mengirim dokumen. Coba lagi.',
+              : authProvider.uploadError ??
+                    'Gagal mengirim dokumen. Coba lagi.',
         ),
       ),
     );

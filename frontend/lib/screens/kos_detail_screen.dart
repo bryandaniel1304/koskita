@@ -138,7 +138,9 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
     final reason = kosProvider.rateError;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(reason == null ? '$action Coba lagi.' : '$action $reason'),
+        content: Text(
+          reason == null ? '$action Coba lagi.' : '$action $reason',
+        ),
         backgroundColor: AppTheme.danger,
       ),
     );

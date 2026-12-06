@@ -268,9 +268,7 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Peta Kos')),
       body: _offline
-          ? _buildErrorView(
-              'Tidak ada koneksi internet.',
-            )
+          ? _buildErrorView('Tidak ada koneksi internet.')
           : provider.errorMessage != null && provider.koses.isEmpty
           ? _buildErrorView(provider.errorMessage!)
           : provider.isLoading && provider.koses.isEmpty

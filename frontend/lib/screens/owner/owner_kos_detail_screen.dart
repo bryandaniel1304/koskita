@@ -164,59 +164,64 @@ class _InfoTab extends StatelessWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Balas ulasan ${review.userName}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (review.comment != null && review.comment!.isNotEmpty) ...[
-              Text(
-                '"${review.comment}"',
-                style: const TextStyle(
-                  fontStyle: FontStyle.italic,
-                  color: Color(0xFF64748B),
-                  fontSize: 13,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text('Balas ulasan ${review.userName}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (review.comment != null && review.comment!.isNotEmpty) ...[
+                Text(
+                  '"${review.comment}"',
+                  style: const TextStyle(
+                    fontStyle: FontStyle.italic,
+                    color: Color(0xFF64748B),
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              TextField(
+                controller: controller,
+                maxLines: 3,
+                maxLength: kReplyMaxLength,
+                // Tidak memotong ketikan: kelebihan karakter ditandai merah dan
+                // ditolak saat Simpan dengan pesan yang jelas.
+                maxLengthEnforcement: MaxLengthEnforcement.none,
+                onChanged: (_) {
+                  if (replyError != null) {
+                    setDialogState(() => replyError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  hintText:
+                      'Tulis balasanmu (kosongkan untuk hapus balasan)...',
+                  errorText: replyError,
+                  errorMaxLines: 3,
                 ),
               ),
-              const SizedBox(height: 12),
             ],
-            TextField(
-              controller: controller,
-              maxLines: 3,
-              maxLength: kReplyMaxLength,
-              // Tidak memotong ketikan: kelebihan karakter ditandai merah dan
-              // ditolak saat Simpan dengan pesan yang jelas.
-              maxLengthEnforcement: MaxLengthEnforcement.none,
-              onChanged: (_) {
-                if (replyError != null) setDialogState(() => replyError = null);
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final error = replyLengthError(controller.text.trim());
+                if (error != null) {
+                  setDialogState(() => replyError = error);
+                  return;
+                }
+                Navigator.pop(context, true);
               },
-              decoration: InputDecoration(
-                hintText: 'Tulis balasanmu (kosongkan untuk hapus balasan)...',
-                errorText: replyError,
-                errorMaxLines: 3,
-              ),
+              child: const Text('Simpan'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final error = replyLengthError(controller.text.trim());
-              if (error != null) {
-                setDialogState(() => replyError = error);
-                return;
-              }
-              Navigator.pop(context, true);
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
       ),
     );
 

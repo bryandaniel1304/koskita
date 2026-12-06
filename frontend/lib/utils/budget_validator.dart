@@ -19,5 +19,4 @@ String? budgetProblem(String minText, String maxText) {
 }
 
 /// Mengubah teks anggaran (boleh bertitik ribuan) menjadi angka.
-int? parseBudget(String text) =>
-    int.tryParse(text.replaceAll('.', '').trim());
+int? parseBudget(String text) => int.tryParse(text.replaceAll('.', '').trim());
