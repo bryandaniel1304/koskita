@@ -118,6 +118,11 @@ class KosProvider with ChangeNotifier {
   bool get isLoadingMore => _isLoadingMore;
   bool get hasMorePages => _hasMorePages;
 
+  /// Jumlah seluruh kos yang cocok dengan pencarian/filter aktif (bukan
+  /// hanya halaman yang sudah dimuat) -- dari `total` paginasi backend.
+  int _totalResults = 0;
+  int get totalResults => _totalResults;
+
   Future<void> fetchKoses({
     String? search,
     String? genderType,
@@ -154,6 +159,7 @@ class KosProvider with ChangeNotifier {
       final decoded = jsonDecode(response.body);
       final List<dynamic> data = decoded['data'];
       _koses = data.map((i) => Kos.fromJson(i)).toList();
+      _totalResults = (decoded['total'] as num?)?.toInt() ?? _koses.length;
       _hasMorePages =
           (decoded['current_page'] ?? 1) < (decoded['last_page'] ?? 1);
       _isShowingCachedKoses = false;

@@ -89,6 +89,7 @@ class NotificationController extends Controller
                 'title' => "Booking $label",
                 'message' => "Pengajuan booking kamu untuk \"$kosName\" telah $label.",
                 'kos_id' => $booking->kos_id,
+                'booking_id' => $booking->id,
                 'created_at' => $booking->updated_at,
             ];
         });
@@ -181,6 +182,7 @@ class NotificationController extends Controller
                     ? "Waktunya bayar sewa \"$kosName\" $when ({$dueDate->translatedFormat('d M Y')})."
                     : "Sewa bulanan untuk \"$kosName\" jatuh tempo $when -- boleh diingatkan ke penyewa.",
                 'kos_id' => $booking->kos_id,
+                'booking_id' => $booking->id,
                 'created_at' => $today,
             ];
         }
@@ -276,6 +278,7 @@ class NotificationController extends Controller
                 'title' => 'Booking Baru Menunggu',
                 'message' => 'Ada pengajuan booking baru untuk "' . ($booking->kos->name ?? 'kos') . '" yang perlu direspons.',
                 'kos_id' => $booking->kos_id,
+                'booking_id' => $booking->id,
                 'created_at' => $booking->created_at,
             ]);
 
@@ -292,6 +295,7 @@ class NotificationController extends Controller
                 'title' => 'Booking Dibatalkan',
                 'message' => ($booking->user->name ?? 'Penyewa') . ' membatalkan pengajuan booking untuk "' . ($booking->kos->name ?? 'kos') . '".',
                 'kos_id' => $booking->kos_id,
+                'booking_id' => $booking->id,
                 'created_at' => $booking->updated_at,
             ]);
 

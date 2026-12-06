@@ -20,8 +20,10 @@ class ReviewController extends Controller
     {
         $request->validate([
             'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'nullable|string|max:1000',
+            'comment' => 'required|string|max:1000',
             'photo' => 'nullable|image|max:4096',
+        ], [
+            'comment.required' => 'Ulasan tidak boleh kosong.',
         ]);
 
         $kos = Kos::findOrFail($kosId);

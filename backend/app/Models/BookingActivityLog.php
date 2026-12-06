@@ -83,4 +83,17 @@ class BookingActivityLog extends Model
     {
         return $this->changedBy?->name ?? $this->actor_name ?? 'Sistem';
     }
+
+    /** Bentuk ringkas untuk API detail booking (aplikasi penyewa & pemilik). */
+    public function toHistoryArray(): array
+    {
+        return [
+            'field' => $this->fieldLabel(),
+            'from' => $this->fromLabel(),
+            'to' => $this->toLabel(),
+            'actor_name' => $this->actorLabel(),
+            'actor_role' => $this->actorRoleLabel(),
+            'created_at' => $this->created_at?->toIso8601String(),
+        ];
+    }
 }

@@ -126,7 +126,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ).user?.role ==
                     'owner';
                 return GestureDetector(
-                      onTap: n.kosId != null
+                      // Skrip 6.2.2: notifikasi booking membuka Rincian
+                      // Booking; notifikasi lain yang terkait kos membuka
+                      // halaman kos tersebut.
+                      onTap: n.bookingId != null
+                          ? () => context.push(
+                              isOwner
+                                  ? '/owner/booking-detail/${n.bookingId}'
+                                  : '/booking-detail/${n.bookingId}',
+                            )
+                          : n.kosId != null
                           ? () => context.push(
                               isOwner
                                   ? '/owner/koses/${n.kosId}'

@@ -18,6 +18,7 @@ import '../config/app_theme.dart';
 import '../utils/haptics.dart';
 import '../utils/undo_snackbar.dart';
 import '../utils/price_format.dart';
+import '../utils/compare_rules.dart';
 import '../widgets/app_network_image.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -78,6 +79,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openComparison(List<Kos> koses) {
+    if (_selectedCompareIds.length < CompareRules.min) {
+      CompareRules.showMessage(context, CompareRules.minMessage);
+      return;
+    }
     final selected = koses
         .where((k) => _selectedCompareIds.contains(k.id))
         .toList();
@@ -1323,6 +1328,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     )
                   else ...[
+                    // UC-07 langkah 4 / Skrip 3.2.2: jumlah hasil pencarian.
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                        child: Text(
+                          '${kosProvider.totalResults > 0 ? kosProvider.totalResults : kosProvider.koses.length} kos ditemukan',
+                          key: const Key('search_result_count'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
                     if (kosProvider.koses.length >= 2)
                       SliverToBoxAdapter(
                         child: Padding(
@@ -1373,15 +1390,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           return GestureDetector(
                                 onTap: _compareMode
                                     ? () {
+                                        // Maksimal 3 kos (UC-07 A-3).
                                         setState(() {
-                                          // Tidak ada batas jumlah lagi -- CompareScreen
-                                          // sudah bisa discroll ke samping berapa pun
-                                          // banyaknya kos yang dipilih.
-                                          if (compareSelected) {
-                                            _selectedCompareIds.remove(kos.id);
-                                          } else {
-                                            _selectedCompareIds.add(kos.id);
-                                          }
+                                          CompareRules.toggle(
+                                            context,
+                                            _selectedCompareIds,
+                                            kos.id,
+                                          );
                                         });
                                       }
                                     : () => context.push('/kos/${kos.id}'),
@@ -1538,12 +1553,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-      bottomNavigationBar: _compareMode && _selectedCompareIds.length >= 2
+      bottomNavigationBar: _compareMode
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: PremiumButton(
-                  label: 'Bandingkan ${_selectedCompareIds.length} Kos',
+                  label:
+                      'Bandingkan ${_selectedCompareIds.length} dari maks ${CompareRules.max} Kos',
                   icon: Icons.compare_arrows_rounded,
                   onPressed: () => _openComparison(kosProvider.koses),
                 ),

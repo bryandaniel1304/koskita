@@ -28,7 +28,11 @@ void main() {
     });
 
     test('defaults role to "user" when missing', () {
-      final user = User.fromJson({'id': 1, 'name': 'Budi', 'email': 'budi@example.com'});
+      final user = User.fromJson({
+        'id': 1,
+        'name': 'Budi',
+        'email': 'budi@example.com',
+      });
 
       expect(user.role, 'user');
     });

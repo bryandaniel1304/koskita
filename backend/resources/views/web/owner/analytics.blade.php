@@ -11,6 +11,21 @@
         </a>
     </div>
 
+    @unless($hasData)
+        <div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i> Data belum tersedia: kos kamu belum pernah dilihat, difavoritkan, dinilai, atau dibooking. Nilai di bawah masih nol.</div>
+    @endunless
+
+    <div class="row g-3 mb-4">
+@foreach([['Dilihat', $summary['views']], ['Difavoritkan', $summary['favorites']], ['Jumlah Rating', $summary['ratings']], ['Rata-rata Rating', $summary['avg_rating']]] as [$label, $value])
+        <div class="col-6 col-lg-3">
+            <div class="card-koskita p-3 text-center h-100">
+                <p class="text-muted small mb-1">{{ $label }}</p>
+                <h5 class="fw-bold mb-0">{{ $value }}</h5>
+            </div>
+        </div>
+@endforeach
+    </div>
+
     <div class="row g-4">
         <div class="col-lg-6">
             <div class="card-koskita p-4 h-100">

@@ -35,27 +35,25 @@ class MobileCompareKosTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function test_comparing_more_than_three_kos_returns_them_all(): void
+    public function test_comparing_three_kos_returns_all_three(): void
     {
-        // Tidak ada batas bisnis lagi -- 10 kos sekaligus harus tetap
-        // muncul semua, bukan cuma 3 yang pertama.
         $user = User::factory()->create();
-        $ids = Kos::factory()->count(10)->create()->pluck('id')->implode(',');
+        $ids = Kos::factory()->count(3)->create()->pluck('id')->implode(',');
 
         $response = $this->actingAs($user, 'sanctum')->getJson("/api/kos/compare?ids={$ids}");
 
         $response->assertOk();
-        $this->assertCount(10, $response->json('koses'));
+        $this->assertCount(3, $response->json('koses'));
     }
 
-    public function test_comparing_is_capped_at_fifty_kos_as_an_anti_abuse_ceiling(): void
+    /** UC-07 A-3 / Skrip 3.4.4: lebih dari 3 kos ditolak dengan pesan batas. */
+    public function test_comparing_more_than_three_kos_is_rejected_with_limit_message(): void
     {
         $user = User::factory()->create();
-        $ids = Kos::factory()->count(55)->create()->pluck('id')->implode(',');
+        $ids = Kos::factory()->count(4)->create()->pluck('id')->implode(',');
 
-        $response = $this->actingAs($user, 'sanctum')->getJson("/api/kos/compare?ids={$ids}");
-
-        $response->assertOk();
-        $this->assertCount(50, $response->json('koses'));
+        $this->actingAs($user, 'sanctum')->getJson("/api/kos/compare?ids={$ids}")
+            ->assertStatus(422)
+            ->assertJsonPath('message', Kos::compareLimitMessage());
     }
 }

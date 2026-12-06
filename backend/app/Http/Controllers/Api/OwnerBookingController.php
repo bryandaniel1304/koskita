@@ -22,6 +22,19 @@ class OwnerBookingController extends Controller
         return response()->json($bookings);
     }
 
+    /** Detail booking masuk (hanya kos milik pemilik yang login). */
+    public function show(Request $request, $id)
+    {
+        $booking = Booking::with(['kos', 'user:id,name,email,phone', 'activityLogs.changedBy:id,name'])
+            ->whereHas('kos', fn ($q) => $q->where('owner_id', $request->user()->id))
+            ->findOrFail($id);
+
+        return response()->json(array_merge($booking->toArray(), [
+            'code' => $booking->code,
+            'history' => $booking->activityLogs->map->toHistoryArray()->values(),
+        ]));
+    }
+
     public function update(Request $request, $id)
     {
         $request->validate([

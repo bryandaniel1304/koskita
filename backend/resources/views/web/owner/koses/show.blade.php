@@ -16,6 +16,10 @@
         </div>
     </div>
 
+    @if($stats['total_views'] == 0 && $stats['total_favorites'] == 0 && $stats['avg_rating'] === null)
+        <div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i> Data belum tersedia: kos ini belum pernah dilihat, difavoritkan, atau dinilai calon penyewa.</div>
+    @endif
+
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
             <div class="card-koskita p-3 text-center h-100">
@@ -32,7 +36,7 @@
         <div class="col-6 col-lg-3">
             <div class="card-koskita p-3 text-center h-100">
                 <p class="text-muted small mb-1">Rating Rata-rata</p>
-                <h5 class="fw-bold mb-0">{{ $stats['avg_rating'] ?? '-' }}</h5>
+                <h5 class="fw-bold mb-0">{{ $stats['avg_rating'] ?? 0 }}</h5>
             </div>
         </div>
         <div class="col-6 col-lg-3">

@@ -99,11 +99,8 @@ class WebKosController extends Controller
      */
     public function compare(Request $request)
     {
-        // Tidak ada batas jumlah kos yang "wajar" secara bisnis -- pengguna
-        // boleh bandingkan sebanyak yang mereka mau, tabelnya sudah bisa
-        // discroll ke samping (lihat .table-responsive di compare.blade.php).
-        // 50 di sini murni jaga-jaga anti-abuse (mis. seseorang comot query
-        // string berisi ratusan id), bukan batas UX.
+        // Minimal 2 dan maksimal Kos::MAX_COMPARE (3) kos, sesuai UC-07 A-3.
+        // Pemotongan 50 di bawah hanya jaga-jaga sebelum pemeriksaan batas.
         // ?ids=1,2 (format tautan) maupun ?ids[]=1&ids[]=2 (form) diterima.
         $raw = $request->query('ids');
         $raw = is_array($raw) ? implode(',', $raw) : (string) $raw;
@@ -111,6 +108,11 @@ class WebKosController extends Controller
 
         if (count($ids) < 2) {
             return redirect()->route('web.kos.index')->withErrors(['compare' => 'Pilih minimal 2 kos dulu buat dibandingkan.']);
+        }
+
+        // UC-07 A-3: paling banyak 3 kos sekaligus.
+        if (count($ids) > Kos::MAX_COMPARE) {
+            return redirect()->route('web.kos.index')->withErrors(['compare' => Kos::compareLimitMessage()]);
         }
 
         // Diurutkan ulang di PHP (bukan ORDER BY FIELD() SQL) supaya kolom
@@ -226,8 +228,10 @@ class WebKosController extends Controller
     {
         $request->validate([
             'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'nullable|string|max:1000',
+            'comment' => 'required|string|max:1000',
             'photo' => 'nullable|image|max:4096',
+        ], [
+            'comment.required' => 'Ulasan tidak boleh kosong.',
         ]);
 
         $kos = Kos::findOrFail($id);

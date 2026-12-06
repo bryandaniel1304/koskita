@@ -18,20 +18,26 @@ void main() {
   late _FakeAuthProvider auth;
 
   Widget app() {
-    final router = GoRouter(routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => confirmAndLogout(context),
-              child: const Text('Keluar'),
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => confirmAndLogout(context),
+                child: const Text('Keluar'),
+              ),
             ),
           ),
         ),
-      ),
-      GoRoute(path: '/login', builder: (context, state) => const Scaffold(body: Text('Halaman Masuk'))),
-    ]);
+        GoRoute(
+          path: '/login',
+          builder: (context, state) =>
+              const Scaffold(body: Text('Halaman Masuk')),
+        ),
+      ],
+    );
 
     return ChangeNotifierProvider<AuthProvider>.value(
       value: auth,
@@ -41,7 +47,9 @@ void main() {
 
   setUp(() => auth = _FakeAuthProvider());
 
-  testWidgets('tapping Keluar asks for confirmation first (UC-08)', (tester) async {
+  testWidgets('tapping Keluar asks for confirmation first (UC-08)', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
@@ -62,7 +70,9 @@ void main() {
     expect(auth.logoutCalls, 0);
   });
 
-  testWidgets('confirming logs out and returns to the login page', (tester) async {
+  testWidgets('confirming logs out and returns to the login page', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();

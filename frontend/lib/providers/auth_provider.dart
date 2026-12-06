@@ -428,6 +428,34 @@ class AuthProvider with ChangeNotifier {
     _setLoading(false);
   }
 
+  /// UC-03: ubah data diri (nama & nomor HP). Mengembalikan null bila
+  /// berhasil; bila gagal, mengembalikan pesan per isian (kunci `name`,
+  /// `phone`) dan/atau `_` untuk pesan umum (mis. koneksi terputus), supaya
+  /// formulir bisa menampilkan kesalahan tepat di isian yang salah.
+  Future<Map<String, String>?> updateAccount({
+    required String name,
+    required String phone,
+  }) async {
+    try {
+      await ApiService.put('/profile/account', {'name': name, 'phone': phone});
+      // Ambil ulang dari GET /profile (bukan dari respons PUT) supaya relasi
+      // profil preferensi tetap ikut termuat.
+      await refreshUser();
+      return null;
+    } on ApiException catch (e) {
+      final fieldErrors = <String, String>{};
+      e.errors?.forEach((key, value) {
+        if (value is List && value.isNotEmpty) {
+          fieldErrors[key] = value.first.toString();
+        }
+      });
+      if (fieldErrors.isEmpty) fieldErrors['_'] = e.message;
+      return fieldErrors;
+    } catch (_) {
+      return {'_': 'Terjadi kesalahan tak terduga. Coba lagi.'};
+    }
+  }
+
   Future<bool> updateProfile(Map<String, dynamic> profileData) async {
     _errorMessage = null;
     _setLoading(true);

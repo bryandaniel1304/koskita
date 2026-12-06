@@ -30,30 +30,23 @@ class WebCompareTest extends TestCase
         $response->assertSessionHasErrors('compare');
     }
 
-    public function test_comparing_more_than_three_kos_shows_them_all(): void
+    public function test_comparing_three_kos_shows_all_three(): void
     {
-        // Tidak ada batas bisnis lagi -- tabelnya sudah bisa discroll ke
-        // samping (.table-responsive), jadi 10 kos sekaligus pun harus tetap
-        // muncul semua, bukan cuma 3 yang pertama.
-        $ids = Kos::factory()->count(10)->create()->pluck('id')->implode(',');
+        $ids = Kos::factory()->count(3)->create()->pluck('id')->implode(',');
 
         $response = $this->get("/bandingkan?ids={$ids}");
 
         $response->assertOk();
-        $response->assertViewHas('koses', function ($koses) {
-            return $koses->count() === 10;
-        });
+        $response->assertViewHas('koses', fn ($koses) => $koses->count() === 3);
     }
 
-    public function test_comparing_is_capped_at_fifty_kos_as_an_anti_abuse_ceiling(): void
+    /** UC-07 A-3: lebih dari 3 kos ditolak dengan pesan batas perbandingan. */
+    public function test_comparing_more_than_three_kos_is_rejected_with_limit_message(): void
     {
-        $ids = Kos::factory()->count(55)->create()->pluck('id')->implode(',');
+        $ids = Kos::factory()->count(4)->create()->pluck('id')->implode(',');
 
-        $response = $this->get("/bandingkan?ids={$ids}");
-
-        $response->assertOk();
-        $response->assertViewHas('koses', function ($koses) {
-            return $koses->count() === 50;
-        });
+        $this->get("/bandingkan?ids={$ids}")
+            ->assertRedirect()
+            ->assertSessionHasErrors(['compare' => Kos::compareLimitMessage()]);
     }
 }

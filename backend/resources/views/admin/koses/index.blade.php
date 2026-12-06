@@ -7,7 +7,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h5 class="fw-bold mb-0 text-secondary">Daftar Kos Terdaftar</h5>
     <div class="d-flex gap-2">
-        <a href="{{ route('admin.koses.export') }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+        <a href="{{ route('admin.koses.export', request()->query()) }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
             <i class="bi bi-download"></i> Export CSV
         </a>
         <a href="{{ route('admin.koses.create') }}" class="btn btn-primary-custom d-flex align-items-center gap-2">
@@ -16,16 +16,44 @@
     </div>
 </div>
 
-<form method="GET" class="d-flex align-items-center gap-2 mb-3" style="max-width: 320px;">
-    <label for="owner_id" class="form-label fw-semibold mb-0 text-nowrap">Pemilik:</label>
-    <select name="owner_id" id="owner_id" class="form-select form-select-sm" onchange="this.form.submit()">
-        <option value="">Semua Pemilik</option>
-        <option value="none" {{ request('owner_id') === 'none' ? 'selected' : '' }}>Tanpa Pemilik (Admin)</option>
-        @foreach($owners as $owner)
-            <option value="{{ $owner->id }}" {{ (string) request('owner_id') === (string) $owner->id ? 'selected' : '' }}>{{ $owner->name }}</option>
-        @endforeach
-    </select>
+<form method="GET" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3">
+        <label for="search" class="form-label fw-semibold small mb-1">Nama kos</label>
+        <input type="text" name="search" id="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Cari nama kos...">
+    </div>
+    <div class="col-md-3">
+        <label for="location" class="form-label fw-semibold small mb-1">Lokasi</label>
+        <select name="location" id="location" class="form-select form-select-sm">
+            <option value="">Semua Lokasi</option>
+            @foreach($locations as $loc)
+                <option value="{{ $loc }}" @selected(request('location') === $loc)>{{ $loc }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="verified" class="form-label fw-semibold small mb-1">Status verifikasi</label>
+        <select name="verified" id="verified" class="form-select form-select-sm">
+            <option value="">Semua</option>
+            <option value="yes" @selected(request('verified') === 'yes')>Terverifikasi</option>
+            <option value="no" @selected(request('verified') === 'no')>Belum terverifikasi</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="owner_id" class="form-label fw-semibold small mb-1">Pemilik</label>
+        <select name="owner_id" id="owner_id" class="form-select form-select-sm">
+            <option value="">Semua Pemilik</option>
+            <option value="none" {{ request('owner_id') === 'none' ? 'selected' : '' }}>Tanpa Pemilik (Admin)</option>
+            @foreach($owners as $owner)
+                <option value="{{ $owner->id }}" {{ (string) request('owner_id') === (string) $owner->id ? 'selected' : '' }}>{{ $owner->name }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary-custom">Saring</button>
+        <a href="{{ route('admin.koses.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
 </form>
+<p class="small text-muted mb-2">Menampilkan {{ $koses->count() }} kos.</p>
 
 <div class="card-custom">
     <div class="table-responsive">

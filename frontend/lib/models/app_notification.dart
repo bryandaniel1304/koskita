@@ -6,6 +6,9 @@ class AppNotification {
   final String title;
   final String message;
   final int? kosId;
+
+  /// Diisi untuk notifikasi booking -- ketukannya membuka Rincian Booking.
+  final int? bookingId;
   final DateTime createdAt;
 
   AppNotification({
@@ -14,6 +17,7 @@ class AppNotification {
     required this.title,
     required this.message,
     this.kosId,
+    this.bookingId,
     required this.createdAt,
   });
 
@@ -24,6 +28,7 @@ class AppNotification {
       title: json['title'] ?? '',
       message: json['message'] ?? '',
       kosId: json['kos_id'],
+      bookingId: json['booking_id'],
       createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
     );
   }

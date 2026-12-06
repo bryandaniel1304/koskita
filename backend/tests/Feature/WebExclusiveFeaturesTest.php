@@ -149,12 +149,25 @@ class WebExclusiveFeaturesTest extends TestCase
         $this->assertFalse($article->isPublished());
     }
 
-    public function test_duplicate_article_titles_get_unique_slugs(): void
+    /** UC-21 / Skrip 9.5.3: judul yang sama persis ditolak dengan pesan. */
+    public function test_duplicate_article_title_is_rejected(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
         $this->actingAs($admin)->post('/admin/articles', ['title' => 'Tips Kos', 'excerpt' => 'A', 'body' => 'A']);
-        $this->actingAs($admin)->post('/admin/articles', ['title' => 'Tips Kos', 'excerpt' => 'B', 'body' => 'B']);
+        $this->actingAs($admin)->post('/admin/articles', ['title' => 'Tips Kos', 'excerpt' => 'B', 'body' => 'B'])
+            ->assertSessionHasErrors(['title' => 'Judul artikel sudah dipakai artikel lain. Gunakan judul yang berbeda.']);
+
+        $this->assertSame(1, Article::where('title', 'Tips Kos')->count());
+    }
+
+    /** Judul berbeda yang menghasilkan alamat tautan sama tetap diberi slug unik. */
+    public function test_titles_with_same_slug_get_unique_slugs(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post('/admin/articles', ['title' => 'Tips Kos', 'excerpt' => 'A', 'body' => 'A']);
+        $this->actingAs($admin)->post('/admin/articles', ['title' => 'Tips Kos!', 'excerpt' => 'B', 'body' => 'B']);
 
         $this->assertDatabaseHas('articles', ['slug' => 'tips-kos']);
         $this->assertDatabaseHas('articles', ['slug' => 'tips-kos-2']);

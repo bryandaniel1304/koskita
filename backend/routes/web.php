@@ -162,6 +162,7 @@ Route::middleware('auth.web')->group(function () {
     Route::post('/2fa/aktifkan/konfirmasi', [WebAuthController::class, 'confirmEnableTwoFactor'])->name('web.2fa.enable.confirm')->middleware('throttle:5,1');
     Route::post('/2fa/nonaktifkan', [WebAuthController::class, 'disableTwoFactor'])->name('web.2fa.disable');
     Route::get('/pengaturan', [WebProfileController::class, 'show'])->name('web.profile');
+    Route::put('/profil/data-diri', [WebProfileController::class, 'updateAccount'])->name('web.account.update');
     Route::post('/notifikasi/preferensi', [WebNotificationPreferencesController::class, 'update'])->name('web.notifications.preferences');
     Route::post('/profil/avatar', [WebAvatarController::class, 'store'])->name('web.avatar.upload');
     Route::delete('/profil/avatar', [WebAvatarController::class, 'destroy'])->name('web.avatar.delete');

@@ -1120,6 +1120,23 @@ class _MatchesTab extends StatelessWidget {
                           .toList(),
                     ),
                   ],
+                  const SizedBox(height: 10),
+                  // UC-16 S-1 f / Skrip 7.6.2: pemilik dapat menghubungi calon
+                  // penyewa yang cocok melalui pesan.
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push(
+                        '/messages/${match.userId}',
+                        extra: match.name,
+                      ),
+                      icon: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 16,
+                      ),
+                      label: const Text('Hubungi'),
+                    ),
+                  ),
                 ],
               ),
             );
