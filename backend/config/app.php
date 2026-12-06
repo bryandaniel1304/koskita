@@ -78,7 +78,11 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // KosKita hanya berbahasa Indonesia (aplikasi, situs, portal pemilik,
+    // panel admin). Ditetapkan langsung, bukan dari .env, supaya pesan
+    // validasi tidak kembali berbahasa Inggris bila APP_LOCALE di server
+    // masih bernilai bawaan "en".
+    'locale' => 'id',
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

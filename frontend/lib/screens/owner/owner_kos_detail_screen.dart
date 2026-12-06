@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +15,7 @@ import '../../widgets/kos_location_map.dart';
 import '../../widgets/weekly_activity_chart.dart';
 import '../../widgets/skeleton_box.dart';
 import '../../utils/price_format.dart';
+import '../../utils/text_limits.dart';
 import '../../widgets/app_network_image.dart';
 
 /// Detail satu kos milik pemilik: pratinjau lengkap persis yang dilihat
@@ -155,11 +157,13 @@ class _InfoTab extends StatelessWidget {
 
   Future<void> _showReplyDialog(BuildContext context, Review review) async {
     final controller = TextEditingController(text: review.ownerReply ?? '');
+    String? replyError;
     final provider = Provider.of<OwnerKosProvider>(context, listen: false);
 
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Balas ulasan ${review.userName}'),
         content: Column(
@@ -180,9 +184,17 @@ class _InfoTab extends StatelessWidget {
             TextField(
               controller: controller,
               maxLines: 3,
-              maxLength: 1000,
-              decoration: const InputDecoration(
+              maxLength: kReplyMaxLength,
+              // Tidak memotong ketikan: kelebihan karakter ditandai merah dan
+              // ditolak saat Simpan dengan pesan yang jelas.
+              maxLengthEnforcement: MaxLengthEnforcement.none,
+              onChanged: (_) {
+                if (replyError != null) setDialogState(() => replyError = null);
+              },
+              decoration: InputDecoration(
                 hintText: 'Tulis balasanmu (kosongkan untuk hapus balasan)...',
+                errorText: replyError,
+                errorMaxLines: 3,
               ),
             ),
           ],
@@ -193,10 +205,18 @@ class _InfoTab extends StatelessWidget {
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              final error = replyLengthError(controller.text.trim());
+              if (error != null) {
+                setDialogState(() => replyError = error);
+                return;
+              }
+              Navigator.pop(context, true);
+            },
             child: const Text('Simpan'),
           ),
         ],
+      ),
       ),
     );
 

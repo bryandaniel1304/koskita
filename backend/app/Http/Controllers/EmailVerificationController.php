@@ -19,7 +19,7 @@ class EmailVerificationController extends Controller
         $user = User::findOrFail($id);
 
         if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-            abort(403, 'Link verifikasi tidak valid.');
+            return response()->view('errors.link-invalid', [], 403);
         }
 
         $alreadyVerified = $user->hasVerifiedEmail();

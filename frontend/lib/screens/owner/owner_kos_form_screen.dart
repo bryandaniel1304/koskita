@@ -9,6 +9,8 @@ import '../../config/app_theme.dart';
 import '../../widgets/premium_button.dart';
 import '../../widgets/location_picker_field.dart';
 import '../../widgets/app_network_image.dart';
+import '../../utils/upload_check.dart';
+import '../../utils/form_validators.dart';
 
 class OwnerKosFormScreen extends StatefulWidget {
   final Kos? kos;
@@ -84,9 +86,33 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   }
 
   Future<void> _pickPhotos() async {
-    final picked = await ImagePicker().pickMultiImage(imageQuality: 80);
-    if (picked.isEmpty) return;
-    setState(() => _newPhotos.addAll(picked));
+    // pickMultipleMedia supaya berkas selain gambar ikut bisa dipilih lalu
+    // ditolak dengan pesan yang jelas, bukan disembunyikan galeri.
+    final picked = await ImagePicker().pickMultipleMedia(imageQuality: 80);
+    if (picked.isEmpty || !mounted) return;
+    final accepted = <XFile>[];
+    final problems = <String>{};
+    for (final file in picked) {
+      final problem = await checkImageUpload(file);
+      if (problem == null) {
+        accepted.add(file);
+      } else {
+        problems.add(problem);
+      }
+    }
+    if (!mounted) return;
+    if (accepted.isNotEmpty) setState(() => _newPhotos.addAll(accepted));
+    if (problems.isNotEmpty) {
+      final skipped = picked.length - accepted.length;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '$skipped berkas tidak ditambahkan. ${problems.join(' ')}',
+          ),
+          backgroundColor: AppTheme.danger,
+        ),
+      );
+    }
   }
 
   Future<void> _deleteExistingImage(int imageId) async {
@@ -133,17 +159,21 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Harga per Bulan (Rp)',
                 ),
-                keyboardType: TextInputType.number,
-                validator: (v) =>
-                    (int.tryParse(v ?? '') == null) ? 'Harus angka' : null,
+                // signed: true supaya tanda minus tersedia di papan ketik;
+                // harga negatif ditolak validator dengan pesan yang jelas.
+                keyboardType: const TextInputType.numberWithOptions(
+                  signed: true,
+                ),
+                validator: validateNonNegativePrice,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: roomsController,
                 decoration: const InputDecoration(labelText: 'Jumlah Kamar'),
-                keyboardType: TextInputType.number,
-                validator: (v) =>
-                    (int.tryParse(v ?? '') == null) ? 'Harus angka' : null,
+                keyboardType: const TextInputType.numberWithOptions(
+                  signed: true,
+                ),
+                validator: validateNonNegativeRoomCount,
               ),
             ],
           ),
@@ -343,12 +373,13 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                     flex: 2,
                     child: TextFormField(
                       controller: _priceController,
-                      keyboardType: TextInputType.number,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        signed: true,
+                      ),
                       decoration: const InputDecoration(
                         labelText: 'Harga per Bulan (Rp)',
                       ),
-                      validator: (v) =>
-                          v == null || v.isEmpty ? 'Wajib diisi' : null,
+                      validator: validateNonNegativePrice,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -362,12 +393,7 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
                             ? '${widget.kos!.occupiedRooms} terisi'
                             : null,
                       ),
-                      validator: (v) {
-                        if (v == null || v.isEmpty) return 'Wajib diisi';
-                        final n = int.tryParse(v);
-                        if (n == null || n < 1) return 'Min. 1';
-                        return null;
-                      },
+                      validator: validateKosTotalRooms,
                     ),
                   ),
                 ],
