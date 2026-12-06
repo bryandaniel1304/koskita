@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @section('title', 'Edit Artikel')
 @section('page_name', 'Edit Artikel')

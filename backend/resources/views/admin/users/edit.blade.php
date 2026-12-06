@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @php($isTenant = $targetUser->role === 'user')
 @section('title', $isTenant ? 'Ubah Data Responden' : 'Ubah Data Pengguna')

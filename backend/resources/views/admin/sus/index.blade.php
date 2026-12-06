@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @section('title', 'Kuesioner SUS')
 @section('page_name', 'Hasil Kuesioner SUS')

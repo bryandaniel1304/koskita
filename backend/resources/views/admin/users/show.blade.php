@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @section('title', $targetUser->role === 'owner' ? 'Detail Pemilik' : 'Detail Responden')
 @section('page_name', ($targetUser->role === 'owner' ? 'Detail Pemilik: ' : 'Detail Responden: ') . $targetUser->name)

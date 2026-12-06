@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @section('title', 'Ubah Jawaban SUS')
 @section('page_name', 'Ubah Jawaban SUS: ' . $response->respondent_name)

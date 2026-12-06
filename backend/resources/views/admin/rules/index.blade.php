@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@section('tampil_error_sendiri', '1')
 
 @section('title', 'Fasilitas & Aturan')
 @section('page_name', 'Kelola Aturan')
