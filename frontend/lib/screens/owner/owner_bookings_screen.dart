@@ -44,6 +44,35 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
 
   Future<void> _respond(int id, String status) async {
     final provider = Provider.of<OwnerKosProvider>(context, listen: false);
+    // "Tandai Selesai" muncul tepat di posisi tombol "Konfirmasi" setelah
+    // booking dikonfirmasi, jadi ketukan ganda bisa langsung menyelesaikan
+    // booking. Minta persetujuan dulu sebelum menandai selesai.
+    if (status == 'completed') {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text('Tandai Selesai?'),
+          content: const Text(
+            'Booking ini akan ditandai selesai dan kamarnya kembali '
+            'tersedia. Pastikan masa sewa memang sudah berakhir.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Tandai Selesai'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
     final success = await provider.updateBookingStatus(id, status);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

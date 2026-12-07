@@ -182,7 +182,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
               maxLines: 3,
               decoration: const InputDecoration(
                 hintText:
-                    'Mis. rencana pindah tanggal berapa, pertanyaan untuk admin, dll.',
+                    'Mis. rencana pindah tanggal berapa, pertanyaan untuk pemilik kos, dll.',
               ),
             ),
             const SizedBox(height: 30),
