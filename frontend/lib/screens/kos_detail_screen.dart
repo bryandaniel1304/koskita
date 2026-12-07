@@ -84,7 +84,11 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
       widget.kosId,
       isFavorite: !currentFavorite,
     );
-    if (!success || !mounted) return;
+    if (!mounted) return;
+    if (!success) {
+      _showRateError(kosProvider, 'Gagal mengubah favorit.');
+      return;
+    }
 
     if (currentFavorite) {
       // Baru saja DIHAPUS dari favorit -- ini yang paling sering kepencet
@@ -128,22 +132,39 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
     );
   }
 
+  /// Rating/favorit gagal (mis. tanpa internet): beri tahu pengguna; nilai
+  /// lama tetap tampil karena layar membaca interaksi dari server.
+  void _showRateError(KosProvider kosProvider, String action) {
+    final reason = kosProvider.rateError;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          reason == null ? '$action Coba lagi.' : '$action $reason',
+        ),
+        backgroundColor: AppTheme.danger,
+      ),
+    );
+  }
+
   void _setRating(int rating) async {
     Haptics.selection();
     final kosProvider = Provider.of<KosProvider>(context, listen: false);
     final success = await kosProvider.rateKos(widget.kosId, rating: rating);
-    if (success && mounted) {
-      Haptics.success();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Terima kasih! Rekomendasimu sudah diperbarui berdasarkan rating ini.',
-          ),
-          backgroundColor: AppTheme.success,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    if (!mounted) return;
+    if (!success) {
+      _showRateError(kosProvider, 'Gagal menyimpan rating.');
+      return;
     }
+    Haptics.success();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text(
+          'Terima kasih! Rekomendasimu sudah diperbarui berdasarkan rating ini.',
+        ),
+        backgroundColor: AppTheme.success,
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   Future<void> _showReviewDialog() async {
@@ -1597,9 +1618,20 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
                       icon: kos.availableRooms > 0
                           ? Icons.calendar_month_rounded
                           : null,
+                      // Kos penuh: tombol tetap bisa ditekan supaya pengguna
+                      // mendapat alasan penolakan dan saran daftar tunggu.
                       onPressed: kos.availableRooms > 0
                           ? () => context.push('/booking/new', extra: kos)
-                          : null,
+                          : () => ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Booking tidak bisa diajukan karena semua kamar sedang terisi. '
+                                  'Tekan "Beri Tahu Saya Saat Tersedia" untuk masuk daftar tunggu.',
+                                ),
+                                backgroundColor: AppTheme.danger,
+                                duration: Duration(seconds: 4),
+                              ),
+                            ),
                     ),
                   ),
                 ],

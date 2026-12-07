@@ -559,7 +559,14 @@ class KosProvider with ChangeNotifier {
     }
   }
 
+  String? _rateError;
+
+  /// Pesan galat terakhir dari [rateKos] (rating atau favorit), mis. saat
+  /// tidak ada koneksi. Nilai lama di layar tidak berubah bila gagal.
+  String? get rateError => _rateError;
+
   Future<bool> rateKos(int id, {int? rating, bool? isFavorite}) async {
+    _rateError = null;
     try {
       final Map<String, dynamic> body = {};
       if (rating != null) body['rating'] = rating;
@@ -574,9 +581,13 @@ class KosProvider with ChangeNotifier {
       await fetchRecommendations();
       notifyListeners();
       return true;
-    } on ApiException catch (_) {
+    } on ApiException catch (e) {
+      _rateError = e.message;
+      notifyListeners();
       return false;
     } catch (_) {
+      _rateError = _unexpectedErrorMessage;
+      notifyListeners();
       return false;
     }
   }

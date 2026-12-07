@@ -43,8 +43,11 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
     setState(() => _isUploadingAvatar = false);
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal mengunggah foto profil. Coba lagi.'),
+        SnackBar(
+          content: Text(
+            authProvider.uploadError ??
+                'Gagal mengunggah foto profil. Coba lagi.',
+          ),
           backgroundColor: AppTheme.danger,
         ),
       );
@@ -119,7 +122,8 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
         content: Text(
           success
               ? 'Dokumen terkirim, menunggu peninjauan admin.'
-              : 'Gagal mengirim dokumen. Coba lagi.',
+              : authProvider.uploadError ??
+                    'Gagal mengirim dokumen. Coba lagi.',
         ),
       ),
     );
@@ -140,7 +144,7 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
         content: Text(
           success
               ? 'Kode QRIS berhasil disimpan.'
-              : 'Gagal menyimpan QRIS. Coba lagi.',
+              : authProvider.uploadError ?? 'Gagal menyimpan QRIS. Coba lagi.',
         ),
       ),
     );

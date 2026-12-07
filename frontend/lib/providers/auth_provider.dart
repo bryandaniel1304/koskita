@@ -40,6 +40,12 @@ class AuthProvider with ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String? get pendingTwoFactorEmail => _pendingTwoFactorEmail;
 
+  String? _uploadError;
+
+  /// Pesan galat unggahan terakhir (avatar, dokumen, QRIS) dari server,
+  /// mis. batas ukuran atau format. Null bila sebabnya tidak diketahui.
+  String? get uploadError => _uploadError;
+
   void _setLoading(bool value) {
     _isLoading = value;
     notifyListeners();
@@ -104,6 +110,7 @@ class AuthProvider with ChangeNotifier {
   /// Kirim dokumen identitas untuk badge "Pemilik Terverifikasi" -- ditinjau
   /// admin, hasilnya dilihat lewat refreshUser() setelah dikirim.
   Future<bool> submitOwnerVerification(XFile document) async {
+    _uploadError = null;
     try {
       await ApiService.multipart(
         'POST',
@@ -114,14 +121,17 @@ class AuthProvider with ChangeNotifier {
       );
       await refreshUser();
       return true;
-    } on ApiException catch (_) {
+    } on ApiException catch (e) {
+      _uploadError = uploadErrorMessage(e);
       return false;
     } catch (_) {
+      _uploadError = null;
       return false;
     }
   }
 
   Future<bool> uploadQris(XFile qris) async {
+    _uploadError = null;
     try {
       await ApiService.multipart(
         'POST',
@@ -132,9 +142,11 @@ class AuthProvider with ChangeNotifier {
       );
       await refreshUser();
       return true;
-    } on ApiException catch (_) {
+    } on ApiException catch (e) {
+      _uploadError = uploadErrorMessage(e);
       return false;
     } catch (_) {
+      _uploadError = null;
       return false;
     }
   }
@@ -154,6 +166,7 @@ class AuthProvider with ChangeNotifier {
   /// Foto profil -- dipakai penyewa MAUPUN pemilik (beda dari QRIS/
   /// verifikasi yang khusus pemilik).
   Future<bool> uploadAvatar(XFile avatar) async {
+    _uploadError = null;
     try {
       await ApiService.multipart(
         'POST',
@@ -164,9 +177,11 @@ class AuthProvider with ChangeNotifier {
       );
       await refreshUser();
       return true;
-    } on ApiException catch (_) {
+    } on ApiException catch (e) {
+      _uploadError = uploadErrorMessage(e);
       return false;
     } catch (_) {
+      _uploadError = null;
       return false;
     }
   }
@@ -210,9 +225,7 @@ class AuthProvider with ChangeNotifier {
       unawaited(FcmService.registerCurrentToken());
       return LoginResult.success;
     } on ApiException catch (e) {
-      _errorMessage = e.type == ApiErrorType.unknown
-          ? 'Email atau password salah.'
-          : e.message;
+      _errorMessage = e.message;
       return LoginResult.failed;
     } catch (_) {
       _errorMessage = 'Terjadi kesalahan tak terduga. Coba lagi.';

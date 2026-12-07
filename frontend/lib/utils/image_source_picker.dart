@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../config/app_theme.dart';
+import 'upload_check.dart';
 
 /// Tanya dulu "Ambil Foto" atau "Pilih dari Galeri" sebelum buka
 /// image_picker -- dipakai di form yang butuh foto dokumen (verifikasi
@@ -56,5 +57,25 @@ Future<XFile?> pickImageWithSourceChoice(
   );
 
   if (source == null || !context.mounted) return null;
-  return ImagePicker().pickImage(source: source, imageQuality: 85);
+  final XFile? picked;
+  if (source == ImageSource.gallery) {
+    // pickMedia (bukan pickImage) supaya berkas selain gambar (mis. video)
+    // tetap bisa dipilih lalu ditolak dengan pesan format yang jelas lewat
+    // checkImageUpload, alih-alih disembunyikan diam-diam oleh galeri.
+    picked = await ImagePicker().pickMedia(imageQuality: 85);
+  } else {
+    picked = await ImagePicker().pickImage(source: source, imageQuality: 85);
+  }
+  if (picked == null || !context.mounted) return null;
+
+  final problem = await checkImageUpload(picked);
+  if (problem != null) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(problem), backgroundColor: AppTheme.danger),
+      );
+    }
+    return null;
+  }
+  return picked;
 }

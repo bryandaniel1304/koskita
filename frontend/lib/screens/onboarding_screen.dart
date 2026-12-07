@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -8,6 +10,9 @@ import '../providers/auth_provider.dart';
 import '../providers/kos_provider.dart';
 import '../config/app_theme.dart';
 import '../services/api_service.dart';
+import '../services/onboarding_draft.dart';
+import '../utils/budget_validator.dart';
+import '../utils/price_format.dart';
 
 class OnboardingScreen extends StatefulWidget {
   /// true kalau layar ini dibuka langsung setelah registrasi (alur cold-start
@@ -29,6 +34,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String? _preferredLocation;
 
   RangeValues _budgetRange = const RangeValues(1000000, 3000000);
+
+  // Isian angka anggaran (sumber data yang dikirim ke server). Penggeser di
+  // atasnya hanya jalan pintas; nilai di luar rentang penggeser tetap bisa
+  // diketik di sini.
+  final _budgetMinController = TextEditingController(text: '1000000');
+  final _budgetMaxController = TextEditingController(text: '3000000');
+  String? _budgetError;
+
+  // Draf isian (UC-05): hanya untuk pengisian pertama setelah pendaftaran.
+  bool _draftReady = false;
+  Timer? _draftTimer;
 
   // Diambil dari GET /api/meta?limit=10, TIDAK ditulis tetap di sini.
   //
@@ -95,6 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _prefillFromExistingProfile() {
+    if (!mounted) return;
     // Kalau dibuka dari "Edit Profil Preferensi" di layar Profil (bukan
     // registrasi baru), isi ulang semua pilihan dari profil yang sudah
     // ada -- sebelumnya form ini SELALU kosong meski buka untuk edit,
@@ -112,13 +129,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             _gender = profile.gender;
             _occupation = profile.occupation;
             _preferredLocation = profile.preferredLocation;
-            // Clamp ke batas RangeSlider (500rb-6jt) -- jaga-jaga kalau
-            // data lama pernah tersimpan di luar rentang itu, supaya
-            // tidak memicu assertion error dari RangeSlider.
-            _budgetRange = RangeValues(
-              profile.budgetMin.toDouble().clamp(500000, 6000000),
-              profile.budgetMax.toDouble().clamp(500000, 6000000),
-            );
+            // Isian angka memakai nilai profil apa adanya; penggeser
+            // hanya mengikuti bila nilainya berada di rentang 500rb-6jt.
+            _budgetMinController.text = profile.budgetMin.toString();
+            _budgetMaxController.text = profile.budgetMax.toString();
+            _syncSliderFromFields();
             _preferredFacilities
               ..clear()
               ..addAll(
@@ -130,13 +145,112 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           });
         });
       }
+    } else {
+      _restoreDraft();
     }
   }
 
   @override
   void dispose() {
+    _draftTimer?.cancel();
     _pageController.dispose();
+    _budgetMinController.dispose();
+    _budgetMaxController.dispose();
     super.dispose();
+  }
+
+  /// Setiap perubahan isian ikut menjadwalkan penyimpanan draf.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _scheduleDraftSave();
+  }
+
+  int? get _userId =>
+      Provider.of<AuthProvider>(context, listen: false).user?.id;
+
+  void _scheduleDraftSave() {
+    if (!_draftReady || !widget.fromRegistration) return;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 400), () {
+      final userId = _userId;
+      if (userId == null) return;
+      OnboardingDraft.save(
+        userId,
+        OnboardingDraft(
+          gender: _gender,
+          occupation: _occupation,
+          preferredLocation: _preferredLocation,
+          budgetMin: _budgetMinController.text,
+          budgetMax: _budgetMaxController.text,
+          facilities: List.of(_preferredFacilities),
+          rules: List.of(_preferredRules),
+          page: _currentPageIndex,
+        ),
+      );
+    });
+  }
+
+  Future<void> _restoreDraft() async {
+    final userId = _userId;
+    final draft = userId == null ? null : await OnboardingDraft.load(userId);
+    if (!mounted) return;
+    if (draft != null) {
+      setState(() {
+        _gender = draft.gender;
+        _occupation = draft.occupation;
+        _preferredLocation = draft.preferredLocation;
+        if (draft.budgetMin.isNotEmpty) {
+          _budgetMinController.text = draft.budgetMin;
+        }
+        if (draft.budgetMax.isNotEmpty) {
+          _budgetMaxController.text = draft.budgetMax;
+        }
+        _syncSliderFromFields();
+        _preferredFacilities
+          ..clear()
+          ..addAll(draft.facilities.where(_allFacilities.contains));
+        _preferredRules
+          ..clear()
+          ..addAll(draft.rules.where(_allRules.contains));
+      });
+      final page = draft.page.clamp(0, 3);
+      if (page > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _pageController.hasClients) {
+            _pageController.jumpToPage(page);
+          }
+        });
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Isian sebelumnya dimuat kembali.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+    _draftReady = true;
+  }
+
+  /// Penggeser mengikuti isian angka selama nilainya bisa digambarkan.
+  void _syncSliderFromFields() {
+    final min = parseBudget(_budgetMinController.text);
+    final max = parseBudget(_budgetMaxController.text);
+    if (min == null || max == null || min > max) return;
+    _budgetRange = RangeValues(
+      min.toDouble().clamp(500000, 6000000),
+      max.toDouble().clamp(500000, 6000000),
+    );
+  }
+
+  /// Memeriksa anggaran; bila tidak wajar, pesan tampil di bawah isian.
+  bool _validateBudget() {
+    final problem = budgetProblem(
+      _budgetMinController.text,
+      _budgetMaxController.text,
+    );
+    setState(() => _budgetError = problem);
+    return problem == null;
   }
 
   /// Bungkus pilihan yang datanya berasal dari server: tampilkan indikator
@@ -178,14 +292,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
 
+    if (!_validateBudget()) {
+      _pageController.animateToPage(
+        1,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+      return;
+    }
+
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final kosProvider = Provider.of<KosProvider>(context, listen: false);
 
     final success = await authProvider.updateProfile({
       'gender': _gender,
       'occupation': _occupation,
-      'budget_min': _budgetRange.start.round(),
-      'budget_max': _budgetRange.end.round(),
+      'budget_min': parseBudget(_budgetMinController.text),
+      'budget_max': parseBudget(_budgetMaxController.text),
       'preferred_facilities': _preferredFacilities,
       'preferred_rules': _preferredRules,
       'preferred_location': _preferredLocation,
@@ -194,6 +317,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
 
     if (success) {
+      _draftTimer?.cancel();
+      _draftReady = false;
+      final userId = _userId;
+      if (userId != null) await OnboardingDraft.clear(userId);
       // Muat ulang rekomendasi berdasarkan profil baru
       await kosProvider.fetchRecommendations();
       if (!mounted) return;
@@ -212,8 +339,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  String _formatRupiah(double value) {
-    return 'Rp ${(value / 1000000).toStringAsFixed(1)} jt';
+  Widget _budgetField({
+    required TextEditingController controller,
+    required String label,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
+        errorText: _budgetError == null ? null : '',
+        errorStyle: const TextStyle(height: 0, fontSize: 0),
+      ),
+      onChanged: (_) => setState(() {
+        _budgetError = null;
+        _syncSliderFromFields();
+      }),
+    );
+  }
+
+  String _budgetSummary() {
+    final min = parseBudget(_budgetMinController.text);
+    final max = parseBudget(_budgetMaxController.text);
+    if (min == null || max == null) return '-';
+    return '${formatKosPrice(min)} - ${formatKosPrice(max)}';
   }
 
   Widget _sectionCard({
@@ -552,7 +703,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${_formatRupiah(_budgetRange.start)} - ${_formatRupiah(_budgetRange.end)}',
+                                    _budgetSummary(),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w800,
                                       color: AppTheme.primary,
@@ -574,10 +725,49 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   min: 500000,
                                   max: 6000000,
                                   divisions: 11,
-                                  onChanged: (values) =>
-                                      setState(() => _budgetRange = values),
+                                  onChanged: (values) => setState(() {
+                                    _budgetRange = values;
+                                    _budgetMinController.text = values.start
+                                        .round()
+                                        .toString();
+                                    _budgetMaxController.text = values.end
+                                        .round()
+                                        .toString();
+                                    _budgetError = null;
+                                  }),
                                 ),
                               ),
+                              const SizedBox(height: 8),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: _budgetField(
+                                      controller: _budgetMinController,
+                                      label: 'Minimum (Rp)',
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _budgetField(
+                                      controller: _budgetMaxController,
+                                      label: 'Maksimum (Rp)',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (_budgetError != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: Text(
+                                    _budgetError!,
+                                    key: const Key('budget_error'),
+                                    style: const TextStyle(
+                                      color: AppTheme.danger,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -702,6 +892,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ? null
                             : () {
                                 if (_currentPageIndex < 3) {
+                                  if (_currentPageIndex == 1 &&
+                                      !_validateBudget()) {
+                                    return;
+                                  }
                                   if (_currentPageIndex == 0 &&
                                       (_gender == null ||
                                           _occupation == null ||

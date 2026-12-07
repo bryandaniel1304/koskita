@@ -37,7 +37,7 @@ class WebBookingController extends Controller
 
         if (!$kos->hasAvailableRoom()) {
             return back()->withErrors([
-                'booking' => 'Maaf, semua kamar di kos ini sedang penuh. Coba cari kos lain atau hubungi pemiliknya langsung.',
+                'booking' => 'Maaf, semua kamar di kos ini sedang penuh. Tekan "Beri Tahu Saya Saat Tersedia" untuk masuk daftar tunggu, atau cari kos lain.',
             ]);
         }
 

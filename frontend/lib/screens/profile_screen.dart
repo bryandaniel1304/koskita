@@ -50,8 +50,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _isUploadingAvatar = false);
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal mengunggah foto profil. Coba lagi.'),
+        SnackBar(
+          content: Text(
+            authProvider.uploadError ??
+                'Gagal mengunggah foto profil. Coba lagi.',
+          ),
           backgroundColor: AppTheme.danger,
         ),
       );

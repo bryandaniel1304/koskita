@@ -1,0 +1,13 @@
+{
+    "(and :count more error)": "(dan :count kesalahan lainnya)",
+    "(and :count more errors)": "(dan :count kesalahan lainnya)",
+    "Showing": "Menampilkan",
+    "to": "sampai",
+    "of": "dari",
+    "results": "hasil",
+    "Pagination Navigation": "Navigasi Halaman",
+    "Go to page :page": "Ke halaman :page",
+    "« Previous": "« Sebelumnya",
+    "Next »": "Berikutnya »",
+    "This action is unauthorized.": "Kamu tidak berwenang melakukan tindakan ini."
+}

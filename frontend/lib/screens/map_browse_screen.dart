@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -39,6 +41,8 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
   Kos? _selectedKos;
   double _zoom = _initialZoom;
   _MapFilter _filter = _MapFilter.semua;
+  bool _offline = false;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   @override
   void initState() {
@@ -47,6 +51,98 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
       final provider = Provider.of<KosProvider>(context, listen: false);
       if (provider.koses.isEmpty) provider.fetchKoses();
     });
+    _checkConnectivity();
+    try {
+      _connectivitySub = Connectivity().onConnectivityChanged.listen(
+        _applyConnectivity,
+        onError: (_) {},
+      );
+    } catch (_) {
+      // Plugin tidak tersedia (mis. saat uji widget).
+    }
+  }
+
+  @override
+  void dispose() {
+    _connectivitySub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkConnectivity() async {
+    try {
+      _applyConnectivity(await Connectivity().checkConnectivity());
+    } catch (_) {
+      // Plugin tidak tersedia (mis. saat uji widget) -- anggap daring.
+    }
+  }
+
+  void _applyConnectivity(List<ConnectivityResult> results) {
+    final offline =
+        results.isEmpty || results.every((r) => r == ConnectivityResult.none);
+    if (!mounted || offline == _offline) return;
+    setState(() => _offline = offline);
+  }
+
+  Future<void> _retry() async {
+    await _checkConnectivity();
+    if (!mounted || _offline) return;
+    await Provider.of<KosProvider>(context, listen: false).fetchKoses();
+  }
+
+  /// Peta butuh internet untuk ubin peta dan data kos. Tanpa koneksi (atau
+  /// bila data kos gagal dimuat) tampilkan pesan galat beserta saran
+  /// memakai tampilan daftar, bukan peta kosong tanpa penjelasan.
+  Widget _buildErrorView(String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.wifi_off_rounded,
+              size: 56,
+              color: AppTheme.danger,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Peta tidak dapat dimuat',
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$message Sementara itu, kamu bisa memakai tampilan daftar kos di Beranda.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _retry,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Coba Lagi'),
+                ),
+                FilledButton.icon(
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/home');
+                    }
+                  },
+                  icon: const Icon(Icons.list_rounded),
+                  label: const Text('Lihat Daftar Kos'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Titik kos di peta -- pakai koordinat presisi kalau ada, kalau tidak
@@ -171,7 +267,11 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Peta Kos')),
-      body: provider.isLoading && provider.koses.isEmpty
+      body: _offline
+          ? _buildErrorView('Tidak ada koneksi internet.')
+          : provider.errorMessage != null && provider.koses.isEmpty
+          ? _buildErrorView(provider.errorMessage!)
+          : provider.isLoading && provider.koses.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : Stack(
               children: [

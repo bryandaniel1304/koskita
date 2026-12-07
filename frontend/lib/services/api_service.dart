@@ -39,7 +39,7 @@ class ApiService {
   }
 
   static Future<http.Response> get(String endpoint) async {
-    return _handle(() async {
+    return _handle(endpoint, () async {
       final headers = await getHeaders();
       return http
           .get(Uri.parse('$baseUrl$endpoint'), headers: headers)
@@ -51,7 +51,7 @@ class ApiService {
     String endpoint,
     Map<String, dynamic> body,
   ) async {
-    return _handle(() async {
+    return _handle(endpoint, () async {
       final headers = await getHeaders();
       return http
           .post(
@@ -67,7 +67,7 @@ class ApiService {
     String endpoint,
     Map<String, dynamic> body,
   ) async {
-    return _handle(() async {
+    return _handle(endpoint, () async {
       final headers = await getHeaders();
       return http
           .put(
@@ -88,7 +88,7 @@ class ApiService {
     String endpoint, [
     Map<String, dynamic>? body,
   ]) async {
-    return _handle(() async {
+    return _handle(endpoint, () async {
       final headers = await getHeaders();
       return http
           .delete(
@@ -111,7 +111,7 @@ class ApiService {
     List<XFile> photos = const [],
     String fileFieldName = 'photos[]',
   }) async {
-    return _handle(() async {
+    return _handle(endpoint, () async {
       final headers = await getHeaders();
       headers.remove('Content-Type');
       final request = http.MultipartRequest(
@@ -141,6 +141,7 @@ class ApiService {
   /// [ApiException] yang jelas jenisnya, supaya UI bisa menampilkan pesan &
   /// aksi yang tepat alih-alih layar kosong tanpa penjelasan.
   static Future<http.Response> _handle(
+    String endpoint,
     Future<http.Response> Function() request,
   ) async {
     http.Response response;
@@ -161,28 +162,91 @@ class ApiService {
       return response;
     }
 
-    if (response.statusCode == 401) {
+    final error = exceptionFor(endpoint, response.statusCode, response.body);
+    if (error.type == ApiErrorType.unauthorized) {
       onUnauthorized?.call();
-      throw ApiException.fromType(ApiErrorType.unauthorized);
+    }
+    throw error;
+  }
+
+  /// Endpoint masuk yang dipanggil TANPA sesi. Jawaban 401 dari sini berarti
+  /// kredensialnya ditolak (mis. password salah), bukan sesi berakhir, jadi
+  /// pesan server ditampilkan apa adanya dan sesi tidak dibersihkan.
+  static const _credentialEndpoints = {
+    '/login',
+    '/register',
+    '/auth/google',
+    '/verify-2fa',
+    '/2fa/resend',
+  };
+
+  /// Pesan bawaan Laravel/server web yang berbahasa Inggris dan tidak
+  /// berguna bagi pengguna; diganti pesan umum berbahasa Indonesia.
+  static const _genericServerMessages = {
+    'Server Error',
+    'Service Unavailable',
+    'Bad Gateway',
+    'Gateway Timeout',
+  };
+
+  /// Menerjemahkan jawaban HTTP gagal menjadi [ApiException]. Dipisah dari
+  /// [_handle] supaya bisa diuji tanpa jaringan.
+  static ApiException exceptionFor(String endpoint, int status, String body) {
+    final decoded = _tryDecode(body);
+    final serverMessage = decoded?['message'] is String
+        ? (decoded!['message'] as String).trim()
+        : null;
+    final path = endpoint.split('?').first;
+
+    if (status == 401) {
+      if (_credentialEndpoints.contains(path)) {
+        return ApiException(
+          ApiErrorType.credentials,
+          (serverMessage?.isNotEmpty ?? false)
+              ? serverMessage!
+              : 'Email atau password salah.',
+        );
+      }
+      return ApiException.fromType(ApiErrorType.unauthorized);
     }
 
-    if (response.statusCode == 422) {
-      final decoded = _tryDecode(response.body);
-      throw ApiException(
+    if (status == 429) {
+      // Server mengirim pesan berbahasa Indonesia lengkap dengan lama
+      // tunggu; pesan bawaan Laravel ("Too Many Attempts.") diganti.
+      if (serverMessage != null &&
+          serverMessage.isNotEmpty &&
+          !serverMessage.startsWith('Too Many')) {
+        return ApiException(ApiErrorType.rateLimited, serverMessage);
+      }
+      return ApiException.fromType(ApiErrorType.rateLimited);
+    }
+
+    if (status == 413) {
+      return ApiException.fromType(ApiErrorType.tooLarge);
+    }
+
+    if (status == 422) {
+      return ApiException(
         ApiErrorType.validation,
-        decoded?['message'] ?? 'Data yang dikirim tidak valid.',
-        errors: decoded?['errors'],
+        serverMessage ?? 'Data yang dikirim tidak valid.',
+        errors: decoded?['errors'] is Map<String, dynamic>
+            ? decoded!['errors'] as Map<String, dynamic>
+            : null,
       );
     }
 
-    if (response.statusCode >= 500) {
-      throw ApiException.fromType(ApiErrorType.server);
+    if (status >= 500) {
+      if (serverMessage != null &&
+          serverMessage.isNotEmpty &&
+          !_genericServerMessages.contains(serverMessage)) {
+        return ApiException(ApiErrorType.server, serverMessage);
+      }
+      return ApiException.fromType(ApiErrorType.server);
     }
 
-    final decoded = _tryDecode(response.body);
-    throw ApiException(
+    return ApiException(
       ApiErrorType.unknown,
-      decoded?['message'] ?? 'Terjadi kesalahan (${response.statusCode}).',
+      serverMessage ?? 'Terjadi kesalahan ($status).',
     );
   }
 

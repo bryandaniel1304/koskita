@@ -48,7 +48,7 @@ class BookingController extends Controller
 
         if (!$kos->hasAvailableRoom()) {
             return response()->json([
-                'message' => 'Maaf, semua kamar di kos ini sedang penuh. Coba cari kos lain atau hubungi pemiliknya langsung.',
+                'message' => 'Maaf, semua kamar di kos ini sedang penuh. Tekan "Beri Tahu Saya Saat Tersedia" untuk masuk daftar tunggu, atau cari kos lain.',
             ], 422);
         }
 
