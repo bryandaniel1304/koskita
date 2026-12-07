@@ -62,7 +62,7 @@ class BookingController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Pengajuan booking berhasil dikirim, menunggu konfirmasi admin.',
+            'message' => 'Pengajuan booking berhasil dikirim, menunggu konfirmasi pemilik kos.',
             'booking' => $booking->load('kos'),
         ], 201);
     }

@@ -1,8 +1,6 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:screen_protector/screen_protector.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/legal_links.dart';
 import '../../utils/logout_confirmation.dart';
@@ -163,23 +161,13 @@ class _OwnerProfileScreenState extends State<OwnerProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // Layar ini nampilin dokumen identitas & kode QRIS pembayaran milik
-    // pemilik -- cukup sensitif untuk dicegah screenshot/perekaman layar
-    // (FLAG_SECURE di Android, dicabut lagi di dispose() begitu keluar
-    // dari layar ini supaya tidak "bocor" ke layar lain).
-    // Plugin ini tidak punya implementasi web (browser tidak bisa dicegah screenshot).
-    if (!kIsWeb) ScreenProtector.preventScreenshotOn();
+    // Pencegahan tangkapan layar untuk dokumen identitas dan QRIS di layar
+    // ini diatur OwnerShell menurut tab yang aktif (lihat _syncScreenProtection).
     // Sinkronkan status verifikasi terbaru begitu layar Profil dibuka
     // (mis. setelah user balik dari klik link verifikasi di Gmail).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<AuthProvider>(context, listen: false).refreshUser();
     });
-  }
-
-  @override
-  void dispose() {
-    if (!kIsWeb) ScreenProtector.preventScreenshotOff();
-    super.dispose();
   }
 
   Future<void> _resendVerification(AuthProvider authProvider) async {

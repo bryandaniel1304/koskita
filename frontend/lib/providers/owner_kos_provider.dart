@@ -99,6 +99,9 @@ class OwnerKosProvider with ChangeNotifier {
     try {
       await ApiService.put('/owner/bookings/$id', {'status': status});
       await fetchBookings();
+      // Jumlah kamar terisi di "Kos Saya" dihitung dari booking yang
+      // dikonfirmasi, jadi daftar kos ikut dimuat ulang.
+      await fetchKoses();
       return null;
     } on ApiException catch (e) {
       return e.message;
@@ -118,6 +121,7 @@ class OwnerKosProvider with ChangeNotifier {
         if (note != null && note.isNotEmpty) 'admin_note': note,
       });
       await fetchBookings();
+      await fetchKoses();
       return true;
     } on ApiException catch (_) {
       return false;

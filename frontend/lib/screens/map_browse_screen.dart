@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/kos_provider.dart';
 import '../models/kos.dart';
+import '../config/app_config.dart';
 import '../config/app_theme.dart';
 import '../utils/price_format.dart';
 import '../widgets/app_network_image.dart';
@@ -228,7 +229,7 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
   void _shareKos(Kos kos) {
     Share.share(
       'Lihat kos ini di KosKita: ${kos.name} -- ${kos.location}, mulai ${_formatPrice(kos.price)}/bulan.\n'
-      'https://koskita.example.com/kos/${kos.id}',
+      '${AppConfig.webBaseUrl}/kos/${kos.id}',
     );
   }
 

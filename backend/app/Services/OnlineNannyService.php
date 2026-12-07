@@ -72,7 +72,7 @@ class OnlineNannyService
         }
 
         if ($this->matchesAny($text, ['cara booking', 'cara pesan', 'cara sewa', 'gimana booking', 'gimana cara booking'])) {
-            return $this->reply("Gampang banget! 📅\n1. Buka detail kos yang kamu suka\n2. Ketuk tombol \"Ajukan Booking\"\n3. Isi tanggal mulai & durasi sewa\n4. Kirim, tunggu dikonfirmasi admin\n\nStatus booking-mu bisa dicek kapan aja di tab Booking ya!");
+            return $this->reply("Gampang banget! 📅\n1. Buka detail kos yang kamu suka\n2. Ketuk tombol \"Ajukan Booking\"\n3. Isi tanggal mulai & durasi sewa\n4. Kirim, tunggu dikonfirmasi pemilik kos\n\nStatus booking-mu bisa dicek kapan aja di tab Booking ya!");
         }
 
         if ($this->matchesAny($text, ['favorit', 'simpan kos', 'wishlist', 'cara favorit'])) {

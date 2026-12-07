@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/owner_kos_provider.dart';
 import '../models/kos.dart';
 import '../screens/splash_screen.dart';
 import '../screens/walkthrough_screen.dart';
@@ -39,6 +41,34 @@ Kos? _extraAsKos(Object? extra) => extra is Kos ? extra : null;
 List<Kos> _extraAsKosList(Object? extra) =>
     extra is List ? extra.whereType<Kos>().toList() : const [];
 
+/// Sinyal penyegaran router. AuthProvider memberi tahu pendengarnya setiap
+/// data akun dimuat ulang, termasuk saat aplikasi kembali dari pemilih foto
+/// atau kamera (main.dart, AppLifecycleState.resumed). Bila router ikut
+/// disegarkan setiap kali, rute disusun ulang dari state yang sudah di-encode
+/// sehingga `extra` (objek Kos) hilang: layar Edit Kos berubah menjadi
+/// formulir Tambah Kos kosong. Sinyal ini hanya berbunyi bila nilai yang
+/// dipakai redirect berubah.
+class _AuthRouteSignal extends ChangeNotifier {
+  _AuthRouteSignal(this._auth) {
+    _last = _signature();
+    _auth.addListener(_onAuthChanged);
+  }
+
+  final AuthProvider _auth;
+  late String _last;
+
+  String _signature() =>
+      '${_auth.isAuthenticated}|${_auth.user?.role}|'
+      '${_auth.user?.profile?.isCompleted}';
+
+  void _onAuthChanged() {
+    final next = _signature();
+    if (next == _last) return;
+    _last = next;
+    notifyListeners();
+  }
+}
+
 /// Redirect memakai [authProvider] (bukan [BuildContext.read]) supaya logika
 /// tetap konsisten walau dipanggil sebelum widget tree penuh terbangun, dan
 /// `refreshListenable` di bawah membuat router otomatis re-evaluate redirect
@@ -46,7 +76,7 @@ List<Kos> _extraAsKosList(Object? extra) =>
 GoRouter buildRouter(AuthProvider authProvider) {
   return GoRouter(
     initialLocation: '/splash',
-    refreshListenable: authProvider,
+    refreshListenable: _AuthRouteSignal(authProvider),
     redirect: (context, state) {
       final loggedIn = authProvider.isAuthenticated;
       final path = state.matchedLocation;
@@ -176,9 +206,14 @@ GoRouter buildRouter(AuthProvider authProvider) {
       ),
       GoRoute(
         path: '/owner/koses/:id/edit',
+        // Tanpa objek Kos (extra hilang), cari dari daftar kos pemilik
+        // menurut ID di alamat; bila tetap tidak ada, kembali ke Kos Saya
+        // agar formulir tidak tampil sebagai Tambah Kos.
+        redirect: (context, state) =>
+            _kosForEdit(context, state) == null ? '/owner/koses' : null,
         pageBuilder: (context, state) => MaterialPage(
-          key: UniqueKey(),
-          child: OwnerKosFormScreen(kos: _extraAsKos(state.extra)),
+          key: state.pageKey,
+          child: OwnerKosFormScreen(kos: _kosForEdit(context, state)),
         ),
       ),
       GoRoute(
@@ -261,4 +296,15 @@ GoRouter buildRouter(AuthProvider authProvider) {
       ),
     ],
   );
+}
+
+Kos? _kosForEdit(BuildContext context, GoRouterState state) {
+  final fromExtra = _extraAsKos(state.extra);
+  if (fromExtra != null) return fromExtra;
+  final id = int.tryParse(state.pathParameters['id'] ?? '');
+  if (id == null) return null;
+  for (final kos in context.read<OwnerKosProvider>().koses) {
+    if (kos.id == id) return kos;
+  }
+  return null;
 }
