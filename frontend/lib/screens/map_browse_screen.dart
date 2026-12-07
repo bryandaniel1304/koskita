@@ -232,9 +232,27 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
     );
   }
 
+  /// Bingkai awal peta: memuat semua penanda kos yang tampil agar tidak ada
+  /// kos yang tersembunyi di tepi layar. Tanpa kos, peta berpusat di Karawaci.
+  CameraFit? _fitFor(List<Kos> koses) {
+    if (koses.isEmpty) return null;
+    return CameraFit.coordinates(
+      coordinates: koses.map(_pointFor).toList(),
+      padding: const EdgeInsets.fromLTRB(48, 120, 48, 120),
+      maxZoom: 15,
+    );
+  }
+
   void _recenter() {
-    setState(() => _zoom = _initialZoom);
-    _mapController.move(_areaCenters['karawaci']!, _initialZoom);
+    final fit = _fitFor(
+      _applyFilter(Provider.of<KosProvider>(context, listen: false).koses),
+    );
+    if (fit != null) {
+      _mapController.fitCamera(fit);
+    } else {
+      setState(() => _zoom = _initialZoom);
+      _mapController.move(_areaCenters['karawaci']!, _initialZoom);
+    }
   }
 
   void _focusOn(Kos kos) {
@@ -280,6 +298,7 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
                   options: MapOptions(
                     initialCenter: _areaCenters['karawaci']!,
                     initialZoom: _zoom,
+                    initialCameraFit: _fitFor(filtered),
                     onTap: (_, __) => setState(() => _selectedKos = null),
                     onPositionChanged: (position, hasGesture) {
                       final zoom = position.zoom;

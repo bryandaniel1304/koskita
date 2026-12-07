@@ -936,14 +936,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(
-                                _currentPageIndex < 3
-                                    ? 'Lanjut'
-                                    : (widget.fromRegistration
-                                          ? 'Simpan & Lihat Rekomendasi'
-                                          : 'Simpan Perubahan'),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                            // Satu baris di tengah, mengecil bila perlu, agar
+                            // tinggi tombol sama dengan tombol "Kembali".
+                            : FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  _currentPageIndex < 3
+                                      ? 'Lanjut'
+                                      : (widget.fromRegistration
+                                            ? 'Simpan & Lihat Rekomendasi'
+                                            : 'Simpan Perubahan'),
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                       ),
