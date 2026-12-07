@@ -56,7 +56,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Pengajuan booking terkirim! Menunggu konfirmasi admin.',
+            'Pengajuan booking terkirim! Menunggu konfirmasi pemilik kos.',
           ),
           backgroundColor: AppTheme.success,
         ),

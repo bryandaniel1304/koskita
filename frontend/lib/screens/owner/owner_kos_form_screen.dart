@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../providers/owner_kos_provider.dart';
 import '../../models/kos.dart';
 import '../../models/kos_room_type.dart';
+import '../../models/kos_image.dart';
 import '../../config/app_theme.dart';
 import '../../widgets/premium_button.dart';
 import '../../widgets/location_picker_field.dart';
@@ -57,6 +58,11 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   /// keluar-masuk layar dulu.
   late List<KosRoomType> _roomTypes;
 
+  /// Foto kos yang sudah tersimpan. Disalin dari widget.kos karena objek itu
+  /// tidak berubah setelah foto dihapus, sehingga foto yang sudah terhapus
+  /// di server tetap tampil bila daftar langsung dibaca dari widget.kos.
+  late List<KosImage> _existingImages;
+
   bool get _isEdit => widget.kos != null;
 
   @override
@@ -72,6 +78,7 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
       _selectedRuleIds.addAll(widget.kos!.rules.map((r) => r.id));
     }
     _roomTypes = List.of(widget.kos?.roomTypes ?? const []);
+    _existingImages = List.of(widget.kos?.images ?? const []);
   }
 
   @override
@@ -118,9 +125,22 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   Future<void> _deleteExistingImage(int imageId) async {
     if (widget.kos == null) return;
     final provider = Provider.of<OwnerKosProvider>(context, listen: false);
-    await provider.deleteImage(widget.kos!.id, imageId);
+    final ok = await provider.deleteImage(widget.kos!.id, imageId);
     if (!mounted) return;
-    setState(() {});
+    if (ok) {
+      setState(
+        () => _existingImages = _existingImages
+            .where((img) => img.id != imageId)
+            .toList(),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Foto gagal dihapus. Coba lagi.'),
+          backgroundColor: AppTheme.danger,
+        ),
+      );
+    }
   }
 
   /// Breakdown tipe kamar OPSIONAL -- cuma bisa dikelola kalau kos-nya
@@ -513,12 +533,12 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
               ),
               const SizedBox(height: 22),
               _label('Foto Kos'),
-              if (widget.kos != null && widget.kos!.images.isNotEmpty)
+              if (_existingImages.isNotEmpty)
                 SizedBox(
                   height: 92,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    children: widget.kos!.images.map((img) {
+                    children: _existingImages.map((img) {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: Stack(

@@ -45,4 +45,18 @@ class BookingVerificationTest extends TestCase
         $response->assertStatus(201);
         $this->assertDatabaseHas('bookings', ['user_id' => $user->id, 'kos_id' => $kos->id, 'status' => 'pending']);
     }
+
+    // KF-11 dan UC-14: booking dikonfirmasi pemilik kos, bukan admin.
+    public function test_pesan_pengajuan_menyebut_konfirmasi_pemilik_kos(): void
+    {
+        $user = User::factory()->create();
+        $kos = Kos::factory()->create();
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/bookings', [
+            'kos_id' => $kos->id,
+            'start_date' => now()->addDay()->format('Y-m-d'),
+            'duration_months' => 1,
+        ])->assertStatus(201)
+            ->assertJsonPath('message', 'Pengajuan booking berhasil dikirim, menunggu konfirmasi pemilik kos.');
+    }
 }
