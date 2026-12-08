@@ -233,6 +233,32 @@ class _HomeScreenState extends State<HomeScreen> {
     kosProvider.fetchRecommendations();
   }
 
+  /// Tarik-ke-bawah di Beranda: tunggu rekomendasi selesai dimuat, lalu bila
+  /// gagal (mis. koneksi terputus) tampilkan pesan galat dengan tombol
+  /// Coba Lagi, walau data lama masih tampil (temuan uji black-box 3.1.5).
+  Future<void> _refreshWithFeedback() async {
+    final kosProvider = Provider.of<KosProvider>(context, listen: false);
+    _applyFilters(kosProvider);
+    await kosProvider.fetchRecommendations();
+    if (!mounted) return;
+    final error = kosProvider.errorMessage;
+    if (error == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(error),
+        backgroundColor: AppTheme.danger,
+        duration: const Duration(seconds: 8),
+        action: SnackBarAction(
+          label: 'Coba Lagi',
+          textColor: Colors.white,
+          onPressed: _refreshWithFeedback,
+        ),
+      ),
+    );
+  }
+
   void _applyFilters(KosProvider kosProvider) {
     kosProvider.fetchKoses(
       search: _searchController.text,
@@ -497,9 +523,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             )
           : RefreshIndicator(
-              onRefresh: () async {
-                _loadData();
-              },
+              onRefresh: _refreshWithFeedback,
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [

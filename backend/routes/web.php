@@ -286,6 +286,7 @@ Route::prefix('admin')->middleware(\App\Http\Middleware\IsAdmin::class)->group(f
         Route::delete('/broadcasts/{id}', [AdminBroadcastController::class, 'destroy'])->name('admin.broadcasts.destroy');
 
         Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
+        Route::get('/reports/{id}', [AdminReportController::class, 'show'])->name('admin.reports.show');
         Route::put('/reports/{id}', [AdminReportController::class, 'update'])->name('admin.reports.update');
     });
 

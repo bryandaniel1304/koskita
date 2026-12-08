@@ -344,7 +344,9 @@ class KosProvider with ChangeNotifier {
 
   /// Laporkan kos yang mencurigakan (foto tidak sesuai, kos tidak ada, dst.)
   /// -- masuk antrian moderasi admin.
-  Future<bool> reportKos(int kosId, String reason, {String? details}) async {
+  /// Mengembalikan null bila terkirim, atau pesan galat untuk ditampilkan
+  /// (mis. pesan pembatasan dari server saat terlalu banyak laporan).
+  Future<String?> reportKos(int kosId, String reason, {String? details}) async {
     try {
       await ApiService.post('/reports', {
         'type': 'kos',
@@ -352,11 +354,14 @@ class KosProvider with ChangeNotifier {
         'reason': reason,
         if (details != null && details.isNotEmpty) 'details': details,
       });
-      return true;
-    } on ApiException catch (_) {
-      return false;
+      return null;
+    } on ApiException catch (e) {
+      if (e.type == ApiErrorType.rateLimited) {
+        return 'Terlalu banyak laporan dalam waktu singkat. Tunggu sebentar, lalu coba lagi.';
+      }
+      return e.message.isNotEmpty ? e.message : 'Gagal mengirim laporan.';
     } catch (_) {
-      return false;
+      return 'Gagal mengirim laporan.';
     }
   }
 

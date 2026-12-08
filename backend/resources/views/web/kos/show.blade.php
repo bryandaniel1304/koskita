@@ -265,6 +265,8 @@
                     </form>
                 @else
                     <a href="{{ route('web.login') }}?redirect={{ urlencode(url()->current()) }}" class="btn btn-primary-koskita w-100">Masuk untuk Booking</a>
+                    {{-- Tamu tetap melihat tombol favorit; menekannya mengarahkan ke halaman masuk lalu kembali ke kos ini. --}}
+                    <a href="{{ route('web.login') }}?redirect={{ urlencode(url()->current()) }}" class="btn btn-outline-koskita w-100 btn-sm mt-2"><i class="bi bi-heart me-1"></i>Simpan ke Favorit</a>
                     <p class="small text-muted text-center mt-2 mb-0">Belum punya akun? <a href="{{ route('web.register') }}">Daftar gratis</a></p>
                 @endauth
 

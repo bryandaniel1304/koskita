@@ -89,7 +89,8 @@ class OnlineNannyService
         }
         $facilityName = null;
         foreach ($this->facilityKeywords as $keyword => $name) {
-            if (str_contains($text, $keyword)) {
+            // Cocokkan sebagai kata utuh: "ac" tidak boleh cocok di "Karawaci".
+            if ($this->containsWord($text, $keyword)) {
                 $facilityName = $name;
                 break;
             }
@@ -219,6 +220,8 @@ class OnlineNannyService
 
         if ($gender) {
             $query->whereIn('gender_type', [$gender, 'campur']);
+            // Kos bertipe persis seperti yang diminta (mis. putri) tampil lebih dulu, baru campur.
+            $query->orderByRaw('CASE WHEN gender_type = ? THEN 0 ELSE 1 END', [$gender]);
             $descriptors[] = 'tipe ' . $gender;
         }
 
@@ -257,6 +260,11 @@ class OnlineNannyService
             'gender_type' => $kos->gender_type,
             'cover_image' => $kos->cover_image,
         ];
+    }
+
+    protected function containsWord(string $text, string $keyword): bool
+    {
+        return (bool) preg_match('/(?<!\p{L})' . preg_quote($keyword, '/') . '(?!\p{L})/u', $text);
     }
 
     protected function matchesAny(string $text, array $keywords): bool

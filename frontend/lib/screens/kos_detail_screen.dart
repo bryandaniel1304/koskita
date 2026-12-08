@@ -423,7 +423,7 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
     if (confirmed != true || selectedReason == null || !mounted) return;
 
     final provider = Provider.of<KosProvider>(context, listen: false);
-    final success = await provider.reportKos(
+    final error = await provider.reportKos(
       kos.id,
       selectedReason!,
       details: detailsController.text.trim(),
@@ -432,9 +432,7 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          success
-              ? 'Laporan terkirim, terima kasih.'
-              : 'Gagal mengirim laporan.',
+          error ?? 'Laporan terkirim, terima kasih.',
         ),
       ),
     );

@@ -21,11 +21,41 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   DateTime _startDate = DateTime.now().add(const Duration(days: 1));
   int _durationMonths = 1;
   final _notesController = TextEditingController();
+  final _durationController = TextEditingController(text: '1');
+  final _formKey = GlobalKey<FormState>();
   bool _submitting = false;
+  String? _dateError;
+
+  static const int _maxDurationMonths = 12;
+
+  DateTime get _today {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  /// Pesan galat tanggal mulai (temuan uji black-box 5.1.5): tanggal lalu
+  /// boleh dipilih di kalender, tetapi ditolak dengan pesan yang jelas.
+  String? _validateStartDate(DateTime date) {
+    final d = DateTime(date.year, date.month, date.day);
+    if (d.isBefore(_today)) {
+      return 'Tanggal mulai sewa tidak boleh sebelum hari ini.';
+    }
+    return null;
+  }
+
+  String? _validateDuration(String? value) {
+    final n = int.tryParse((value ?? '').trim());
+    if (n == null) return 'Durasi sewa wajib diisi dengan angka.';
+    if (n < 1 || n > _maxDurationMonths) {
+      return 'Durasi sewa harus 1 sampai $_maxDurationMonths bulan.';
+    }
+    return null;
+  }
 
   @override
   void dispose() {
     _notesController.dispose();
+    _durationController.dispose();
     super.dispose();
   }
 
@@ -33,13 +63,32 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _startDate,
-      firstDate: DateTime.now(),
+      firstDate: _today.subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
+      helpText: 'Pilih tanggal mulai sewa',
+      cancelText: 'Batal',
+      confirmText: 'Pilih',
+      fieldLabelText: 'Tanggal mulai',
+      errorFormatText: 'Format tanggal tidak sesuai.',
+      errorInvalidText: 'Tanggal di luar rentang yang bisa dipilih.',
     );
-    if (picked != null) setState(() => _startDate = picked);
+    if (picked != null) {
+      setState(() {
+        _startDate = picked;
+        _dateError = _validateStartDate(picked);
+      });
+    }
   }
 
   Future<void> _submit() async {
+    final dateError = _validateStartDate(_startDate);
+    final formOk = _formKey.currentState?.validate() ?? false;
+    setState(() => _dateError = dateError);
+    if (dateError != null || !formOk) {
+      Haptics.error();
+      return;
+    }
+    _durationMonths = int.parse(_durationController.text.trim());
     setState(() => _submitting = true);
     final provider = Provider.of<BookingProvider>(context, listen: false);
     final error = await provider.createBooking(
@@ -87,7 +136,9 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
       appBar: AppBar(title: const Text('Ajukan Booking')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Column(
+        child: Form(
+          key: _formKey,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
@@ -164,16 +215,28 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                 ),
               ),
             ),
+            if (_dateError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6, left: 12),
+                child: Text(
+                  _dateError!,
+                  style: const TextStyle(
+                    color: AppTheme.danger,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
             const SizedBox(height: 22),
-            _label('Durasi Sewa'),
-            DropdownButtonFormField<int>(
-              initialValue: _durationMonths,
-              items: List.generate(12, (i) => i + 1)
-                  .map(
-                    (m) => DropdownMenuItem(value: m, child: Text('$m bulan')),
-                  )
-                  .toList(),
-              onChanged: (val) => setState(() => _durationMonths = val ?? 1),
+            _label('Durasi Sewa (bulan)'),
+            TextFormField(
+              controller: _durationController,
+              keyboardType: TextInputType.number,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: _validateDuration,
+              decoration: const InputDecoration(
+                hintText: '1 sampai 12',
+                suffixText: 'bulan',
+              ),
             ),
             const SizedBox(height: 22),
             _label('Catatan (opsional)'),
@@ -193,6 +256,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
               onPressed: _submitting ? null : _submit,
             ),
           ],
+          ),
         ),
       ),
     );

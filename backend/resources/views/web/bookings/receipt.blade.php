@@ -47,6 +47,14 @@
             <tr class="total-row"><td>Sewa per Bulan</td><td>Rp {{ number_format($booking->kos->price ?? 0, 0, ',', '.') }}</td></tr>
         </table>
 
+        @if($booking->kos && $booking->kos->owner && $booking->kos->owner->qris_image_path)
+            <div style="text-align:center; margin: 18px 0 6px;">
+                <p style="font-weight:600; margin-bottom:8px;">Kode QRIS Pemilik</p>
+                <img src="{{ Storage::disk('public')->url($booking->kos->owner->qris_image_path) }}" alt="QRIS {{ $booking->kos->owner->name }}" style="max-width:220px; width:100%; border:1px solid #ddd; border-radius:10px;">
+                <p style="font-size:12px; color:#666; margin-top:6px;">Bayar sewa langsung ke pemilik lewat QRIS ini.</p>
+            </div>
+        @endif
+
         <p class="note">
             Dokumen ini adalah bukti pengajuan booking yang telah dikonfirmasi pemilik kos, BUKAN kwitansi pembayaran resmi dari sistem finansial. KosKita tidak memproses atau menyimpan transaksi pembayaran apa pun -- transfer sewa dilakukan langsung antara penyewa dan pemilik kos.
         </p>

@@ -62,7 +62,10 @@ Future<XFile?> pickImageWithSourceChoice(
     // pickMedia (bukan pickImage) supaya berkas selain gambar (mis. video)
     // tetap bisa dipilih lalu ditolak dengan pesan format yang jelas lewat
     // checkImageUpload, alih-alih disembunyikan diam-diam oleh galeri.
-    picked = await ImagePicker().pickMedia(imageQuality: 85);
+    // Tanpa imageQuality: berkas galeri diperiksa dengan ukuran ASLINYA,
+    // supaya gambar di atas 4 MB ditolak dengan pesan batas ukuran dan tidak
+    // lolos karena dikompres diam-diam (temuan uji black-box 2.3.4/7.7.3/7.8.3).
+    picked = await ImagePicker().pickMedia();
   } else {
     picked = await ImagePicker().pickImage(source: source, imageQuality: 85);
   }

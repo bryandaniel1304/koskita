@@ -151,6 +151,20 @@ class MessageProvider with ChangeNotifier {
     }
   }
 
+  /// Kosongkan semua data obrolan milik akun yang keluar, supaya akun lain
+  /// yang masuk di perangkat yang sama tidak melihat percakapan akun
+  /// sebelumnya (temuan uji black-box 6.1.3).
+  void resetForLogout() {
+    _conversations = [];
+    _thread = [];
+    _unreadCount = 0;
+    _errorMessage = null;
+    _currentThreadPartnerId = null;
+    _isLoadingThread = false;
+    _isLoadingConversations = false;
+    notifyListeners();
+  }
+
   /// Partner ID dari thread yang lagi ditampilkan -- dipakai [fetchThread]
   /// buat pastikan hasil fetch yang telat datang (mis. pengguna sudah
   /// pindah ke percakapan lain) tidak menimpa thread yang salah.
@@ -181,6 +195,8 @@ class MessageProvider with ChangeNotifier {
       unawaited(fetchUnreadCount());
     } on ApiException catch (e) {
       if (_currentThreadPartnerId != partnerId) return;
+      // Jangan tampilkan riwayat lama bila akun ini tidak berhak/gagal memuat.
+      _thread = [];
       _errorMessage = e.message;
     } catch (_) {
       if (_currentThreadPartnerId != partnerId) return;

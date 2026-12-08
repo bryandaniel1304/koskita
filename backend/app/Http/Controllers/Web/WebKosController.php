@@ -139,7 +139,7 @@ class WebKosController extends Controller
      */
     public function show(Request $request, $id)
     {
-        $kos = Kos::with(['facilities', 'rules', 'images', 'roomTypes', 'owner:id,name,owner_verification_status,owner_verified_at', 'reviews.user:id,name'])->findOrFail($id);
+        $kos = Kos::with(['facilities', 'rules', 'images', 'roomTypes', 'owner:id,name,owner_verification_status,owner_verified_at,qris_image_path', 'reviews.user:id,name'])->findOrFail($id);
         $kos->owner_response_badge = OwnerResponseTime::badgeLabel(OwnerResponseTime::averagesFor([$kos->owner_id])[$kos->owner_id] ?? null);
 
         $user = $request->user();

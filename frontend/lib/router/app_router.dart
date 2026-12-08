@@ -78,6 +78,28 @@ GoRouter buildRouter(AuthProvider authProvider) {
     initialLocation: '/splash',
     refreshListenable: _AuthRouteSignal(authProvider),
     redirect: (context, state) {
+      // Tautan "koskita://kos/12" yang sampai ke router apa adanya
+      // dinormalkan jadi "/kos/12"; bentuk lain yang tidak dikenal dan
+      // lokasi "/" diarahkan ke splash (temuan uji black-box 3.3.3).
+      final uri = state.uri;
+      if (uri.scheme == 'koskita') {
+        final segments = [
+          uri.host,
+          ...uri.pathSegments,
+        ].where((s) => s.isNotEmpty).toList();
+        if (segments.length >= 2 &&
+            segments[0] == 'kos' &&
+            int.tryParse(segments[1]) != null) {
+          return authProvider.isAuthenticated
+              ? '/kos/${segments[1]}'
+              : '/splash';
+        }
+        return '/splash';
+      }
+      if (state.matchedLocation.isEmpty || state.matchedLocation == '/') {
+        return '/splash';
+      }
+
       final loggedIn = authProvider.isAuthenticated;
       final path = state.matchedLocation;
       final isOwner = authProvider.user?.role == 'owner';
