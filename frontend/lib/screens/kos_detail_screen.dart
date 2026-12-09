@@ -430,11 +430,7 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          error ?? 'Laporan terkirim, terima kasih.',
-        ),
-      ),
+      SnackBar(content: Text(error ?? 'Laporan terkirim, terima kasih.')),
     );
   }
 
