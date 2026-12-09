@@ -11,6 +11,7 @@ use App\Models\KosReview;
 use App\Models\UserInteraction;
 use App\Models\UserProfile;
 use App\Services\Recommendation\ContentBasedFilter;
+use App\Support\OwnerRatingStats;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -39,16 +40,15 @@ class OwnerKosController extends Controller
         $kos = $this->ownedKosOrFail($request, $id, ['facilities', 'rules', 'images', 'roomTypes', 'reviews.user:id,name']);
 
         $interactions = UserInteraction::where('kos_id', $kos->id)->get();
+        $rating = OwnerRatingStats::summarize($kos->reviews, $interactions);
 
         return response()->json([
             'kos' => $kos,
             'stats' => [
                 'total_views' => (int) $interactions->sum('click_count'),
                 'total_favorites' => $interactions->where('is_favorite', true)->count(),
-                'total_ratings' => $interactions->whereNotNull('rating')->count(),
-                'avg_rating' => $interactions->whereNotNull('rating')->isEmpty()
-                    ? null
-                    : round($interactions->whereNotNull('rating')->avg('rating'), 1),
+                'total_ratings' => $rating['total_ratings'],
+                'avg_rating' => $rating['avg_rating'],
             ],
         ]);
     }
@@ -209,6 +209,8 @@ class OwnerKosController extends Controller
     {
         $request->validate([
             'reply' => 'nullable|string|max:1000',
+        ], [
+            'reply.max' => 'Balasan tidak boleh lebih dari 1000 karakter.',
         ]);
 
         $review = KosReview::with('kos')

@@ -13,9 +13,14 @@
         }, wait);
     }
 
+    var hideTimer;
     function show() {
         shownAt = Date.now();
         loader.classList.remove('koskita-loader-hidden');
+        // Unduhan CSV tidak memuat halaman baru. Jangan biarkan overlay
+        // menutupi halaman terus (uji 7.9.1 / 7.9.2).
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hide, 8000);
     }
 
     window.addEventListener('load', hide);
@@ -28,14 +33,14 @@
     // supaya transisi antar halaman terasa mulus (bukan cuma di kunjungan pertama).
     document.addEventListener('click', function (e) {
         var a = e.target.closest('a');
-        if (!a || !a.href || a.target || a.hasAttribute('download')) return;
+        if (!a || !a.href || a.target || a.hasAttribute('download') || a.hasAttribute('data-no-loader')) return;
         if (a.origin !== window.location.origin) return;
         if (a.getAttribute('href').startsWith('#')) return;
         show();
     });
 
     document.addEventListener('submit', function (e) {
-        if (e.target.matches('form')) show();
+        if (e.target.matches('form') && !e.target.hasAttribute('data-no-loader')) show();
     });
 
     // Halaman yang dipulihkan dari bfcache (tombol back/forward) tidak

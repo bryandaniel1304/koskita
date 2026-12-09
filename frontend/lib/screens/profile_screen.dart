@@ -41,6 +41,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final picked = await pickImageWithSourceChoice(
       context,
       title: 'Ganti Foto Profil',
+      onDelete: () {
+        if (authProvider.user?.avatarUrl == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Belum ada foto profil untuk dihapus.'),
+            ),
+          );
+          return;
+        }
+        _removeAvatar(authProvider);
+      },
     );
     if (picked == null || !mounted) return;
 
@@ -103,7 +114,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: Text(
           success
               ? 'Email verifikasi telah dikirim ulang. Cek inbox (atau folder Spam) kamu.'
-              : 'Gagal mengirim ulang email verifikasi. Coba lagi.',
+              : (authProvider.errorMessage ??
+                    'Gagal mengirim ulang email verifikasi. Coba lagi.'),
         ),
         backgroundColor: success ? AppTheme.success : AppTheme.danger,
         duration: const Duration(seconds: 4),

@@ -1,3 +1,4 @@
+import '../utils/server_time.dart';
 import 'kos.dart';
 
 /// Satu baris riwayat perubahan status booking (nilai lama -> nilai baru,
@@ -26,9 +27,7 @@ class BookingHistoryEntry {
       to: json['to']?.toString() ?? '',
       actorName: json['actor_name']?.toString() ?? 'Sistem',
       actorRole: json['actor_role']?.toString() ?? 'Sistem',
-      createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'].toString())?.toLocal()
-          : null,
+      createdAt: tryParseServerTime(json['created_at']),
     );
   }
 }
@@ -89,11 +88,9 @@ class Booking {
       notes: json['notes'],
       status: json['status'] ?? 'pending',
       adminNote: json['admin_note'],
-      createdAt: DateTime.parse(json['created_at']),
+      createdAt: parseServerTime(json['created_at']),
       paymentStatus: json['payment_status'] ?? 'unpaid',
-      paidAt: json['paid_at'] != null
-          ? DateTime.tryParse(json['paid_at'])
-          : null,
+      paidAt: tryParseServerTime(json['paid_at']),
       history: json['history'] is List
           ? (json['history'] as List)
                 .whereType<Map>()

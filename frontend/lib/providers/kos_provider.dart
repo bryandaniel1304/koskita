@@ -63,8 +63,50 @@ class KosProvider with ChangeNotifier {
   Map<String, dynamic>? get currentRecommendation => _currentRecommendation;
 
   static const _cacheKey = 'cached_koses_v1';
-  static const _recentlyViewedKey = 'recently_viewed_koses_v1';
   static const _recentlyViewedMax = 15;
+
+  /// Akun yang sedang memegang riwayat "Terakhir Dilihat". Kunci penyimpanan
+  /// menyertakan id akun supaya tidak bocor ke akun lain di perangkat yang sama.
+  int? _viewedUserId;
+
+  String get _recentlyViewedKey =>
+      'recently_viewed_koses_v1_u${_viewedUserId ?? 0}';
+
+  /// Ganti akun: buang rekomendasi, favorit, dan riwayat akun sebelumnya
+  /// sebelum memuat milik akun ini.
+  Future<void> bindUser(int? userId) async {
+    if (_viewedUserId != userId) {
+      _viewedUserId = userId;
+      _recentlyViewed = [];
+      _recommendations = [];
+      _favorites = [];
+      _koses = [];
+      _currentKos = null;
+      _currentInteraction = null;
+      _recommendationPreferences = {};
+      _ratingCount = 0;
+      _errorMessage = null;
+      notifyListeners();
+    }
+    await loadRecentlyViewed();
+  }
+
+  void resetForLogout() {
+    _viewedUserId = null;
+    _recentlyViewed = [];
+    _recommendations = [];
+    _favorites = [];
+    _koses = [];
+    _currentKos = null;
+    _currentInteraction = null;
+    _currentRecommendation = null;
+    _recommendationPreferences = {};
+    _ratingCount = 0;
+    _errorMessage = null;
+    _favoritesErrorMessage = null;
+    _isColdStart = true;
+    notifyListeners();
+  }
 
   List<Kos> _recentlyViewed = [];
   List<Kos> get recentlyViewed => _recentlyViewed;
@@ -584,6 +626,10 @@ class KosProvider with ChangeNotifier {
       // Refresh rekomendasi setelah rating/favorit berubah supaya hasil
       // yang tampil ke user selalu mengikuti interaksi terbaru.
       await fetchRecommendations();
+      // Daftar Favorit harus ikut berubah tanpa perlu login ulang (uji 3.7.2).
+      if (isFavorite != null) {
+        await fetchFavorites();
+      }
       notifyListeners();
       return true;
     } on ApiException catch (e) {

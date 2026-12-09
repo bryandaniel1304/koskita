@@ -73,13 +73,12 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
       );
       if (ok != true || !mounted) return;
     }
-    final success = await provider.updateBookingStatus(id, status);
+    final error = await provider.updateBookingStatusWithMessage(id, status);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          success ? 'Booking diperbarui.' : 'Gagal memperbarui booking.',
-        ),
+        content: Text(error ?? 'Booking diperbarui.'),
+        backgroundColor: error == null ? null : AppTheme.danger,
       ),
     );
   }

@@ -12,19 +12,21 @@ void showUndoSnackBar(
   required VoidCallback onUndo,
   Duration duration = const Duration(seconds: 4),
 }) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: duration,
-        action: SnackBarAction(
-          label: 'Batalkan',
-          onPressed: () {
-            Haptics.selection();
-            onUndo();
-          },
-        ),
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.hideCurrentSnackBar();
+  final controller = messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      duration: duration,
+      action: SnackBarAction(
+        label: 'Batalkan',
+        onPressed: () {
+          Haptics.selection();
+          onUndo();
+        },
       ),
-    );
+    ),
+  );
+  // Di Flutter web, snackbar yang punya aksi kadang tidak hilang sendiri.
+  Future.delayed(duration, controller.close);
 }

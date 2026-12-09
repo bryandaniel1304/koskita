@@ -46,6 +46,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'new_review':
       case 'review_prompt':
         return Icons.rate_review_rounded;
+      case 'message':
+        return Icons.chat_bubble_rounded;
       default:
         return Icons.notifications_rounded;
     }
@@ -126,10 +128,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ).user?.role ==
                     'owner';
                 return GestureDetector(
-                      // Skrip 6.2.2: notifikasi booking membuka Rincian
-                      // Booking; notifikasi lain yang terkait kos membuka
-                      // halaman kos tersebut.
-                      onTap: n.bookingId != null
+                      // Skrip 6.2.2: pesan membuka obrolan, booking membuka
+                      // Rincian Booking, notifikasi lain yang terkait kos
+                      // membuka halaman kos tersebut.
+                      onTap: n.partnerId != null
+                          ? () => context.push('/messages/${n.partnerId}')
+                          : n.bookingId != null
                           ? () => context.push(
                               isOwner
                                   ? '/owner/booking-detail/${n.bookingId}'
@@ -168,8 +172,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 children: [
                                   Text(
                                     n.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                    style: TextStyle(
+                                      fontWeight: n.unread
+                                          ? FontWeight.w800
+                                          : FontWeight.w700,
                                       fontSize: 13.5,
                                     ),
                                   ),

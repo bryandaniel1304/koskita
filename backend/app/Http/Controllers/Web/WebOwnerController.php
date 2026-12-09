@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Kos;
+use App\Models\KosReview;
 use App\Models\UserInteraction;
+use App\Support\OwnerRatingStats;
 use App\Notifications\BookingStatusChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -77,12 +79,15 @@ class WebOwnerController extends Controller
             ->get()
             ->groupBy('kos_id');
 
-        $kosStats = $koses->mapWithKeys(function ($kos) use ($interactionsByKos) {
+        $reviewsByKos = KosReview::whereIn('kos_id', $koses->pluck('id'))->get()->groupBy('kos_id');
+
+        $kosStats = $koses->mapWithKeys(function ($kos) use ($interactionsByKos, $reviewsByKos) {
             $rows = $interactionsByKos->get($kos->id, collect());
+            $rating = OwnerRatingStats::summarize($reviewsByKos->get($kos->id, collect()), $rows);
             return [$kos->id => [
                 'views' => (int) $rows->sum('click_count'),
                 'favorites' => $rows->where('is_favorite', true)->count(),
-                'avg_rating' => $rows->whereNotNull('rating')->isEmpty() ? null : round($rows->whereNotNull('rating')->avg('rating'), 1),
+                'avg_rating' => $rating['avg_rating'],
             ]];
         });
 
@@ -98,7 +103,7 @@ class WebOwnerController extends Controller
     public function exportCsv(Request $request)
     {
         $koses = Kos::where('owner_id', $request->user()->id)->orderBy('name')->get();
-        $filename = 'kos-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
+        $filename = 'kos-koskita-' . now()->wib('Y-m-d_H-i-s') . '.csv';
 
         return response()->streamDownload(function () use ($koses) {
             $out = fopen('php://output', 'w');
@@ -154,13 +159,16 @@ class WebOwnerController extends Controller
 
             $changes = [];
             if ($priceCol !== false && is_numeric($row[$priceCol] ?? null)) {
-                $changes['price'] = (int) $row[$priceCol];
+                $newPrice = (int) $row[$priceCol];
+                if ($newPrice !== (int) $kos->price) {
+                    $changes['price'] = $newPrice;
+                }
             }
             if ($roomsCol !== false && is_numeric($row[$roomsCol] ?? null)) {
                 $newTotal = (int) $row[$roomsCol];
                 if ($newTotal < $kos->occupied_rooms) {
                     $skipped[] = "Baris $rowNum ({$kos->name}): total kamar ($newTotal) tidak boleh kurang dari kamar terisi ({$kos->occupied_rooms}).";
-                } else {
+                } elseif ($newTotal !== (int) $kos->total_rooms) {
                     $changes['total_rooms'] = $newTotal;
                 }
             }
@@ -187,13 +195,12 @@ class WebOwnerController extends Controller
             ->findOrFail($id);
 
         $interactions = UserInteraction::where('kos_id', $kos->id)->get();
+        $rating = OwnerRatingStats::summarize($kos->reviews, $interactions);
         $stats = [
             'total_views' => (int) $interactions->sum('click_count'),
             'total_favorites' => $interactions->where('is_favorite', true)->count(),
-            'total_ratings' => $interactions->whereNotNull('rating')->count(),
-            'avg_rating' => $interactions->whereNotNull('rating')->isEmpty()
-                ? null
-                : round($interactions->whereNotNull('rating')->avg('rating'), 1),
+            'total_ratings' => $rating['total_ratings'],
+            'avg_rating' => $rating['avg_rating'],
         ];
 
         $bookings = Booking::with('user')->where('kos_id', $kos->id)->latest()->get();
@@ -208,7 +215,9 @@ class WebOwnerController extends Controller
      */
     public function replyToReview(Request $request, $kosId, $reviewId)
     {
-        $request->validate(['reply' => 'nullable|string|max:1000']);
+        $request->validate(['reply' => 'nullable|string|max:1000'], [
+            'reply.max' => 'Balasan tidak boleh lebih dari 1000 karakter.',
+        ]);
 
         $kos = Kos::where('owner_id', $request->user()->id)->findOrFail($kosId);
         $review = $kos->reviews()->findOrFail($reviewId);
@@ -348,14 +357,15 @@ class WebOwnerController extends Controller
         // Kartu ringkasan (UC-16): tampilan, favorit, jumlah rating, dan
         // rata-rata rating seluruh kos milik pemilik. Bila belum ada data sama
         // sekali, view menampilkan keterangan "data belum tersedia".
-        $rated = $interactions->whereNotNull('rating');
+        $reviews = KosReview::whereIn('kos_id', $kosIds)->get();
+        $rating = OwnerRatingStats::summarize($reviews, $interactions);
         $summary = [
             'views' => $funnel['views'],
             'favorites' => $funnel['favorites'],
-            'ratings' => $rated->count(),
-            'avg_rating' => $rated->isEmpty() ? 0 : round($rated->avg('rating'), 1),
+            'ratings' => $rating['total_ratings'],
+            'avg_rating' => $rating['avg_rating'] ?? 0,
         ];
-        $hasData = $interactions->isNotEmpty() || $bookings->isNotEmpty();
+        $hasData = $interactions->isNotEmpty() || $bookings->isNotEmpty() || $reviews->isNotEmpty();
 
         return view('web.owner.analytics', compact('funnel', 'months', 'summary', 'hasData'));
     }

@@ -7,6 +7,7 @@ use App\Models\Kos;
 use App\Models\UserInteraction;
 use App\Services\OwnerResponseTime;
 use App\Services\SearchLogService;
+use App\Support\SearchText;
 use Illuminate\Http\Request;
 
 class KosController extends Controller
@@ -21,9 +22,9 @@ class KosController extends Controller
         $query = Kos::with('facilities', 'rules', 'images', 'roomTypes', self::OWNER_COLUMNS, 'reviews.user:id,name');
 
         // Filter pencarian sederhana jika ada query
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
+        $search = SearchText::plain($request->input('search'));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('location', 'like', "%{$search}%");
             });

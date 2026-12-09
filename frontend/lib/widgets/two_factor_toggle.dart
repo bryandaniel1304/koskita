@@ -53,7 +53,10 @@ class _TwoFactorToggleState extends State<TwoFactorToggle> {
     if (sent) {
       _showMessage('Kode konfirmasi sudah dikirim ke emailmu.');
     } else {
-      _showMessage('Gagal mengirim kode konfirmasi. Coba lagi.');
+      _showMessage(
+        authProvider.errorMessage ??
+            'Gagal mengirim kode konfirmasi. Coba lagi.',
+      );
     }
   }
 

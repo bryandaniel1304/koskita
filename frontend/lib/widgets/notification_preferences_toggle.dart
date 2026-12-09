@@ -35,11 +35,16 @@ class _NotificationPreferencesToggleState
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menyimpan preferensi. Coba lagi.')),
-      );
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Preferensi notifikasi tersimpan.'
+              : 'Gagal menyimpan preferensi. Coba lagi.',
+        ),
+        backgroundColor: ok ? null : AppTheme.danger,
+      ),
+    );
   }
 
   @override

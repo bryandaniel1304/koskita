@@ -389,5 +389,6 @@
             });
         })();
     </script>
+    @include('partials.indonesian-validation')
 </body>
 </html>

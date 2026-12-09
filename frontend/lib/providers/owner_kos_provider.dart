@@ -24,6 +24,30 @@ class OwnerKosProvider with ChangeNotifier {
   String? _errorMessage;
   String? _bookingsErrorMessage;
 
+  int? _ownerId;
+
+  /// Kosongkan daftar milik akun sebelumnya sebelum memuat milik akun ini.
+  void bindOwner(int? ownerId) {
+    if (_ownerId == ownerId) return;
+    _ownerId = ownerId;
+    _koses = [];
+    _bookings = [];
+    _errorMessage = null;
+    _bookingsErrorMessage = null;
+    notifyListeners();
+  }
+
+  void resetForLogout() {
+    _ownerId = null;
+    _koses = [];
+    _bookings = [];
+    _errorMessage = null;
+    _bookingsErrorMessage = null;
+    notifyListeners();
+  }
+
+  String? roomTypeError;
+
   List<Kos> get koses => _koses;
   List<Facility> get facilities => _facilities;
   List<Rule> get rules => _rules;
@@ -346,8 +370,13 @@ class OwnerKosProvider with ChangeNotifier {
         'price': price,
         'total_rooms': totalRooms,
       });
+      roomTypeError = null;
       return KosRoomType.fromJson(jsonDecode(response.body)['room_type']);
+    } on ApiException catch (e) {
+      roomTypeError = e.message;
+      return null;
     } catch (_) {
+      roomTypeError = 'Gagal menyimpan tipe kamar. Coba lagi.';
       return null;
     }
   }
@@ -364,8 +393,13 @@ class OwnerKosProvider with ChangeNotifier {
         '/owner/koses/$kosId/room-types/$roomTypeId',
         {'name': name, 'price': price, 'total_rooms': totalRooms},
       );
+      roomTypeError = null;
       return KosRoomType.fromJson(jsonDecode(response.body)['room_type']);
+    } on ApiException catch (e) {
+      roomTypeError = e.message;
+      return null;
     } catch (_) {
+      roomTypeError = 'Gagal menyimpan tipe kamar. Coba lagi.';
       return null;
     }
   }

@@ -75,7 +75,7 @@ class AdminUserController extends Controller
         $users = $this->applyFilters(User::where('role', $role), $request->query('search'), $request->query('verification'))
             ->with(['profile', 'koses'])->latest()->get();
 
-        $filename = ($role === 'owner' ? 'pemilik' : 'responden') . '-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
+        $filename = ($role === 'owner' ? 'pemilik' : 'responden') . '-koskita-' . now()->wib('Y-m-d_H-i-s') . '.csv';
 
         return response()->streamDownload(function () use ($users, $role) {
             $out = fopen('php://output', 'w');
@@ -89,7 +89,7 @@ class AdminUserController extends Controller
                         $user->phone ?? '-',
                         $user->owner_verification_status,
                         $user->koses->count(),
-                        $user->created_at?->format('Y-m-d H:i'),
+                        $user->created_at?->wib('Y-m-d H:i'),
                     ]);
                 }
             } else {
@@ -105,7 +105,7 @@ class AdminUserController extends Controller
                         $profile?->preferred_location ?? '-',
                         $profile?->budget_min ?? '-',
                         $profile?->budget_max ?? '-',
-                        $user->created_at?->format('Y-m-d H:i'),
+                        $user->created_at?->wib('Y-m-d H:i'),
                     ]);
                 }
             }
