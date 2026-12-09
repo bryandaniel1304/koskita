@@ -14,8 +14,10 @@
         })();
     </script>
     @php
-        $pageTitle = trim((string) ($__env->yieldContent('title') ?: 'Cari Kos Terbaik'));
-        $pageDescription = trim((string) ($__env->yieldContent('meta_description') ?: 'KosKita membantu kamu menemukan kos yang paling cocok di sekitar Karawaci, BSD, Serpong, dan Alam Sutera -- lengkap dengan rekomendasi otomatis, peta lokasi, dan ulasan penyewa lain.'));
+        // @section('title', '...') sudah di-escape Blade; kembalikan dulu ke teks biasa
+        // supaya {{ }} di bawah tidak meng-escape dua kali ("&amp;amp;").
+        $pageTitle = trim(html_entity_decode((string) ($__env->yieldContent('title') ?: 'Cari Kos Terbaik'), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $pageDescription = trim(html_entity_decode((string) ($__env->yieldContent('meta_description') ?: 'KosKita membantu kamu menemukan kos yang paling cocok di sekitar Karawaci, BSD, Serpong, dan Alam Sutera -- lengkap dengan rekomendasi otomatis, peta lokasi, dan ulasan penyewa lain.'), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $pageOgImage = trim((string) ($__env->yieldContent('og_image') ?: asset('images/logo_icon.png')));
         $pageOgType = trim((string) ($__env->yieldContent('og_type') ?: 'website'));
     @endphp
