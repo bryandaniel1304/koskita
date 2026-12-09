@@ -26,8 +26,9 @@ Future<void> confirmAndLogout(BuildContext context) async {
   );
   if (confirmed != true || !context.mounted) return;
 
-  final messages = Provider.of<MessageProvider>(context, listen: false);
+  // Nullable: layar/tes tanpa MessageProvider di atasnya tetap bisa keluar.
+  final messages = Provider.of<MessageProvider?>(context, listen: false);
   await Provider.of<AuthProvider>(context, listen: false).logout();
-  messages.resetForLogout();
+  messages?.resetForLogout();
   if (context.mounted) context.go('/login');
 }
