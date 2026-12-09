@@ -29,7 +29,7 @@
                 <a href="{{ route('admin.bookings.index', array_filter(['status' => $key, 'search' => $search])) }}" class="btn btn-sm {{ $status === $key ? 'btn-primary-custom' : 'btn-outline-secondary' }}">{{ $label }}</a>
             @endforeach
         </div>
-        <a href="{{ route('admin.bookings.export', request()->query()) }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-2">
+        <a href="{{ route('admin.bookings.export', request()->query()) }}" data-no-loader class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-2">
             <i class="bi bi-download"></i> Export CSV
         </a>
     </div>

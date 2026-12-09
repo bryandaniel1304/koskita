@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../providers/auth_provider.dart';
 import '../providers/booking_provider.dart';
 import '../models/booking.dart';
 import '../widgets/error_state.dart';
@@ -21,7 +22,11 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<BookingProvider>(context, listen: false).fetchBookings();
+      final bookings = Provider.of<BookingProvider>(context, listen: false);
+      bookings.bindUser(
+        Provider.of<AuthProvider>(context, listen: false).user?.id,
+      );
+      bookings.fetchBookings();
     });
   }
 

@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AdminBroadcast;
 use App\Models\Booking;
+use App\Models\BookingActivityLog;
 use App\Models\KosReview;
+use App\Models\Message;
 use App\Models\UserInteraction;
 use App\Models\Waitlist;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
 /**
@@ -79,20 +82,38 @@ class NotificationController extends Controller
             ->take(20)
             ->get();
 
-        $statusChanges = $bookings->map(function (Booking $booking) {
-            $kosName = $booking->kos->name ?? 'kos';
-            $label = $this->statusLabels[$booking->status] ?? $booking->status;
+        // Riwayat status (bukan cuma status terakhir). Kalau booking
+        // dikonfirmasi lalu langsung diselesaikan, notifikasi "Dikonfirmasi"
+        // tetap ada (uji 7.3.3). Booking yang dibuat langsung pada status
+        // itu tanpa baris riwayat tetap memakai entri sintetik di bawah.
+        $logsByBooking = BookingActivityLog::query()
+            ->where('field', 'status')
+            ->whereIn('booking_id', $bookings->pluck('id'))
+            ->get()
+            ->groupBy('booking_id');
 
-            return [
-                'id' => 'booking_' . $booking->id,
-                'type' => 'booking_' . $booking->status,
-                'title' => "Booking $label",
-                'message' => "Pengajuan booking kamu untuk \"$kosName\" telah $label.",
-                'kos_id' => $booking->kos_id,
-                'booking_id' => $booking->id,
-                'created_at' => $booking->updated_at,
-            ];
-        });
+        $statusChanges = $bookings
+            ->filter(function (Booking $booking) use ($logsByBooking) {
+                $logs = $logsByBooking->get($booking->id, collect());
+
+                return !$logs->contains(fn ($log) => $log->to_value === $booking->status);
+            })
+            ->map(function (Booking $booking) {
+                $kosName = $booking->kos->name ?? 'kos';
+                $label = $this->statusLabels[$booking->status] ?? $booking->status;
+
+                return [
+                    'id' => 'booking_' . $booking->id,
+                    'type' => 'booking_' . $booking->status,
+                    'title' => "Booking $label",
+                    'message' => "Pengajuan booking kamu untuk \"$kosName\" telah $label.",
+                    'kos_id' => $booking->kos_id,
+                    'booking_id' => $booking->id,
+                    'created_at' => $booking->updated_at,
+                ];
+            });
+
+        $loggedStatusChanges = $this->loggedStatusChanges($user);
 
         $confirmedBookings = Booking::with('kos:id,name')
             ->where('user_id', $user->id)
@@ -104,7 +125,7 @@ class NotificationController extends Controller
         $favoriteAlerts = $this->favoriteChangeAlerts($user->id);
         $reviewPrompts = $this->reviewPrompts($user->id);
 
-        return $statusChanges->concat($rentReminders)->concat($waitlistAlerts)->concat($favoriteAlerts)->concat($reviewPrompts)
+        return $statusChanges->concat($loggedStatusChanges)->concat($rentReminders)->concat($waitlistAlerts)->concat($favoriteAlerts)->concat($reviewPrompts)->concat($this->messageAlerts($user))
             ->sortByDesc('created_at')
             ->values()
             ->all();
@@ -319,9 +340,74 @@ class NotificationController extends Controller
             ->get();
         $rentReminders = $this->rentReminders($confirmedBookings, tenantView: false);
 
-        return $pendingBookings->concat($cancelledBookings)->concat($newReviews)->concat($rentReminders)
+        return $pendingBookings->concat($cancelledBookings)->concat($newReviews)->concat($rentReminders)->concat($this->messageAlerts($user))
             ->sortByDesc('created_at')
             ->values()
+            ->all();
+    }
+
+    /**
+     * Setiap perubahan status yang tercatat di riwayat, termasuk status
+     * yang sudah tertimpa (dikonfirmasi lalu selesai dalam menit yang sama).
+     */
+    protected function loggedStatusChanges($user)
+    {
+        return BookingActivityLog::with('booking.kos:id,name')
+            ->where('field', 'status')
+            ->whereIn('to_value', array_keys($this->statusLabels))
+            ->whereHas('booking', fn ($q) => $q->where('user_id', $user->id))
+            ->latest()
+            ->take(20)
+            ->get()
+            ->map(function (BookingActivityLog $log) {
+                $booking = $log->booking;
+                $label = $this->statusLabels[$log->to_value] ?? $log->to_value;
+                $kosName = $booking?->kos?->name ?? 'kos';
+
+                return [
+                    'id' => 'booking_log_' . $log->id,
+                    'type' => 'booking_' . $log->to_value,
+                    'title' => "Booking $label",
+                    'message' => "Pengajuan booking kamu untuk \"$kosName\" telah $label.",
+                    'kos_id' => $booking?->kos_id,
+                    'booking_id' => $booking?->id,
+                    'created_at' => $log->created_at,
+                ];
+            });
+    }
+
+    /**
+     * Pesan masuk (uji 6.2.1). read_at membedakan yang belum dibaca.
+     * Dihormati sakelar preferensi "Pesan" bila pengguna mematikannya.
+     */
+    protected function messageAlerts($user): array
+    {
+        if ($user->notify_messages === false) {
+            return [];
+        }
+
+        return Message::with('sender:id,name')
+            ->where('receiver_id', $user->id)
+            ->latest()
+            ->take(15)
+            ->get()
+            ->map(function (Message $message) {
+                $preview = trim((string) $message->body);
+                if ($preview === '') {
+                    $preview = 'Mengirim foto.';
+                }
+
+                return [
+                    'id' => 'message_' . $message->id,
+                    'type' => 'message',
+                    'title' => $message->read_at ? 'Pesan' : 'Pesan baru',
+                    'message' => ($message->sender->name ?? 'Seseorang') . ': ' . Str::limit($preview, 80),
+                    'kos_id' => $message->kos_id,
+                    'partner_id' => $message->sender_id,
+                    'unread' => $message->read_at === null,
+                    'created_at' => $message->created_at,
+                ];
+            })
             ->all();
     }
 }

@@ -16,7 +16,7 @@
                 <i class="bi bi-upload"></i> Unggah Excel
             </button>
         @endif
-        <a href="{{ route('admin.sus.export') }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+        <a href="{{ route('admin.sus.export') }}" data-no-loader class="btn btn-outline-secondary d-flex align-items-center gap-2">
             <i class="bi bi-download"></i> Ekspor CSV
         </a>
     </div>
@@ -203,7 +203,7 @@
                         @endforeach
                         <td class="small text-end fw-bold">{{ number_format($response->sus_score, 1, ',', '.') }}</td>
                         <td class="small" style="min-width: 220px;">{{ $response->feedback ?: '-' }}</td>
-                        <td class="small text-muted text-nowrap">{{ $response->created_at->format('d M Y H:i') }}</td>
+                        <td class="small text-muted text-nowrap">{{ $response->created_at->wib() }} WIB</td>
                         @if($canEdit)
                             <td class="text-end text-nowrap">
                                 <a href="{{ route('admin.sus.edit', $response->id) }}" class="btn btn-sm btn-outline-primary" title="Ubah"><i class="bi bi-pencil"></i></a>

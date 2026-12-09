@@ -135,7 +135,11 @@ class _ChatScreenState extends State<ChatScreen> {
       case MessageSendResult.failed:
         Haptics.error();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal mengirim pesan. Coba lagi.')),
+          SnackBar(
+            content: Text(
+              provider.errorMessage ?? 'Gagal mengirim pesan. Coba lagi.',
+            ),
+          ),
         );
         break;
     }

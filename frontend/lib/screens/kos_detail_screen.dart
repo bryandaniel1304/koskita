@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:screen_protector/screen_protector.dart';
+import '../providers/auth_provider.dart';
 import '../providers/kos_provider.dart';
 import '../models/kos.dart';
 import '../config/app_config.dart';
@@ -77,6 +78,13 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
       ScreenProtector.preventScreenshotOn();
     }
   }
+
+  bool get _loggedIn =>
+      Provider.of<AuthProvider>(context, listen: false).user != null;
+
+  bool get _emailVerified =>
+      Provider.of<AuthProvider>(context, listen: false).user?.isEmailVerified ??
+      false;
 
   void _toggleFavorite(bool currentFavorite) async {
     Haptics.light();
@@ -430,11 +438,7 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          error ?? 'Laporan terkirim, terima kasih.',
-        ),
-      ),
+      SnackBar(content: Text(error ?? 'Laporan terkirim, terima kasih.')),
     );
   }
 
@@ -1401,7 +1405,7 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
                             // sewanya sudah selesai, atau sudah pernah
                             // menulis ulasan sebelumnya (boleh diedit).
                             // Bukan cuma ditolak setelah ditekan.
-                            if (kos.canReview)
+                            if (kos.canReview && _emailVerified)
                               TextButton.icon(
                                 onPressed: _showReviewDialog,
                                 icon: const Icon(
@@ -1412,7 +1416,13 @@ class _KosDetailScreenState extends State<KosDetailScreen> {
                               ),
                           ],
                         ),
-                        if (!kos.canReview) ...[
+                        if (_loggedIn && !_emailVerified) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'Verifikasi surel kamu dulu untuk bisa menulis ulasan. Cek inbox atau kirim ulang lewat halaman Profil.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ] else if (!kos.canReview) ...[
                           const SizedBox(height: 4),
                           Text(
                             'Ulasan cuma bisa ditulis setelah masa sewamu di kos ini selesai.',

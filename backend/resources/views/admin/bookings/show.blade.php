@@ -32,13 +32,13 @@
                             <span class="text-muted">&mdash;</span>
                         @elseif($booking->payment_status === 'paid')
                             <span class="badge bg-success-subtle text-success">Sudah Dibayar</span>
-                            <small class="text-muted d-block mt-1">Ditandai {{ $booking->paid_at?->format('d M Y H:i') }} oleh pemilik kos</small>
+                            <small class="text-muted d-block mt-1">Ditandai {{ $booking->paid_at?->wib() }} oleh pemilik kos</small>
                         @else
                             <span class="badge bg-secondary-subtle text-secondary">Belum Dibayar</span>
                         @endif
                     </td>
                 </tr>
-                <tr><td class="text-muted">Diajukan</td><td>{{ $booking->created_at->format('d M Y H:i') }}</td></tr>
+                <tr><td class="text-muted">Diajukan</td><td>{{ $booking->created_at->wib() }}</td></tr>
             </table>
             <p class="small text-muted mt-3 mb-0">
                 <i class="bi bi-info-circle"></i> Status pembayaran ditandai manual oleh pemilik kos melalui aplikasi
@@ -53,7 +53,7 @@
             @if ($errors->any())
                 <div class="alert alert-danger">{{ $errors->first() }}</div>
             @endif
-            <form action="{{ route('admin.bookings.update', $booking->id) }}" method="POST">
+            <form action="{{ route('admin.bookings.update', $booking->id) }}" method="POST" onsubmit="return confirm('Simpan perubahan status booking ini?');">
                 @csrf
                 @method('PUT')
                 <div class="mb-3">
@@ -99,7 +99,7 @@
                             <div class="small text-muted">
                                 oleh <span class="fw-semibold">{{ $log->actorLabel() }}</span>
                                 <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $log->actorRoleLabel() }}</span>
-                                &middot; {{ $log->created_at->format('d M Y H:i') }}
+                                &middot; {{ $log->created_at->wib() }}
                             </div>
                             @if($log->note)
                                 <div class="small mt-1"><i class="bi bi-chat-left-text text-muted"></i> {{ $log->note }}</div>
@@ -121,7 +121,7 @@
                         <div class="small text-muted">
                             oleh <span class="fw-semibold">{{ $booking->user->name }}</span>
                             <span class="badge bg-secondary-subtle text-secondary ms-1">Penyewa</span>
-                            &middot; {{ $booking->created_at->format('d M Y H:i') }}
+                            &middot; {{ $booking->created_at->wib() }}
                         </div>
                         @if($booking->notes)
                             <div class="small mt-1"><i class="bi bi-chat-left-text text-muted"></i> {{ $booking->notes }}</div>

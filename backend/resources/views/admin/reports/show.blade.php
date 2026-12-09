@@ -40,7 +40,7 @@
                 <dt class="col-sm-4">Rincian</dt>
                 <dd class="col-sm-8">{{ $report->details ?: '-' }}</dd>
                 <dt class="col-sm-4">Dikirim</dt>
-                <dd class="col-sm-8">{{ $report->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</dd>
+                <dd class="col-sm-8">{{ $report->created_at->wib() }} WIB</dd>
             </dl>
 
             <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4">Identitas Pelapor</h6>
@@ -63,7 +63,7 @@
             <p class="mb-3">Status saat ini:
                 <span class="badge bg-{{ $statusColors[$report->status] }}-subtle text-{{ $statusColors[$report->status] }}">{{ $statusLabels[$report->status] }}</span>
             </p>
-            <form action="{{ route('admin.reports.update', $report->id) }}" method="POST">
+            <form action="{{ route('admin.reports.update', $report->id) }}" method="POST" onsubmit="return confirm('Simpan penanganan laporan ini?');">
                 @csrf
                 @method('PUT')
                 <div class="mb-3">

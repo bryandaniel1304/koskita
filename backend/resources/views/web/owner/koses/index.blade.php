@@ -10,7 +10,7 @@
             <p class="text-muted small mb-0">Tambah kos baru & unggah foto lewat aplikasi KosKita.</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('web.owner.koses.export') }}" class="btn btn-outline-koskita btn-sm">
+            <a href="{{ route('web.owner.koses.export') }}" class="btn btn-outline-koskita btn-sm" data-no-loader>
                 <i class="bi bi-download me-1"></i> Ekspor CSV
             </a>
             <button type="button" class="btn btn-outline-koskita btn-sm" data-bs-toggle="modal" data-bs-target="#importModal">

@@ -7,7 +7,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h5 class="fw-bold mb-0 text-secondary">Daftar Kos Terdaftar</h5>
     <div class="d-flex gap-2">
-        <a href="{{ route('admin.koses.export', request()->query()) }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+        <a href="{{ route('admin.koses.export', request()->query()) }}" data-no-loader class="btn btn-outline-secondary d-flex align-items-center gap-2">
             <i class="bi bi-download"></i> Export CSV
         </a>
         <a href="{{ route('admin.koses.create') }}" class="btn btn-primary-custom d-flex align-items-center gap-2">

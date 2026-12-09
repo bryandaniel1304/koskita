@@ -12,15 +12,17 @@
 <div class="card-custom mb-4">
     <h6 class="fw-bold mb-3"><i class="bi bi-megaphone"></i> Buat Pengumuman Baru</h6>
     <p class="text-muted small mb-3">Muncul di layar Notifikasi aplikasi mobile penyewa/pemilik (menyatu dengan notifikasi booking/ulasan yang sudah ada).</p>
-    <form action="{{ route('admin.broadcasts.store') }}" method="POST" style="max-width: 600px;">
+    <form action="{{ route('admin.broadcasts.store') }}" method="POST" style="max-width: 600px;" onsubmit="return confirm('Kirim pengumuman ini?');">
         @csrf
         <div class="mb-3">
             <label class="form-label fw-semibold">Judul</label>
-            <input type="text" name="title" class="form-control" placeholder="Mis. Pemeliharaan Server" required maxlength="150">
+            <input type="text" name="title" class="form-control" placeholder="Mis. Pemeliharaan Server" required value="{{ old('title') }}">
+            <div class="form-text">Maksimal 150 karakter. Lebih dari itu ditolak dengan pesan kesalahan.</div>
         </div>
         <div class="mb-3">
             <label class="form-label fw-semibold">Pesan</label>
-            <textarea name="message" class="form-control" rows="3" placeholder="Isi pengumuman..." required maxlength="1000"></textarea>
+            <textarea name="message" class="form-control" rows="3" placeholder="Isi pengumuman..." required>{{ old('message') }}</textarea>
+            <div class="form-text">Maksimal 1000 karakter.</div>
         </div>
         <div class="mb-3">
             <label class="form-label fw-semibold">Kirim ke</label>
@@ -57,7 +59,7 @@
                                 {{ $b->target_role === 'user' ? 'Penyewa' : ($b->target_role === 'owner' ? 'Pemilik' : 'Semua') }}
                             </span>
                         </td>
-                        <td class="text-muted small">{{ $b->created_at->format('d M Y H:i') }} @if($b->creator)oleh {{ $b->creator->name }}@endif</td>
+                        <td class="text-muted small">{{ $b->created_at->wib() }} WIB @if($b->creator)oleh {{ $b->creator->name }}@endif</td>
                         <td>
                             <form action="{{ route('admin.broadcasts.destroy', $b->id) }}" method="POST" onsubmit="return confirm('Hapus pengumuman ini?');">
                                 @csrf

@@ -35,7 +35,7 @@
                         @if($m->body)
                             <p class="mb-1 small">{{ $m->body }}</p>
                         @endif
-                        <p class="mb-0 text-end" style="font-size: 0.68rem; opacity: 0.75;">{{ $m->created_at->format('H:i') }}</p>
+                        <p class="mb-0 text-end" style="font-size: 0.68rem; opacity: 0.75;">{{ $m->created_at->wib('H:i') }}</p>
                     </div>
                 </div>
             @empty

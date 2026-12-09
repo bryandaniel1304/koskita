@@ -13,6 +13,12 @@ class NotificationProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
+  void resetForLogout() {
+    _notifications = [];
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   List<AppNotification> get notifications => _notifications;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;

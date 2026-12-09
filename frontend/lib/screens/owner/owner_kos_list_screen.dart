@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/owner_kos_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/message_provider.dart';
@@ -27,6 +28,9 @@ class _OwnerKosListScreenState extends State<OwnerKosListScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<OwnerKosProvider>(context, listen: false);
+      provider.bindOwner(
+        Provider.of<AuthProvider>(context, listen: false).user?.id,
+      );
       provider.fetchKoses();
       provider.fetchMeta();
       provider.fetchBookings();

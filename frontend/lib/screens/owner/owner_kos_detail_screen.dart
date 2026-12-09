@@ -125,7 +125,7 @@ class _OwnerKosDetailScreenState extends State<OwnerKosDetailScreen> {
               analyticsFuture: _analyticsFuture,
               onRefresh: () async => _reloadDetail(),
             ),
-            _BookingTab(kosId: widget.kosId),
+            _BookingTab(kosId: widget.kosId, onChanged: _reloadDetail),
             _MatchesTab(
               matchesFuture: _matchesFuture,
               formatRupiah: _formatRupiah,
@@ -750,7 +750,8 @@ class _InfoTab extends StatelessWidget {
 
 class _BookingTab extends StatelessWidget {
   final int kosId;
-  const _BookingTab({required this.kosId});
+  final VoidCallback onChanged;
+  const _BookingTab({required this.kosId, required this.onChanged});
 
   static const _statusLabel = {
     'pending': 'Menunggu',
@@ -773,15 +774,16 @@ class _BookingTab extends StatelessWidget {
     String status,
   ) async {
     final provider = Provider.of<OwnerKosProvider>(context, listen: false);
-    final success = await provider.updateBookingStatus(booking.id, status);
+    final error = await provider.updateBookingStatusWithMessage(
+      booking.id,
+      status,
+    );
     if (!context.mounted) return;
+    if (error == null) onChanged();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          success
-              ? 'Booking diperbarui.'
-              : 'Gagal memperbarui booking -- mungkin kos sudah penuh.',
-        ),
+        content: Text(error ?? 'Booking diperbarui.'),
+        backgroundColor: error == null ? null : AppTheme.danger,
       ),
     );
   }

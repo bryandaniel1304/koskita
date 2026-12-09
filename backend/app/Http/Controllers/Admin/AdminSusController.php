@@ -28,7 +28,7 @@ class AdminSusController extends Controller
     public function exportCsv()
     {
         $responses = SusResponse::oldest()->get();
-        $filename = 'kuesioner-sus-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
+        $filename = 'kuesioner-sus-koskita-' . now()->wib('Y-m-d_H-i-s') . '.csv';
 
         return response()->streamDownload(function () use ($responses) {
             $out = fopen('php://output', 'w');
@@ -43,7 +43,7 @@ class AdminSusController extends Controller
                     $response->sus_score,
                     SusResponse::interpret($response->sus_score),
                     $response->feedback ?? '',
-                    $response->created_at?->format('Y-m-d H:i'),
+                    $response->created_at?->wib('Y-m-d H:i'),
                     $response->source === 'import' ? 'Impor file' : 'Form KosKita',
                 ]);
             }

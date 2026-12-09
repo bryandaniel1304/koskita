@@ -139,123 +139,123 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
         child: Form(
           key: _formKey,
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color:
-                      Theme.of(context).dividerTheme.color ??
-                      Colors.transparent,
-                ),
-              ),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: AppNetworkImage(
-                      imageUrl: widget.kos.coverImage,
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.kos.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          widget.kos.location,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 26),
-            _label('Tanggal Mulai Sewa'),
-            InkWell(
-              onTap: _pickDate,
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.all(16),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).inputDecorationTheme.fillColor,
-                  borderRadius: BorderRadius.circular(16),
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color:
+                        Theme.of(context).dividerTheme.color ??
+                        Colors.transparent,
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.calendar_today_rounded,
-                      size: 18,
-                      color: AppTheme.primary,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: AppNetworkImage(
+                        imageUrl: widget.kos.coverImage,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                    const SizedBox(width: 12),
-                    Text(
-                      dateFormat.format(_startDate),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.kos.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            widget.kos.location,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-            if (_dateError != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6, left: 12),
-                child: Text(
-                  _dateError!,
-                  style: const TextStyle(
-                    color: AppTheme.danger,
-                    fontSize: 12,
+              const SizedBox(height: 26),
+              _label('Tanggal Mulai Sewa'),
+              InkWell(
+                onTap: _pickDate,
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).inputDecorationTheme.fillColor,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today_rounded,
+                        size: 18,
+                        color: AppTheme.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        dateFormat.format(_startDate),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            const SizedBox(height: 22),
-            _label('Durasi Sewa (bulan)'),
-            TextFormField(
-              controller: _durationController,
-              keyboardType: TextInputType.number,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: _validateDuration,
-              decoration: const InputDecoration(
-                hintText: '1 sampai 12',
-                suffixText: 'bulan',
+              if (_dateError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, left: 12),
+                  child: Text(
+                    _dateError!,
+                    style: const TextStyle(
+                      color: AppTheme.danger,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 22),
+              _label('Durasi Sewa (bulan)'),
+              TextFormField(
+                controller: _durationController,
+                keyboardType: TextInputType.number,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: _validateDuration,
+                decoration: const InputDecoration(
+                  hintText: '1 sampai 12',
+                  suffixText: 'bulan',
+                ),
               ),
-            ),
-            const SizedBox(height: 22),
-            _label('Catatan (opsional)'),
-            TextField(
-              controller: _notesController,
-              maxLines: 3,
-              decoration: const InputDecoration(
-                hintText:
-                    'Mis. rencana pindah tanggal berapa, pertanyaan untuk pemilik kos, dll.',
+              const SizedBox(height: 22),
+              _label('Catatan (opsional)'),
+              TextField(
+                controller: _notesController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  hintText:
+                      'Mis. rencana pindah tanggal berapa, pertanyaan untuk pemilik kos, dll.',
+                ),
               ),
-            ),
-            const SizedBox(height: 30),
-            PremiumButton(
-              label: 'Kirim Pengajuan',
-              icon: Icons.send_rounded,
-              loading: _submitting,
-              onPressed: _submitting ? null : _submit,
-            ),
-          ],
+              const SizedBox(height: 30),
+              PremiumButton(
+                label: 'Kirim Pengajuan',
+                icon: Icons.send_rounded,
+                loading: _submitting,
+                onPressed: _submitting ? null : _submit,
+              ),
+            ],
           ),
         ),
       ),

@@ -22,6 +22,11 @@ class AdminBroadcastController extends Controller
             'title' => 'required|string|max:150',
             'message' => 'required|string|max:1000',
             'target_role' => 'nullable|in:user,owner',
+        ], [
+            'title.required' => 'Judul wajib diisi.',
+            'title.max' => 'Judul tidak boleh lebih dari 150 karakter.',
+            'message.required' => 'Isi pengumuman wajib diisi.',
+            'message.max' => 'Pesan tidak boleh lebih dari 1000 karakter.',
         ]);
 
         AdminBroadcast::create([

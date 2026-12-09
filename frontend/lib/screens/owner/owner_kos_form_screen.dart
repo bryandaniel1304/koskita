@@ -252,8 +252,10 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal menyimpan tipe kamar. Coba lagi.'),
+        SnackBar(
+          content: Text(
+            provider.roomTypeError ?? 'Gagal menyimpan tipe kamar. Coba lagi.',
+          ),
           backgroundColor: AppTheme.danger,
         ),
       );

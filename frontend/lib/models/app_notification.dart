@@ -1,3 +1,5 @@
+import '../utils/server_time.dart';
+
 /// Notifikasi in-app -- hasil "derived" dari backend (status booking
 /// berubah, ulasan baru masuk), bukan push notification sungguhan.
 class AppNotification {
@@ -9,6 +11,10 @@ class AppNotification {
 
   /// Diisi untuk notifikasi booking -- ketukannya membuka Rincian Booking.
   final int? bookingId;
+
+  /// Diisi untuk notifikasi pesan -- ketukannya membuka ruang obrolan.
+  final int? partnerId;
+  final bool unread;
   final DateTime createdAt;
 
   AppNotification({
@@ -18,6 +24,8 @@ class AppNotification {
     required this.message,
     this.kosId,
     this.bookingId,
+    this.partnerId,
+    this.unread = false,
     required this.createdAt,
   });
 
@@ -29,7 +37,11 @@ class AppNotification {
       message: json['message'] ?? '',
       kosId: json['kos_id'],
       bookingId: json['booking_id'],
-      createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      partnerId: json['partner_id'] is int
+          ? json['partner_id'] as int
+          : int.tryParse('${json['partner_id'] ?? ''}'),
+      unread: json['unread'] == true,
+      createdAt: parseServerTime(json['created_at']),
     );
   }
 
