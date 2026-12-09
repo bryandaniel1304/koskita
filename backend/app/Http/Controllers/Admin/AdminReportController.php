@@ -30,6 +30,14 @@ class AdminReportController extends Controller
         return view('admin.reports.index', compact('reports', 'status'));
     }
 
+    public function show($id)
+    {
+        $report = Report::with('reporter:id,name,email,role,created_at')->findOrFail($id);
+        $report->target = $report->reportable()->first();
+
+        return view('admin.reports.show', compact('report'));
+    }
+
     public function update(Request $request, $id)
     {
         $request->validate([

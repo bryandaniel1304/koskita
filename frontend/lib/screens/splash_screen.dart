@@ -28,6 +28,12 @@ class _SplashScreenState extends State<SplashScreen>
   /// terverifikasi, jangan langsung lempar ke beranda.
   bool _awaitingBiometric = false;
   bool _biometricFailed = false;
+  String? _connectionError;
+
+  Future<void> _retryConnection() async {
+    setState(() => _connectionError = null);
+    await _checkAuth();
+  }
 
   @override
   void initState() {
@@ -61,6 +67,12 @@ class _SplashScreenState extends State<SplashScreen>
     await authProvider.tryAutoLogin();
 
     if (!mounted) return;
+    if (authProvider.startupConnectionError != null) {
+      // Server tak terjangkau: tampilkan pesan + Coba Lagi, jangan lempar
+      // pengguna ke halaman Masuk (temuan uji black-box 3.1.5).
+      setState(() => _connectionError = authProvider.startupConnectionError);
+      return;
+    }
     if (!authProvider.isAuthenticated) {
       // Versi web dipakai responden uji coba lewat halaman coba.koskita yang
       // sudah punya tombol Panduan sendiri -- slide perkenalan di sini cuma
@@ -158,7 +170,32 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const SizedBox(height: 44),
-                  if (_awaitingBiometric) ...[
+                  if (_connectionError != null) ...[
+                    const Icon(
+                      Icons.wifi_off_rounded,
+                      size: 44,
+                      color: AppTheme.danger,
+                    ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        _connectionError!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.danger,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    ElevatedButton.icon(
+                      onPressed: _retryConnection,
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: const Text('Coba Lagi'),
+                    ),
+                  ] else if (_awaitingBiometric) ...[
                     Icon(
                       Icons.fingerprint_rounded,
                       size: 48,

@@ -42,6 +42,11 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Deep link ditangani DeepLinkService (app_links), bukan oleh
+                 deep link bawaan Flutter yang meneruskan URI mentah ke
+                 go_router (temuan uji black-box 3.3.3: "no routes for
+                 location: koskita://kos/17"). -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
             <!-- Deep link skema kustom "koskita://kos/{id}", langsung
                  berfungsi tanpa perlu domain/verifikasi apapun (tidak
                  seperti App Link https di bawah), dipakai sementara buat

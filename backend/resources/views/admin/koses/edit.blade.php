@@ -118,11 +118,8 @@
                                         @if($img->is_cover)
                                             <span class="badge bg-primary d-block mb-1">Sampul</span>
                                         @endif
-                                        <form action="{{ route('admin.koses.images.destroy', [$kos->id, $img->id]) }}" method="POST" onsubmit="return confirm('Hapus foto ini?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                                        </form>
+                                        {{-- Tombol ini mengirim form hapus-foto-{id} di luar form utama (form bersarang tidak sah di HTML). --}}
+                                        <button type="submit" form="hapus-foto-{{ $img->id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus foto ini?');">Hapus</button>
                                     </div>
                                 </div>
                             @endforeach
@@ -170,5 +167,12 @@
             <a href="{{ route('admin.koses.index') }}" class="btn btn-outline-secondary">Batal</a>
         </div>
     </form>
+
+    @foreach($kos->images ?? [] as $img)
+        <form id="hapus-foto-{{ $img->id }}" action="{{ route('admin.koses.images.destroy', [$kos->id, $img->id]) }}" method="POST" class="d-none">
+            @csrf
+            @method('DELETE')
+        </form>
+    @endforeach
 </div>
 @endsection

@@ -31,7 +31,7 @@
             <div class="card-koskita p-4 h-100">
                 <h6 class="fw-bold mb-1">Corong Konversi</h6>
                 <p class="text-muted small mb-3">Dari dilihat sampai booking dikonfirmasi -- lihat di tahap mana calon penyewa paling sering "hilang".</p>
-                <canvas id="funnelChart" height="220"></canvas>
+                <div class="chart-box"><canvas id="funnelChart"></canvas></div>
                 <div class="row text-center mt-3 g-2">
                     <div class="col-3">
                         <p class="fw-bold mb-0">{{ $funnel['views'] }}</p>
@@ -56,12 +56,17 @@
             <div class="card-koskita p-4 h-100">
                 <h6 class="fw-bold mb-1">Timeline Okupansi</h6>
                 <p class="text-muted small mb-3">Jumlah booking aktif (dikonfirmasi/selesai) yang berlangsung tiap bulan, 6 bulan terakhir.</p>
-                <canvas id="occupancyChart" height="220"></canvas>
+                <div class="chart-box"><canvas id="occupancyChart"></canvas></div>
             </div>
         </div>
     </div>
 </div>
 
+<style>
+    /* Tinggi grafik tetap agar tidak berubah-ubah saat jendela diubah ukurannya. */
+    .chart-box { position: relative; height: 240px; width: 100%; }
+    @media (max-width: 575.98px) { .chart-box { height: 200px; } }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
     new Chart(document.getElementById('funnelChart'), {
@@ -75,6 +80,8 @@
             }]
         },
         options: {
+            responsive: true,
+            maintainAspectRatio: false,
             indexAxis: 'y',
             plugins: { legend: { display: false } },
             scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
@@ -95,6 +102,8 @@
             }]
         },
         options: {
+            responsive: true,
+            maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
         }

@@ -39,7 +39,15 @@ class DeepLinkService {
   static void initialize(GoRouter router) {
     _sub ??= _appLinks.uriLinkStream.listen((uri) {
       final path = _pathFromUri(uri);
-      if (path != null) router.go(path);
+      if (path == null) return;
+      // app_links juga mengirim tautan cold-start lewat stream ini. Selama
+      // splash masih memeriksa sesi, tautan itu ditangani splash sendiri
+      // (consumePendingInitialPath); kalau di-go di sini, router melempar ke
+      // /login karena sesi belum termuat lalu ke Beranda, dan halaman kos
+      // tidak pernah terbuka (temuan uji black-box 3.3.3).
+      final current = router.routerDelegate.currentConfiguration.uri.path;
+      if (current.isEmpty || current == '/splash') return;
+      router.go(path);
     });
   }
 

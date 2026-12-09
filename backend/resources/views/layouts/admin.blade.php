@@ -172,9 +172,54 @@
             background-color: #F8FAFC;
             border-color: #E2E8F0 !important;
         }
+
+        /* ---- Tata letak responsif ----
+           Sidebar tetap di kiri pada layar lebar (>= 992px). Di layar lebih
+           sempit sidebar menjadi menu geser (off-canvas) yang dibuka lewat
+           tombol menu, sehingga konten memakai lebar penuh dan tidak terjepit. */
+        #sidebar { overflow-y: auto; overscroll-behavior: contain; }
+        #content { min-width: 0; }
+        .card-custom { min-width: 0; }
+        .navbar-top { gap: 12px; flex-wrap: nowrap; }
+        .navbar-top h4 { min-width: 0; overflow-wrap: anywhere; }
+        .navbar-user-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sidebar-toggle { display: none; border: 1px solid #E2E8F0; background: #FFF; border-radius: 10px; width: 40px; height: 40px; align-items: center; justify-content: center; font-size: 20px; color: #0F172A; flex-shrink: 0; }
+        .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 1040; }
+        #content img, #content canvas, #content iframe, #content video { max-width: 100%; }
+        #content .table td, #content .table th { vertical-align: middle; }
+        #content pre, #content code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+        @media (max-width: 991.98px) {
+            #sidebar { transform: translateX(-100%); z-index: 1050; box-shadow: none; }
+            body.sidebar-open #sidebar { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.35); }
+            body.sidebar-open .sidebar-backdrop { display: block; }
+            body.sidebar-open { overflow: hidden; }
+            .sidebar-toggle { display: inline-flex; }
+            #content { margin-left: 0; padding: 24px; }
+            .navbar-top { padding: 12px 24px; margin: -24px -24px 24px -24px; position: sticky; top: 0; z-index: 1030; }
+        }
+
+        /* Baris tombol/filter di kepala kartu boleh turun ke baris berikutnya. */
+        @media (max-width: 767.98px) {
+            #content .d-flex.justify-content-between { flex-wrap: wrap; gap: 8px; }
+        }
+
+        @media (max-width: 575.98px) {
+            #content { padding: 16px; }
+            .navbar-top { padding: 10px 16px; margin: -16px -16px 16px -16px; }
+            .navbar-top h4 { font-size: 1.1rem; }
+            .navbar-user-name { display: none; }
+            .card-custom { padding: 16px; border-radius: 14px; margin-bottom: 16px; }
+            .card-custom > .p-3.rounded-3 { padding: 0.65rem !important; }
+            .card-custom > .p-3.rounded-3 .fs-3 { font-size: 1.35rem !important; }
+            #content .table { font-size: 0.875rem; }
+            #content .btn { white-space: normal; }
+        }
     </style>
 </head>
 <body>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <!-- Sidebar -->
     <div id="sidebar" class="d-flex flex-column justify-content-between">
@@ -278,10 +323,13 @@
     <div id="content">
         <!-- Top Navbar -->
         <div class="navbar-top d-flex justify-content-between align-items-center">
-            <h4 class="mb-0 fw-bold text-dark">@yield('page_name')</h4>
+            <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
+                <h4 class="mb-0 fw-bold text-dark">@yield('page_name')</h4>
+            </div>
             <div class="d-flex align-items-center gap-2">
                 <div class="navbar-avatar">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</div>
-                <span class="text-dark fw-semibold small">{{ Auth::user()->name }}</span>
+                <span class="text-dark fw-semibold small navbar-user-name">{{ Auth::user()->name }}</span>
             </div>
         </div>
 
@@ -318,5 +366,26 @@
 
     <!-- Bootstrap Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+    <script>
+        // Menu geser untuk layar sempit, dan pembungkus gulir horizontal untuk
+        // tabel yang belum dibungkus .table-responsive.
+        (function () {
+            var body = document.body, tombol = document.getElementById('sidebarToggle'),
+                latar = document.getElementById('sidebarBackdrop');
+            function atur(buka) {
+                body.classList.toggle('sidebar-open', buka);
+                if (tombol) tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
+            }
+            if (tombol) tombol.addEventListener('click', function () { atur(!body.classList.contains('sidebar-open')); });
+            if (latar) latar.addEventListener('click', function () { atur(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') atur(false); });
+            window.addEventListener('resize', function () { if (window.innerWidth >= 992) atur(false); });
+            document.querySelectorAll('#content table').forEach(function (t) {
+                if (t.closest('.table-responsive')) return;
+                var w = document.createElement('div'); w.className = 'table-responsive';
+                t.parentNode.insertBefore(w, t); w.appendChild(t);
+            });
+        })();
+    </script>
 </body>
 </html>

@@ -8,6 +8,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/kos_provider.dart';
+import '../services/api_service.dart';
+import '../services/api_exception.dart';
 import '../models/kos.dart';
 import '../config/app_config.dart';
 import '../config/app_theme.dart';
@@ -43,15 +45,39 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
   double _zoom = _initialZoom;
   _MapFilter _filter = _MapFilter.semua;
   bool _offline = false;
+
+  /// Pesan galat saat data kos untuk peta gagal dimuat dari server (mis.
+  /// server tak terjangkau walau Wi-Fi tersambung). Peta tidak lagi diam-diam
+  /// menampilkan data lama (temuan uji black-box 3.5.5).
+  String? _loadError;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+
+  Future<void> _loadKoses() async {
+    final provider = Provider.of<KosProvider>(context, listen: false);
+    if (provider.koses.isEmpty) {
+      await provider.fetchKoses();
+      if (!mounted) return;
+      setState(() => _loadError = provider.errorMessage);
+      return;
+    }
+    // Data daftar sudah ada: pastikan server masih terjangkau tanpa
+    // mengganti hasil filter Beranda.
+    String? error;
+    try {
+      await ApiService.get('/kos?page=1');
+    } on ApiException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Data kos tidak dapat dimuat.';
+    }
+    if (!mounted) return;
+    setState(() => _loadError = error);
+  }
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<KosProvider>(context, listen: false);
-      if (provider.koses.isEmpty) provider.fetchKoses();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadKoses());
     _checkConnectivity();
     try {
       _connectivitySub = Connectivity().onConnectivityChanged.listen(
@@ -87,7 +113,7 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
   Future<void> _retry() async {
     await _checkConnectivity();
     if (!mounted || _offline) return;
-    await Provider.of<KosProvider>(context, listen: false).fetchKoses();
+    await _loadKoses();
   }
 
   /// Peta butuh internet untuk ubin peta dan data kos. Tanpa koneksi (atau
@@ -162,7 +188,13 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
     return LatLng(center.latitude + jitterLat, center.longitude + jitterLng);
   }
 
-  List<Kos> _applyFilter(List<Kos> koses) {
+  List<Kos> _applyFilter(List<Kos> allKoses) {
+    // Kos tanpa koordinat tidak ditampilkan di peta, bukan ditaruh di titik
+    // tengah area yang bisa menyesatkan (temuan uji black-box 3.5.4). Kos
+    // itu tetap bisa ditemukan lewat tampilan daftar di Beranda.
+    final koses = allKoses
+        .where((k) => k.latitude != null && k.longitude != null)
+        .toList();
     switch (_filter) {
       case _MapFilter.kamarKosong:
         return koses.where((k) => k.availableRooms > 0).toList();
@@ -288,6 +320,8 @@ class _MapBrowseScreenState extends State<MapBrowseScreen> {
       appBar: AppBar(title: const Text('Peta Kos')),
       body: _offline
           ? _buildErrorView('Tidak ada koneksi internet.')
+          : _loadError != null
+          ? _buildErrorView(_loadError!)
           : provider.errorMessage != null && provider.koses.isEmpty
           ? _buildErrorView(provider.errorMessage!)
           : provider.isLoading && provider.koses.isEmpty
@@ -717,8 +751,10 @@ class _KosPreviewCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 3),
+                      // Tipe kos ditulis, tidak hanya lewat warna penanda
+                      // (temuan uji black-box 3.5.3).
                       Text(
-                        kos.location,
+                        'Kos ${kos.genderType.toUpperCase()} · ${kos.location}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,

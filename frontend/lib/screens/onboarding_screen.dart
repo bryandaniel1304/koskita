@@ -324,11 +324,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // Muat ulang rekomendasi berdasarkan profil baru
       await kosProvider.fetchRecommendations();
       if (!mounted) return;
+      // Konfirmasi tersimpan (temuan uji black-box 2.2.3). Messenger diambil
+      // sebelum pindah halaman supaya SnackBar tetap tampil di halaman tujuan.
+      final messenger = ScaffoldMessenger.of(context);
       if (widget.fromRegistration) {
         context.go('/home');
       } else {
         context.pop();
       }
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Perubahan preferensi berhasil disimpan.'),
+          backgroundColor: AppTheme.success,
+        ),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

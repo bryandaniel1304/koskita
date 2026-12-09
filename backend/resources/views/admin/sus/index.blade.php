@@ -10,7 +10,7 @@
         Jawaban System Usability Scale dari responden uji coba online. Form publik:
         <a href="{{ route('sus.create') }}" target="_blank" rel="noopener">{{ route('sus.create') }}</a>
     </p>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         @if(auth()->user()->isMasterAdmin())
             <button type="button" class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#sus-import-modal">
                 <i class="bi bi-upload"></i> Unggah Excel

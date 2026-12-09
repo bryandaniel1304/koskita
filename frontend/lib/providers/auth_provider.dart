@@ -63,7 +63,14 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pesan galat koneksi saat membuka aplikasi (server tak terjangkau).
+  /// Sesi TIDAK dihapus dalam keadaan ini; splash menampilkan pesan dan
+  /// tombol Coba Lagi (temuan uji black-box 3.1.5).
+  String? _startupConnectionError;
+  String? get startupConnectionError => _startupConnectionError;
+
   Future<void> tryAutoLogin() async {
+    _startupConnectionError = null;
     final token = await ApiService.getToken();
     if (token == null) return;
 
@@ -76,10 +83,17 @@ class AuthProvider with ChangeNotifier {
       unawaited(ReverbService.connect(_user!.id));
       unawaited(FcmService.registerCurrentToken());
       notifyListeners();
-    } on ApiException catch (_) {
+    } on ApiException catch (e) {
       // Token tidak valid lagi / server tidak terjangkau saat startup.
       _token = null;
       _user = null;
+      if (e.type == ApiErrorType.network ||
+          e.type == ApiErrorType.timeout ||
+          e.type == ApiErrorType.server) {
+        // Server tak terjangkau: token lokal TIDAK dihapus, jadi sesi kembali
+        // begitu koneksi pulih; splash menampilkan pesan + Coba Lagi.
+        _startupConnectionError = e.message;
+      }
     } catch (_) {
       // Respons tak terduga -- jangan biarkan splash nyangkut, anggap
       // saja auto-login gagal & lanjut ke alur login manual.

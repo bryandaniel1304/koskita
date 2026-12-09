@@ -56,6 +56,8 @@
                         <td><span class="badge bg-{{ $statusColors[$r->status] }}-subtle text-{{ $statusColors[$r->status] }}">{{ $statusLabels[$r->status] }}</span></td>
                         <td><small class="text-muted">{{ $r->created_at->diffForHumans() }}</small></td>
                         <td class="text-end">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a href="{{ route('admin.reports.show', $r->id) }}" class="btn btn-sm btn-outline-primary">Detail</a>
                             @if($r->status === 'pending')
                                 <div class="d-flex gap-1 justify-content-end">
                                     <form action="{{ route('admin.reports.update', $r->id) }}" method="POST">
@@ -70,6 +72,7 @@
                                     </form>
                                 </div>
                             @endif
+                            </div>
                         </td>
                     </tr>
                 @empty

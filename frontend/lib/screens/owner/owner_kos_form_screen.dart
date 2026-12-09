@@ -95,7 +95,9 @@ class _OwnerKosFormScreenState extends State<OwnerKosFormScreen> {
   Future<void> _pickPhotos() async {
     // pickMultipleMedia supaya berkas selain gambar ikut bisa dipilih lalu
     // ditolak dengan pesan yang jelas, bukan disembunyikan galeri.
-    final picked = await ImagePicker().pickMultipleMedia(imageQuality: 80);
+    // Tanpa imageQuality supaya ukuran asli yang diperiksa (batas 4 MB,
+    // temuan uji black-box 7.1.5).
+    final picked = await ImagePicker().pickMultipleMedia();
     if (picked.isEmpty || !mounted) return;
     final accepted = <XFile>[];
     final problems = <String>{};
