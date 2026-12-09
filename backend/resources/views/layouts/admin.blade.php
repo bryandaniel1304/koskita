@@ -188,6 +188,8 @@
         #content img, #content canvas, #content iframe, #content video { max-width: 100%; }
         #content .table td, #content .table th { vertical-align: middle; }
         #content pre, #content code { white-space: pre-wrap; overflow-wrap: anywhere; }
+        /* Badge berisi teks panjang (mis. nama + surel pemilik) boleh turun baris. */
+        #content .badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 
         @media (max-width: 991.98px) {
             #sidebar { transform: translateX(-100%); z-index: 1050; box-shadow: none; }
