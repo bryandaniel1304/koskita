@@ -212,7 +212,7 @@
                 @endif
             </div>
             @if($targetUser->owner_verification_document && $targetUser->owner_verification_status === 'pending')
-                <div class="col-md-4 d-flex gap-2 justify-content-md-end">
+                <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
                     <form action="{{ route('admin.users.verify-owner', $targetUser->id) }}" method="POST">
                         @csrf @method('PUT')
                         <input type="hidden" name="decision" value="rejected">

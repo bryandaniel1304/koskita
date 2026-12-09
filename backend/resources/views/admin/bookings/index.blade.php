@@ -22,8 +22,8 @@
 @endphp
 
 <div class="card-custom">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div class="d-flex gap-2">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('admin.bookings.index', array_filter(['search' => $search])) }}" class="btn btn-sm {{ !$status ? 'btn-primary-custom' : 'btn-outline-secondary' }}">Semua</a>
             @foreach($statusLabels as $key => $label)
                 <a href="{{ route('admin.bookings.index', array_filter(['status' => $key, 'search' => $search])) }}" class="btn btn-sm {{ $status === $key ? 'btn-primary-custom' : 'btn-outline-secondary' }}">{{ $label }}</a>
@@ -34,7 +34,7 @@
         </a>
     </div>
 
-    <form method="GET" class="d-flex gap-2 mb-3" style="max-width: 520px;">
+    <form method="GET" class="d-flex flex-wrap flex-sm-nowrap gap-2 mb-3" style="max-width: 520px;">
         @if($status)<input type="hidden" name="status" value="{{ $status }}">@endif
         <input type="text" name="search" value="{{ $search }}" class="form-control form-control-sm" placeholder="Cari nomor pengajuan, nama/surel penyewa, atau nama kos..." aria-label="Kata kunci booking">
         <button type="submit" class="btn btn-sm btn-primary-custom">Cari</button>

@@ -4,9 +4,9 @@
 @section('page_name', 'Kelola Listing Kos')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <h5 class="fw-bold mb-0 text-secondary">Daftar Kos Terdaftar</h5>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.koses.export', request()->query()) }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
             <i class="bi bi-download"></i> Export CSV
         </a>
@@ -17,11 +17,11 @@
 </div>
 
 <form method="GET" class="row g-2 align-items-end mb-3">
-    <div class="col-md-3">
+    <div class="col-12 col-md-6 col-lg-3">
         <label for="search" class="form-label fw-semibold small mb-1">Nama kos</label>
         <input type="text" name="search" id="search" value="{{ request('search') }}" class="form-control form-control-sm" placeholder="Cari nama kos...">
     </div>
-    <div class="col-md-3">
+    <div class="col-12 col-md-6 col-lg-3">
         <label for="location" class="form-label fw-semibold small mb-1">Lokasi</label>
         <select name="location" id="location" class="form-select form-select-sm">
             <option value="">Semua Lokasi</option>
@@ -30,7 +30,7 @@
             @endforeach
         </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-4 col-lg-2">
         <label for="verified" class="form-label fw-semibold small mb-1">Status verifikasi</label>
         <select name="verified" id="verified" class="form-select form-select-sm">
             <option value="">Semua</option>
@@ -38,7 +38,7 @@
             <option value="no" @selected(request('verified') === 'no')>Belum terverifikasi</option>
         </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-4 col-lg-2">
         <label for="owner_id" class="form-label fw-semibold small mb-1">Pemilik</label>
         <select name="owner_id" id="owner_id" class="form-select form-select-sm">
             <option value="">Semua Pemilik</option>
@@ -48,7 +48,7 @@
             @endforeach
         </select>
     </div>
-    <div class="col-md-2 d-flex gap-2">
+    <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
         <button type="submit" class="btn btn-sm btn-primary-custom">Saring</button>
         <a href="{{ route('admin.koses.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
     </div>
