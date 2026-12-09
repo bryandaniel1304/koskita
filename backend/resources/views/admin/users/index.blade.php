@@ -53,7 +53,7 @@
                     </a>
                 @endif
             @endif
-            <a href="{{ route('admin.users.export', array_filter(['role' => $role, 'search' => $search, 'verification' => $verification])) }}" class="btn btn-outline-secondary">
+            <a href="{{ route('admin.users.export', array_filter(['role' => $role, 'search' => $search, 'verification' => $verification])) }}" data-no-loader class="btn btn-outline-secondary">
                 <i class="bi bi-download"></i> Export CSV
             </a>
         </div>

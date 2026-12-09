@@ -1,3 +1,5 @@
+import '../utils/server_time.dart';
+
 /// Review publik untuk satu kos -- tampil ke pengguna lain, beda dari
 /// rating privat yang cuma dipakai mesin rekomendasi.
 class Review {
@@ -28,11 +30,9 @@ class Review {
       rating: json['rating'] ?? 0,
       comment: json['comment'],
       photoUrl: json['photo_url'],
-      createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      createdAt: parseServerTime(json['created_at']),
       ownerReply: json['owner_reply'],
-      ownerRepliedAt: json['owner_replied_at'] != null
-          ? DateTime.tryParse(json['owner_replied_at'])
-          : null,
+      ownerRepliedAt: tryParseServerTime(json['owner_replied_at']),
     );
   }
 }

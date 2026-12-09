@@ -51,7 +51,7 @@ class WebBookingController extends Controller
         ]);
 
         return redirect()->route('web.bookings.index')
-            ->with('status', 'Pengajuan booking berhasil dikirim, menunggu konfirmasi pemilik/admin.');
+            ->with('status', 'Pengajuan booking berhasil dikirim, menunggu konfirmasi pemilik kos.');
     }
 
     public function cancel(Request $request, $id)

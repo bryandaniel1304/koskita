@@ -72,7 +72,7 @@
                             </span>
                         </td>
                     </tr>
-                    <tr><td class="text-muted">Terdaftar Pada</td><td>{{ $targetUser->created_at?->format('d M Y H:i') ?? '-' }}</td></tr>
+                    <tr><td class="text-muted">Terdaftar Pada</td><td>{{ $targetUser->created_at ? $targetUser->created_at->wib().' WIB' : '-' }}</td></tr>
                 </table>
             </div>
         </div>
@@ -213,12 +213,12 @@
             </div>
             @if($targetUser->owner_verification_document && $targetUser->owner_verification_status === 'pending')
                 <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
-                    <form action="{{ route('admin.users.verify-owner', $targetUser->id) }}" method="POST">
+                    <form action="{{ route('admin.users.verify-owner', $targetUser->id) }}" method="POST" onsubmit="return confirm('Tolak verifikasi pemilik ini?');">
                         @csrf @method('PUT')
                         <input type="hidden" name="decision" value="rejected">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Tolak</button>
                     </form>
-                    <form action="{{ route('admin.users.verify-owner', $targetUser->id) }}" method="POST">
+                    <form action="{{ route('admin.users.verify-owner', $targetUser->id) }}" method="POST" onsubmit="return confirm('Setujui verifikasi pemilik ini?');">
                         @csrf @method('PUT')
                         <input type="hidden" name="decision" value="approved">
                         <button type="submit" class="btn btn-sm btn-primary-custom">Setujui</button>

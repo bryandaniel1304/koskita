@@ -60,12 +60,12 @@
                                 <a href="{{ route('admin.reports.show', $r->id) }}" class="btn btn-sm btn-outline-primary">Detail</a>
                             @if($r->status === 'pending')
                                 <div class="d-flex gap-1 justify-content-end">
-                                    <form action="{{ route('admin.reports.update', $r->id) }}" method="POST">
+                                    <form action="{{ route('admin.reports.update', $r->id) }}" method="POST" onsubmit="return confirm('Tolak laporan ini?');">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="status" value="dismissed">
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">Tolak</button>
                                     </form>
-                                    <form action="{{ route('admin.reports.update', $r->id) }}" method="POST">
+                                    <form action="{{ route('admin.reports.update', $r->id) }}" method="POST" onsubmit="return confirm('Tindak lanjuti laporan ini? Status menjadi ditinjau.');">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="status" value="reviewed">
                                         <button type="submit" class="btn btn-sm btn-primary-custom">Tindak Lanjuti</button>

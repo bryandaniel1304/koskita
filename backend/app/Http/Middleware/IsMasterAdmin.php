@@ -18,7 +18,7 @@ class IsMasterAdmin
     public function handle(Request $request, Closure $next)
     {
         if (!Auth::check() || !Auth::user()->isMasterAdmin()) {
-            abort(403, 'Menu ini khusus Master Admin.');
+            abort(403, 'Akses ditolak karena menu ini khusus master admin.');
         }
         return $next($request);
     }

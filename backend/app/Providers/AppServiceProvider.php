@@ -10,6 +10,7 @@ use App\Observers\KosObserver;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +29,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Jam yang dilihat pengguna selalu WIB. Database tetap UTC; ini hanya
+        // format tampilan (nama berkas CSV, riwayat booking, obrolan web).
+        Carbon::macro('wib', function (string $format = 'd M Y H:i') {
+            /** @var Carbon $this */
+            return $this->copy()->timezone('Asia/Jakarta')->format($format);
+        });
+
         // App ini cuma load Bootstrap (bukan Tailwind), jadi pagination
         // view bawaan Laravel (Tailwind) perlu diganti supaya ->links()
         // tampil rapi -- sama seperti fix di research-dashboard.

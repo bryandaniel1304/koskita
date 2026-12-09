@@ -51,7 +51,7 @@ class AdminBookingController extends Controller
     {
         $bookings = $this->filteredQuery($request)->with('user', 'kos')->get();
 
-        $filename = 'booking-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
+        $filename = 'booking-koskita-' . now()->wib('Y-m-d_H-i-s') . '.csv';
 
         return response()->streamDownload(function () use ($bookings) {
             $out = fopen('php://output', 'w');
@@ -67,7 +67,7 @@ class AdminBookingController extends Controller
                     $booking->status,
                     $booking->payment_status,
                     $booking->admin_note,
-                    $booking->created_at?->format('Y-m-d H:i'),
+                    $booking->created_at?->wib('Y-m-d H:i'),
                 ]);
             }
             fclose($out);

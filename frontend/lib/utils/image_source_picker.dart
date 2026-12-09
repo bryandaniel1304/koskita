@@ -11,6 +11,7 @@ import 'upload_check.dart';
 Future<XFile?> pickImageWithSourceChoice(
   BuildContext context, {
   String title = 'Pilih Foto',
+  VoidCallback? onDelete,
 }) async {
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
@@ -51,6 +52,18 @@ Future<XFile?> pickImageWithSourceChoice(
             title: const Text('Pilih dari Galeri'),
             onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
           ),
+          if (onDelete != null)
+            ListTile(
+              leading: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppTheme.danger,
+              ),
+              title: const Text('Hapus Foto'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                onDelete();
+              },
+            ),
         ],
       ),
     ),

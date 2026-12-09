@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/auth_provider.dart';
+import '../utils/logout_confirmation.dart';
 import '../config/app_theme.dart';
 import '../widgets/gradient_blob_background.dart';
 import '../services/biometric_auth_service.dart';
@@ -121,6 +122,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _logoutInstead() async {
+    clearSessionProviders(context);
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     await authProvider.logout();
     if (!mounted) return;

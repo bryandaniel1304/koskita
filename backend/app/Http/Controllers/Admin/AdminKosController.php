@@ -67,7 +67,7 @@ class AdminKosController extends Controller
     {
         $koses = $this->filteredQuery($request)->with('facilities', 'rules', 'owner')->get();
 
-        $filename = 'kos-koskita-' . now()->format('Y-m-d_H-i-s') . '.csv';
+        $filename = 'kos-koskita-' . now()->wib('Y-m-d_H-i-s') . '.csv';
 
         return response()->streamDownload(function () use ($koses) {
             $out = fopen('php://output', 'w');
@@ -86,7 +86,7 @@ class AdminKosController extends Controller
                     $kos->owner?->name ?? '-',
                     $kos->facilities->pluck('name')->implode('; '),
                     $kos->rules->pluck('name')->implode('; '),
-                    $kos->created_at?->format('Y-m-d H:i'),
+                    $kos->created_at?->wib('Y-m-d H:i'),
                 ]);
             }
             fclose($out);

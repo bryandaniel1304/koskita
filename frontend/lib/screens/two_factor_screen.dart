@@ -62,7 +62,8 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
         content: Text(
           success
               ? 'Kode baru sudah dikirim ke emailmu.'
-              : 'Gagal mengirim ulang kode. Coba lagi.',
+              : (authProvider.errorMessage ??
+                    'Gagal mengirim ulang kode. Coba lagi.'),
         ),
       ),
     );

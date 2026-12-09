@@ -5,6 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/message.dart';
 import '../services/api_service.dart';
+import '../utils/server_time.dart';
 import '../services/api_exception.dart';
 import '../services/app_badge_service.dart';
 import '../services/offline_queue_service.dart';
@@ -89,8 +90,7 @@ class MessageProvider with ChangeNotifier {
           kosId: data['kos_id'],
           body: data['body'] ?? '',
           photoUrl: data['photo_url'],
-          createdAt:
-              DateTime.tryParse(data['created_at'] ?? '') ?? DateTime.now(),
+          createdAt: parseServerTime(data['created_at']),
         ),
       ];
       notifyListeners();
@@ -258,8 +258,10 @@ class MessageProvider with ChangeNotifier {
         await _refreshPendingQueueCount();
         return MessageSendResult.queued;
       }
+      _errorMessage = e.message;
       return MessageSendResult.failed;
     } catch (_) {
+      _errorMessage = 'Gagal mengirim pesan. Coba lagi.';
       return MessageSendResult.failed;
     }
   }

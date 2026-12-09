@@ -106,7 +106,11 @@
                             <div class="collapse mt-1" id="replyForm{{ $review->id }}">
                                 <form action="{{ route('web.owner.koses.reviews.reply', [$kos->id, $review->id]) }}" method="POST">
                                     @csrf
-                                    <textarea name="reply" rows="2" maxlength="1000" class="form-control form-control-sm mb-2" placeholder="Tulis balasan...">{{ $review->owner_reply }}</textarea>
+                                    <textarea name="reply" rows="2" class="form-control form-control-sm mb-2 @error('reply') is-invalid @enderror" placeholder="Tulis balasan...">{{ old('reply', $review->owner_reply) }}</textarea>
+                                    @error('reply')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text mb-2">Maksimal 1000 karakter.</div>
                                     <button type="submit" class="btn btn-sm btn-primary-koskita">Simpan Balasan</button>
                                 </form>
                             </div>

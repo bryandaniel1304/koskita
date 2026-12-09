@@ -1,3 +1,5 @@
+import '../utils/server_time.dart';
+
 /// Satu pesan dalam percakapan penyewa <-> pemilik.
 class Message {
   final int id;
@@ -31,10 +33,8 @@ class Message {
       kosName: json['kos']?['name'],
       body: json['body'] ?? '',
       photoUrl: json['photo_url'],
-      readAt: json['read_at'] != null
-          ? DateTime.tryParse(json['read_at'])
-          : null,
-      createdAt: DateTime.parse(json['created_at']),
+      readAt: tryParseServerTime(json['read_at']),
+      createdAt: parseServerTime(json['created_at']),
     );
   }
 }

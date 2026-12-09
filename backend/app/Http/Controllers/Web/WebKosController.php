@@ -10,6 +10,7 @@ use App\Models\UserInteraction;
 use App\Models\Waitlist;
 use App\Services\OwnerResponseTime;
 use App\Services\SearchLogService;
+use App\Support\SearchText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,7 +27,8 @@ class WebKosController extends Controller
     {
         $query = Kos::with(['facilities', 'rules', 'images', 'roomTypes', 'reviews', 'owner:id,name,owner_verification_status,owner_verified_at']);
 
-        if ($search = $request->string('search')->trim()->value()) {
+        $search = SearchText::plain($request->string('search')->trim()->value());
+        if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('location', 'like', "%{$search}%");

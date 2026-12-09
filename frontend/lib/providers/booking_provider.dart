@@ -12,6 +12,23 @@ class BookingProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
+  int? _userId;
+
+  void bindUser(int? userId) {
+    if (_userId == userId) return;
+    _userId = userId;
+    _bookings = [];
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void resetForLogout() {
+    _userId = null;
+    _bookings = [];
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   List<Booking> get bookings => _bookings;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;

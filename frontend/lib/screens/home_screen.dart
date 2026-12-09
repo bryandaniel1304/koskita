@@ -95,8 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
       final kosProvider = Provider.of<KosProvider>(context, listen: false);
+      final userId = Provider.of<AuthProvider>(context, listen: false).user?.id;
+      kosProvider.bindUser(userId);
       kosProvider.fetchFacilitiesMeta();
-      kosProvider.loadRecentlyViewed();
       kosProvider.loadSavedFilters();
       Provider.of<NotificationProvider>(
         context,

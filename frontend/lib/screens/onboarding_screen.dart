@@ -12,6 +12,7 @@ import '../config/app_theme.dart';
 import '../services/api_service.dart';
 import '../services/onboarding_draft.dart';
 import '../utils/budget_validator.dart';
+import '../utils/logout_confirmation.dart';
 import '../utils/price_format.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -520,6 +521,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Keluar',
+                      onPressed: () => confirmAndLogout(context),
+                      icon: const Icon(Icons.logout_rounded, size: 20),
                     ),
                   ],
                 ),

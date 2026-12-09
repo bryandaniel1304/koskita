@@ -324,10 +324,15 @@ class AuthProvider with ChangeNotifier {
   Future<bool> resendTwoFactorCode() async {
     final email = _pendingTwoFactorEmail;
     if (email == null) return false;
+    _errorMessage = null;
     try {
       await ApiService.post('/2fa/resend', {'email': email});
       return true;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      return false;
     } catch (_) {
+      _errorMessage = 'Gagal mengirim ulang kode. Coba lagi.';
       return false;
     }
   }
@@ -345,10 +350,15 @@ class AuthProvider with ChangeNotifier {
   /// baru benar-benar aktif setelah kodenya benar. Nonaktifkan langsung
   /// (sudah login, tidak perlu bukti tambahan).
   Future<bool> startEnableTwoFactor() async {
+    _errorMessage = null;
     try {
       await ApiService.post('/2fa/enable/start', {});
       return true;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      return false;
     } catch (_) {
+      _errorMessage = 'Gagal mengirim kode konfirmasi. Coba lagi.';
       return false;
     }
   }
@@ -502,12 +512,15 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<bool> resendVerificationEmail() async {
+    _errorMessage = null;
     try {
       await ApiService.post('/email/resend', {});
       return true;
-    } on ApiException catch (_) {
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
       return false;
     } catch (_) {
+      _errorMessage = 'Gagal mengirim ulang email verifikasi. Coba lagi.';
       return false;
     }
   }
